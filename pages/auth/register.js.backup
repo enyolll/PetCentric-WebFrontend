@@ -7,6 +7,7 @@ import { setCookie } from "nookies";
 import router from "next/router";
 
 export default function Register() {
+
   const [data, setData] = useState({
     username:'',
     fullname:'',
@@ -28,7 +29,7 @@ export default function Register() {
   const handleSubmit = async e => {
     e.preventDefault()
     setErrors('')
-    await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/customer_register`, {
+    await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/register`, {
       method: 'POST',
       body: data,
     })
@@ -37,7 +38,11 @@ export default function Register() {
       if(res.code != 200)
         setErrors(res.msg)
       else {
-        setCookie(null, 'token', res.data.token)
+        setCookie(null, 'token', res.data.token, {
+          maxAge: 30 * 24 * 60 * 60,
+          httpOnly: true,
+          path: '/',
+        })
         router.push('/');
       }
     })

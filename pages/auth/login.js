@@ -6,15 +6,18 @@ import {setCookie} from 'nookies'
 
 import Auth from "layouts/Auth.js";
 import router from "next/router";
+import Button from "components/atoms/Button";
 
 export default function Login() {
 
   const [data, setData] = useState({
-    email: '',
+    username: '',
+    // email: '',
     password: ''
   })
 
-  const [errors, setErrors] = useState('asdasd');
+  const [errors, setErrors] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
 
   const handleChangeField = e => {
     setData({
@@ -25,19 +28,30 @@ export default function Login() {
 
   const handleSubmit = async e => {
     e.preventDefault()
-
+    
+    setIsLoading(true)
     setErrors('')
 
-    await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/customer_login`, {
+    console.log(data)
+
+    const formData = new FormData();
+    formData.append('username', data.username)
+    formData.append('password', data.password)
+
+    await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/login`, {
       method: 'POST',
-      body: data,
+      body: formData,
     })
     .then(res => res.json())
     .then(res => {
       if(res.code != 200)
         setErrors(res.msg)
       else {
-        setCookie(null, 'token', res.data.token)
+        setCookie(null, 'token', res.data.token, {
+          maxAge: 30 * 24 * 60 * 60,
+          // httpOnly: true,
+          path: '/',
+        })
         router.push('/');
       }
     })
@@ -45,6 +59,8 @@ export default function Login() {
     //   console.log(err.msg)
     //   setErrors(err.msg)
     // })
+    .finally(() => setIsLoading(false))
+
   }
   return (
     <>
@@ -89,6 +105,22 @@ export default function Login() {
                       className="block uppercase text-blueGray-600 text-xs font-bold mb-2"
                       htmlFor="grid-password"
                     >
+                      Username
+                    </label>
+                    <input
+                      type="text"
+                      name="username"
+                      onChange={handleChangeField}
+                      className="border-0 px-3 py-3 placeholder-blueGray-300 text-blueGray-600 bg-white rounded text-sm shadow focus:outline-none focus:ring w-full ease-linear transition-all duration-150"
+                      placeholder="Username"
+                    />
+                  </div>
+
+                  {/* <div className="relative w-full mb-3">
+                    <label
+                      className="block uppercase text-blueGray-600 text-xs font-bold mb-2"
+                      htmlFor="grid-password"
+                    >
                       Email
                     </label>
                     <input
@@ -98,7 +130,7 @@ export default function Login() {
                       className="border-0 px-3 py-3 placeholder-blueGray-300 text-blueGray-600 bg-white rounded text-sm shadow focus:outline-none focus:ring w-full ease-linear transition-all duration-150"
                       placeholder="Email"
                     />
-                  </div>
+                  </div> */}
 
                   <div className="relative w-full mb-3">
                     <label
@@ -119,6 +151,8 @@ export default function Login() {
                     <label className="inline-flex items-center cursor-pointer">
                       <input
                         id="customCheckLogin"
+                        name="remember_me"
+                        onChange={handleChangeField}
                         type="checkbox"
                         className="form-checkbox border-0 rounded text-blueGray-700 ml-1 w-5 h-5 ease-linear transition-all duration-150"
                       />
@@ -129,12 +163,10 @@ export default function Login() {
                   </div>
 
                   <div className="text-center mt-6">
-                    <button
-                      className="bg-blueGray-800 text-white active:bg-blueGray-600 text-sm font-bold uppercase px-6 py-3 rounded shadow hover:shadow-lg outline-none focus:outline-none mr-1 mb-1 w-full ease-linear transition-all duration-150"
+                    <Button 
                       type="submit"
-                    >
-                      Sign In
-                    </button>
+                      disabled={isLoading}  
+                    >Sign in</Button>
                   </div>
                 </form>
               </div>
