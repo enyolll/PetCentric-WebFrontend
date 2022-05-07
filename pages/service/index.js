@@ -9,9 +9,10 @@ import Admin from "layouts/Admin.js";
 import Link from "next/link";
 import Button from "components/Atoms/Button";
 import ActionDropdown from "components/Table/ActionDropdown.js";
-import nookies from "nookies";
+import nookies, { parseCookies } from "nookies";
 import router from "next/router";
 import RegularModal from "components/Modal/RegularModal";
+import Table from 'react-tailwind-table'
 
 
 export async function getServerSideProps(ctx) {
@@ -59,6 +60,29 @@ export default function Service({data}) {
 
   // console.log(data)
 
+
+
+  const handleDelete = async(id)  => {
+    const cookies = parseCookies()
+
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/service/${id}`,{
+        method: 'DELETE',
+        headers: {
+            authorization: 'Bearer ' + cookies.token,
+        }
+    })
+    .then(res => {
+        if(res.status != 200)
+          console.error(res.msg) 
+        if(res.status == 401){
+          // console.log('unnauthennnn')
+          router.push('/auth/login')
+        }else {
+            router.push('/service')
+        }
+    })
+}
+
   return (
     <>
     
@@ -95,7 +119,27 @@ export default function Service({data}) {
               </div>
             </div>
             <div className="block w-full overflow-x-auto">
-            
+              {/* <hr />
+              <Table 
+                columns={[
+                  {
+                    field: 'id',
+                    use: 'ID',
+                  },
+                  {
+                    field: 'service_name',
+                    use: 'Name',
+                  },
+                  {
+                    field: 'created_at',
+                    use: 'Created At',
+                  },
+                ]} 
+                rows={data}
+                per_page={2}
+              /> */}
+
+                <hr />
               {/* Projects table */}
               <table className="items-center w-full bg-transparent border-collapse">
                 <thead>
@@ -154,9 +198,9 @@ export default function Service({data}) {
                       </td>
                       <td className="border-t-0 px-6 align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-4 text-right">
                         <ActionDropdown
-                          onShowAction={() => {}}
-                          onEditAction={() => {}}
-                          onDeleteAction={() => {}}
+                          // onShowAction={() => {}}
+                          onEditAction={() => {router.push(`/service/${item.id}/edit`)}}
+                          onDeleteAction={() => handleDelete(item.id)}
                          />
                       </td>
                     </tr>
