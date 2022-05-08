@@ -6,7 +6,7 @@ import {setCookie} from 'nookies'
 
 import Auth from "layouts/Auth.js";
 import router from "next/router";
-import Button from "components/atoms/Button";
+import Button from "components/Atoms/Button";
 
 export default function Login() {
 
