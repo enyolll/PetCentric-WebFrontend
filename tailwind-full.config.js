@@ -2,7 +2,7 @@ const plugin = require("tailwindcss/plugin");
 const colors = require("tailwindcss/colors");
 
 module.exports = {
-  content: [],
+  content: ["./**/*.html", "./*.html", "./**/*.js", "./*.js"],
   presets: [],
   darkMode: 'media', // or 'class'
   theme: {

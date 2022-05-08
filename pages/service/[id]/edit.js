@@ -17,6 +17,7 @@ export async function getServerSideProps(ctx) {
   const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/service/${id}`, {
     method: 'GET',
     headers: {
+      accept: 'application/json',
       authorization: 'Bearer ' + cookies.token,
     }
     
@@ -74,6 +75,7 @@ export default function ServiceEdit({data}) {
             method: 'POST',
             body: formData,
             headers: {
+                accept: 'application/json',
                 authorization: 'Bearer ' + cookies.token,
             }
         })

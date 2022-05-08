@@ -38,6 +38,7 @@ export default function ServiceCreate() {
             method: 'POST',
             body: formData,
             headers: {
+                accept: 'application/json',
                 authorization: 'Bearer ' + cookies.token,
             }
         })

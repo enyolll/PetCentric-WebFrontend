@@ -23,6 +23,7 @@ export async function getServerSideProps(ctx) {
   const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/service`, {
     method: 'GET',
     headers: {
+      accept: 'application/json',
       authorization: 'Bearer ' + cookies.token,
     }
     
@@ -30,10 +31,11 @@ export async function getServerSideProps(ctx) {
   .then(res => {
     console.log(res.status)
     if(res.status != 200){  
-      
-    }else if(res.status == 401){
+      console.log('not 200')
+    }else if(res.status === 401){
       // console.log('unnauthennnn')
-      router.push('/auth/login')
+      // router.push('/auth/login')
+      // return 1
     }
     return res.json()
   })
@@ -41,9 +43,19 @@ export async function getServerSideProps(ctx) {
   
   // console.log(res.data)
 
-  return {
-    props: {data: res.data},
+  if(res?.data){
+      return {
+        props: {data: res?.data || []},
+      }
+  }else{
+    return {
+      redirect: {
+        destination:'/500',
+        permanent:false
+      }
+    }
   }
+
 
 }
 
