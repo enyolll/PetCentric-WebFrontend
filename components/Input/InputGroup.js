@@ -2,6 +2,7 @@
 export default function InputGroups({
     label,
     name,
+    defaultValue,
     placeholder,
     ...props
 }) {
@@ -14,6 +15,7 @@ export default function InputGroups({
           <input
             type={props.type || "text"}
             name={name}
+            defaultValue={defaultValue}
             id={name}
             className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
             placeholder={placeholder}
