@@ -112,6 +112,53 @@ export default function Sidebar() {
                   </a>
                 </Link>
               </li>
+              
+              <li className="items-center">
+                <Link href="/role">
+                  <a
+                    href="#pablo"
+                    className={
+                      "text-xs uppercase py-3 font-bold block " +
+                      (router.pathname.indexOf("/role") !== -1
+                        ? "text-lightBlue-500 hover:text-lightBlue-600"
+                        : "text-blueGray-700 hover:text-blueGray-500")
+                    }
+                  >
+                    <i
+                      className={
+                        "fas fa-table mr-2 text-sm " +
+                        (router.pathname.indexOf("/role") !== -1
+                          ? "opacity-75"
+                          : "text-blueGray-300")
+                      }
+                    ></i>{" "}
+                    Role
+                  </a>
+                </Link>
+              </li>
+              <li className="items-center">
+                <Link href="/permission">
+                  <a
+                    href="#pablo"
+                    className={
+                      "text-xs uppercase py-3 font-bold block " +
+                      (router.pathname.indexOf("/permission") !== -1
+                        ? "text-lightBlue-500 hover:text-lightBlue-600"
+                        : "text-blueGray-700 hover:text-blueGray-500")
+                    }
+                  >
+                    <i
+                      className={
+                        "fas fa-table mr-2 text-sm " +
+                        (router.pathname.indexOf("/permission") !== -1
+                          ? "opacity-75"
+                          : "text-blueGray-300")
+                      }
+                    ></i>{" "}
+                    Permission
+                  </a>
+                </Link>
+              </li>
               <li className="items-center">
                 <Link href="/service">
                   <a
@@ -159,6 +206,29 @@ export default function Sidebar() {
                 </Link>
               </li>
               <li className="items-center">
+                <Link href="/category">
+                  <a
+                    href="/category"
+                    className={
+                      "text-xs uppercase py-3 font-bold block " +
+                      (router.pathname.indexOf("/category") !== -1
+                        ? "text-lightBlue-500 hover:text-lightBlue-600"
+                        : "text-blueGray-700 hover:text-blueGray-500")
+                    }
+                  >
+                    <i
+                      className={
+                        "fas fa-table mr-2 text-sm " +
+                        (router.pathname.indexOf("/category") !== -1
+                          ? "opacity-75"
+                          : "text-blueGray-300")
+                      }
+                    ></i>{" "}
+                    category
+                  </a>
+                </Link>
+              </li>
+              <li className="items-center">
                 <Link href="/partner">
                   <a
                     href="#pablo"
@@ -181,7 +251,6 @@ export default function Sidebar() {
                   </a>
                 </Link>
               </li>
-
               {/* <li className="items-center">
                 <Link href="/admin/settings">
                   <a

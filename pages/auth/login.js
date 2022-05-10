@@ -32,7 +32,7 @@ export default function Login() {
     setIsLoading(true)
     setErrors('')
 
-    console.log(data)
+    // console.log(data)
 
     const formData = new FormData();
     formData.append('username', data.username)
@@ -171,7 +171,7 @@ export default function Login() {
                 </form>
               </div>
             </div>
-            <div className="flex flex-wrap mt-6 relative">
+            {/* <div className="flex flex-wrap mt-6 relative">
               <div className="w-1/2">
                 <a
                   href="#pablo"
@@ -188,7 +188,7 @@ export default function Login() {
                   </a>
                 </Link>
               </div>
-            </div>
+            </div> */}
           </div>
         </div>
       </div>
