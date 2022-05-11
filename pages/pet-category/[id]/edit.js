@@ -40,7 +40,7 @@ export default function PetCategoryEdit({data}) {
         setError('')
 
         const cookies = parseCookies()
-        console.log(cookies)
+        // console.log(cookies)
 
         const formData = new FormData()
         formData.append('type', dataState.type)

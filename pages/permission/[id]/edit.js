@@ -66,7 +66,7 @@ export default function PermissionEdit({data}) {
         setError('')
 
         const cookies = parseCookies()
-        console.log(cookies)
+        // console.log(cookies)
 
         const formData = new FormData()
         formData.append('name', dataState.name)

@@ -59,7 +59,7 @@ export default function RoleCreate() {
         setError('')
 
         const cookies = parseCookies()
-        console.log(cookies)
+        // console.log(cookies)
 
         const formData = new FormData()
         formData.append('name', data.name)

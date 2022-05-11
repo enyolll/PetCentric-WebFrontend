@@ -29,7 +29,7 @@ export default function CityCreate() {
         setError('')
 
         const cookies = parseCookies()
-        console.log(cookies)
+        // console.log(cookies)
 
         const formData = new FormData()
         formData.append('city_name', data.city_name)

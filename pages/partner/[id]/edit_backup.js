@@ -66,7 +66,7 @@ export default function PartnerEdit({data}) {
         setError('')
 
         const cookies = parseCookies()
-        console.log(cookies)
+        // console.log(cookies)
 
         const formData = new FormData()
         formData.append('partner_name', dataState.partner_name)

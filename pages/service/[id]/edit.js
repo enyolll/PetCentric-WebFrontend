@@ -66,7 +66,7 @@ export default function ServiceEdit({data}) {
         setError('')
 
         const cookies = parseCookies()
-        console.log(cookies)
+        // console.log(cookies)
 
         const formData = new FormData()
         formData.append('service_name', dataState.service_name)
