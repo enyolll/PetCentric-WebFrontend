@@ -63,6 +63,7 @@ export default function PetCategory({data}) {
   const color = "light"
 
   const [modalIsOpen, setMpdalIsOpen] = useState(false);
+  const [search, setSearch] = useState('');
   // const fakeData = async () => {
   //   const data = await fetch('https://raw.githubusercontent.com/rsuite/rsuite/main/docs/public/data/users.json')
   //     .then(res => res.json())
@@ -153,6 +154,16 @@ export default function PetCategory({data}) {
 
                 <hr />
               {/* Projects table */}
+              <div className="flex justify-end m-3">
+                <input 
+                  type="text" 
+                  name="search" 
+                  id="search" 
+                  placeholder="search"
+                  className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-3/12 sm:text-sm border-gray-300 rounded-md"
+                  onChange={(e) => setSearch(e.target.value)}
+                />
+              </div>
               <table className="items-center w-full bg-transparent border-collapse">
                 <thead>
                   <tr>
@@ -197,7 +208,9 @@ export default function PetCategory({data}) {
                   </tr>
                 </thead>
                 <tbody>
-                  { data && data.map(item => (
+                  { data && data
+                    .filter(item => item.category.toLowerCase().includes(search.toLowerCase()))
+                    .map(item => (
                     <tr key={item.id}>
                       <th className="border-t-0 px-6 align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-4 text-left flex items-center">
                         {item.id}
