@@ -1,23 +1,34 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Button from "components/Atoms/Button";
 import InputGroups from "components/Input/InputGroup";
 import Admin from "layouts/Admin";
 import Link from "next/link";
-import { parseCookies } from "nookies";
-import router from "next/router";
+import nookies, { parseCookies } from "nookies";
+import router, { useRouter } from "next/router";
 
-export default function CategoryCreate() {
+
+export async function getServerSideProps(ctx) {
+  const data = ctx.query
+  
+  return {
+    props: {data},
+  }
+
+}
+
+
+export default function PetCategoryEdit({data}) {
     const color="light"
 
-    const [data, setData] = useState({
-        'type': ''
+    const [dataState, setDataState] = useState({
+        'type': data.type || '' 
     });
     const [error, setError] = useState('')
     const [isLoading, setIsLoading] = useState(false);
 
     const handleChangeField = e => {
-        setData({
-            ...data,
+        setDataState({
+            ...dataState,
             [e.target.name]: e.target.value
         })
     }
@@ -32,9 +43,9 @@ export default function CategoryCreate() {
         console.log(cookies)
 
         const formData = new FormData()
-        formData.append('type', data.type)
+        formData.append('type', dataState.type)
 
-        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/pet_category`,{
+        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/pet_category/${data.id}`,{
             method: 'POST',
             body: formData,
             headers: {
@@ -50,7 +61,7 @@ export default function CategoryCreate() {
               router.push('/auth/login')
             }else {
                 setIsLoading(false)
-                router.push('/category')
+                router.push('/pet-category ')
             }
         })
     }
@@ -73,10 +84,10 @@ export default function CategoryCreate() {
                       (color === "light" ? "text-blueGray-700" : "text-white")
                     }
                   >
-                    Create Category Data
+                    Create Pet  Category  Data
                   </h3>
                   <div className="">
-                    <Link href="/pet_category">
+                    <Link href="/pet-category">
                       <Button>Back</Button>
                     </Link>
                   </div>
@@ -94,8 +105,9 @@ export default function CategoryCreate() {
               <form onSubmit={handleSubmit} className="p-4 ">
                   <InputGroups
                       name="type"
-                      label="Type"
-                      placeholder="Category Type"
+                      label="Name"
+                      placeholder="Pet  Category  Name"
+                      value={dataState.type}
                       onChange={handleChangeField}
                       required
                       autoFocus
@@ -113,4 +125,4 @@ export default function CategoryCreate() {
 }
 
 
-CategoryCreate.layout = Admin;
+PetCategoryEdit.layout = Admin;

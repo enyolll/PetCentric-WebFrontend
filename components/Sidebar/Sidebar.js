@@ -206,12 +206,12 @@ export default function Sidebar() {
                 </Link>
               </li>
               <li className="items-center">
-                <Link href="/category">
+                <Link href="/pet-category">
                   <a
-                    href="/category"
+                    href="/pet-category"
                     className={
                       "text-xs uppercase py-3 font-bold block " +
-                      (router.pathname.indexOf("/category") !== -1
+                      (router.pathname.indexOf("/pet-category") !== -1
                         ? "text-lightBlue-500 hover:text-lightBlue-600"
                         : "text-blueGray-700 hover:text-blueGray-500")
                     }
@@ -219,12 +219,12 @@ export default function Sidebar() {
                     <i
                       className={
                         "fas fa-table mr-2 text-sm " +
-                        (router.pathname.indexOf("/category") !== -1
+                        (router.pathname.indexOf("/pet-category") !== -1
                           ? "opacity-75"
                           : "text-blueGray-300")
                       }
                     ></i>{" "}
-                    category
+                    Pet Category
                   </a>
                 </Link>
               </li>

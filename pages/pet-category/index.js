@@ -59,7 +59,7 @@ export async function getServerSideProps(ctx) {
 
 }
 
-export default function Category({data}) {
+export default function PetCategory({data}) {
   const color = "light"
 
   const [modalIsOpen, setMpdalIsOpen] = useState(false);
@@ -90,7 +90,7 @@ export default function Category({data}) {
           // console.log('unnauthennnn')
           router.push('/auth/login')
         }else {
-            router.push('/category')
+            router.push('/pet-category ')
         }
     })
 }
@@ -120,10 +120,10 @@ export default function Category({data}) {
                       (color === "light" ? "text-blueGray-700" : "text-white")
                     }
                   >
-                    Category Data
+                    Pet  Category  Data
                   </h3>
                   <div className="">
-                    <Link href="/category/create">
+                    <Link href="pet-category/create">
                       <Button>Create</Button>
                     </Link>
                   </div>
@@ -212,7 +212,7 @@ export default function Category({data}) {
                         <ActionDropdown
                           // onShowAction={() => {}}
                           onEditAction={() => {router.push({
-                              pathname: `/category/${item.id}/edit`,
+                              pathname: `/pet-category/${item.id}/edit`,
                               query: {...item}  
                             })}}
                           onDeleteAction={() => handleDelete(item.id)}
@@ -230,4 +230,4 @@ export default function Category({data}) {
   );
 }
 
-Category.layout = Admin;
+PetCategory.layout = Admin;
