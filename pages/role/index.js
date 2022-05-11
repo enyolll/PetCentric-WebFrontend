@@ -31,11 +31,12 @@ export async function getServerSideProps(ctx) {
   .then(res => {
     console.log(res.status)
     if(res.status != 200){  
-      console.log('not 200')
-    }else if(res.status === 401){
-      // console.log('unnauthennnn')
-      // router.push('/auth/login')
-      // return 1
+      if(res.status === 401){
+        // console.log('unnauthennnn')
+        router.push('/auth/login')
+        // return 1
+      }
+      console.error(res.status, res.msg)
     }
     return res.json()
   })
