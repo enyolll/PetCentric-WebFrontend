@@ -1,0 +1,516 @@
+import {useState, useEffect} from "react";
+import Admin from "layouts/Admin.js";
+import Button from "components/Atoms/Button";
+import nookies, { parseCookies } from "nookies";
+import router from "next/router";
+import RegularModal from "components/Modal/RegularModal";
+import InputGroups from "components/Input/InputGroup";
+import SelectGroup from "components/Input/SelectGroup";
+
+
+export async function getServerSideProps(ctx) {
+  const cookies = nookies.get(ctx)
+  
+  const resPartner = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/partner`, {
+    method: 'GET',
+    headers: {
+      accept: 'application/json',
+      authorization: 'Bearer ' + cookies.token,
+    }
+    
+  })
+  .then(res => {
+    // console.log(res)
+    if(res.status != 200){  
+      
+    }else if(res.status == 401){
+      // console.log('unnauthennnn')
+      router.push('/auth/login')
+    }
+    return res.json()
+  })
+  .catch(err => console.error(err))
+
+  const partnerOptions = resPartner.data.map(partner => ({
+    label: partner.partner_name,
+    value: partner.id
+  }))
+
+  return {
+    props: {
+      partnerOptions: partnerOptions,
+    },
+  }
+}
+
+
+const getCitiesData = async (callback) => {
+  const cookies = parseCookies()
+  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/doctor`, {
+    method: 'GET',
+    headers: {
+      accept: 'application/json',
+      authorization: 'Bearer ' + cookies.token,
+    }
+    
+  })
+  .then(res => {
+    if(res.status === 200){
+      return res.json()
+    }else{  
+      console.log('not 200')
+      if(res.status === 401){
+        router.push('/auth/login')
+      }else{
+        router.push('/500')
+      }
+    }
+  })
+  .catch(err => console.error(err))
+  .then(res => {
+    callback(res.data)
+  })
+}
+export default function Doctor({partnerOptions}) {
+  const color = "light"
+
+  const [doctors, setDoctors] = useState([])
+  const [modalCreateIsOpen, setModalCreateIsOpen] = useState(false);
+  const [modalEditIsOpen, setModalEditIsOpen] = useState(false);
+  const [search, setSearch] = useState('');
+
+  const [dataState, setDataState] = useState({
+      doctor_name: '',
+      photo: '',
+  });
+  const [error, setError] = useState('')
+  const [isLoading, setIsLoading] = useState(false);
+
+  useEffect(() => {
+    updateServiceData()
+  }, []);
+
+  const updateServiceData = () => {
+    getCitiesData((data) => {
+      setDoctors(data)
+    });
+  }
+
+  const openEditModal = (healthStatus) => {
+    setDataState({
+      id: healthStatus.id,
+      doctor_name: healthStatus.doctor_name,
+      partner_id: healthStatus.partner_id,
+      photo: null,
+    })
+    // console.log(dataState);
+    setModalEditIsOpen(true)
+    // console.log(dataState)
+  }
+  
+  const handleChangeField = e => {
+      setDataState({
+          ...dataState,
+          [e.target.name]: e.target.value
+      })
+  }
+
+  const handleSubmitCreate = async e  => {
+      e.preventDefault()
+      
+      setIsLoading(true)
+      setError('')
+
+      const cookies = parseCookies()
+      console.log(dataState)
+
+      var formData = new FormData();
+      formData.append("doctor_name", dataState.doctor_name);
+      formData.append("partner_id", dataState.partner_id);
+      formData.append("photo", dataState.photo);
+
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/doctor`,{
+          method: 'POST',
+          body: formData,
+          headers: {
+              accept: 'application/json',
+              authorization: 'Bearer ' + cookies.token,
+              // "Content-Type": 'multipart/form-data',//; charset=utf-8; boundary=' + Math.random().toString().substr(2),
+              // "Content-Type": 'multipart/form-data; charset=utf-8; boundary=' + Math.random().toString().substr(2),
+          }
+      })
+      .then(res => res.json())
+      .then(res => {
+          if(res.code === 200){
+            updateServiceData()
+            console.log('success')
+            setModalCreateIsOpen(false)
+          }else{
+            setError(res.msg)
+            if(res.code === 401){
+              router.push('/auth/login')
+            }
+          }
+      })
+      .finally(() => {
+        setIsLoading(false)
+      })
+  }
+
+
+  const handleSubmitEdit = async e  => {
+    e.preventDefault()
+    
+    setIsLoading(true)
+    setError('')
+
+    const cookies = parseCookies()
+    // console.log(cookies)
+
+    var formData = new FormData();
+    formData.append("doctor_name", dataState.doctor_name);
+    formData.append("partner_id", dataState.partner_id);
+    if(dataState.photo)
+      formData.append("photo", dataState.photo);
+      else
+      formData.append("photo", "");
+
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/doctor/${dataState.id}`,{
+        method: 'POST',
+        body: formData,
+        headers: {
+            accept: 'application/json',
+            authorization: 'Bearer ' + cookies.token,
+            // "Content-Type": 'multipart/form-data; charset=utf-8; boundary=' + Math.random().toString().substr(2),
+        }
+    })
+    .then(res => res.json())
+    .then(res => {
+        if(res.code === 200){
+          updateServiceData()
+          console.log('success')
+          setModalEditIsOpen(false)
+        }else{
+          setError(res.msg)
+          if(res.code === 401){
+            router.push('/auth/login')
+          }
+        }
+    })
+    .finally(() => {
+      setIsLoading(false)
+    })
+}
+
+
+
+  const handleDelete = async(id)  => {
+    const cookies = parseCookies()
+
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/doctor/${id}`,{
+        method: 'DELETE',
+        headers: {
+            authorization: 'Bearer ' + cookies.token,
+        }
+    })
+    .then(res => res.json())
+    .then(res => {
+        if(res.code === 200){
+          updateServiceData()
+          console.log('success')
+        }else{
+          setError(res.msg)
+          if(res.code === 401){
+            router.push('/auth/login')
+          }
+        }
+    })
+    .finally(() => {
+      setIsLoading(false)
+    })
+}
+
+  return (
+    <>
+      <div className="flex flex-wrap mt-4">
+        <div className="w-full mb-12 px-4">
+          <div
+            className={
+              "relative flex flex-col min-w-0 break-words w-full mb-6 shadow-lg rounded " +
+              (color === "light" ? "bg-white" : "bg-blueGray-700 text-white")
+            }
+          >
+            <div className="rounded-t mb-0 px-4 py-3 border-0">
+              <div className="flex flex-wrap items-center">
+                <div className="relative w-full px-4 max-w-full flex justify-between">
+                  <h3
+                    className={
+                      "font-semibold text-lg " +
+                      (color === "light" ? "text-blueGray-700" : "text-white")
+                    }
+                  >
+                    Doctor Data
+                  </h3>
+                  <div className="">
+                    <Button
+                      onClick={() => setModalCreateIsOpen(true)}
+                      >
+                      Create
+                    </Button>
+                    {/* <Link href="/doctor/create">
+                      <Button>Create</Button>
+                    </Link> */}
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div className="block w-full overflow-x-auto">
+
+              <hr />
+              {/* Projects table */}
+              <div className="flex justify-end m-3">
+                <input 
+                  type="text" 
+                  name="search" 
+                  id="search" 
+                  placeholder="search"
+                  className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-3/12 sm:text-sm border-gray-300 rounded-md"
+                  onChange={(e) => setSearch(e.target.value)}
+                />
+              </div>
+              <table className="items-center w-full bg-transparent border-collapse">
+                <thead>
+                  <tr>
+                    <th
+                      className={
+                        "px-6 align-middle border border-solid py-3 text-xs uppercase border-l-0 border-r-0 whitespace-nowrap font-semibold text-left bg-blueGray-50 text-blueGray-500 border-blueGray-100 " +
+                        (color === "light"
+                          ? "bg-blueGray-50 text-blueGray-500 border-blueGray-100"
+                          : "bg-blueGray-600 text-blueGray-200 border-blueGray-500")
+                      }
+                    >
+                      No.
+                    </th>
+                    <th
+                      className={
+                        "px-6 align-middle border border-solid py-3 text-xs uppercase border-l-0 border-r-0 whitespace-nowrap font-semibold text-left " +
+                        (color === "light"
+                          ? "bg-blueGray-50 text-blueGray-500 border-blueGray-100"
+                          : "bg-blueGray-600 text-blueGray-200 border-blueGray-500")
+                      }
+                    >
+                      Name
+                    </th>
+                    <th
+                      className={
+                        "px-6 align-middle border border-solid py-3 text-xs uppercase border-l-0 border-r-0 whitespace-nowrap font-semibold text-left " +
+                        (color === "light"
+                          ? "bg-blueGray-50 text-blueGray-500 border-blueGray-100"
+                          : "bg-blueGray-600 text-blueGray-200 border-blueGray-500")
+                      }
+                    >
+                      Photo
+                    </th>
+                    <th
+                      className={
+                        "px-6 align-middle border border-solid py-3 text-xs uppercase border-l-0 border-r-0 whitespace-nowrap font-semibold text-left " +
+                        (color === "light"
+                          ? "bg-blueGray-50 text-blueGray-500 border-blueGray-100"
+                          : "bg-blueGray-600 text-blueGray-200 border-blueGray-500")
+                      }
+                    >
+                      Partner
+                    </th>
+                    <th
+                      className={
+                        "px-6 align-middle border border-solid py-3 text-xs uppercase border-l-0 border-r-0 whitespace-nowrap font-semibold text-left " +
+                        (color === "light"
+                          ? "bg-blueGray-50 text-blueGray-500 border-blueGray-100"
+                          : "bg-blueGray-600 text-blueGray-200 border-blueGray-500")
+                      }
+                    >
+                      Created At
+                    </th>
+                    <th
+                      className={
+                        "px-6 align-middle border border-solid py-3 text-xs uppercase border-l-0 border-r-0 whitespace-nowrap font-semibold text-left " +
+                        (color === "light"
+                          ? "bg-blueGray-50 text-blueGray-500 border-blueGray-100"
+                          : "bg-blueGray-600 text-blueGray-200 border-blueGray-500")
+                      }
+                    ></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  { doctors.length === 0 ? (
+                    <tr>
+                      <td colSpan={6} className="text-center text-gray-500 py-5 italic">No Data</td>
+                    </tr>
+                  ) : ( 
+                    doctors.filter(item => (
+                        item.doctor_name.toLowerCase().includes(search.toLowerCase())
+                      ))
+                      .map((item, index) => (
+                      <tr key={item.id}>
+                        <th className="border-t-0 px-6 align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-4 text-left flex items-center">
+                          {index+1}
+                        </th>
+                        <td className="border-t-0 px-6 align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-4">
+                          {item.doctor_name}
+                        </td>
+                        <td className="border-t-0 px-6 align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-4">
+                          {item.partner?.partner_name}
+                        </td>
+                        <td className="border-t-0 px-6 align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-4">
+                          {item.photo && (
+                            <a target="_blank" rel="noreferrer" href={item.photo}>
+                              <img src={item.photo} className="h-24" alt={item.doctor_name}/>
+                            </a>
+                          )}
+                        </td>
+                        <td className="border-t-0 px-6 align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-4">
+                          {new Date(item.created_at).toLocaleDateString('id')}
+                        </td>
+                        <td className="border-t-0 px-6 align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-4 text-right">
+                          {/* <ActionDropdown
+                            // onShowAction={() => {}}
+                            // onEditAction={() => {router.push(`/doctor/${item.id}/edit`)}}
+                            onEditAction={() => openEditModal(item)}
+                            onDeleteAction={() => handleDelete(item.id)}
+                          /> */}
+                          <button
+                            onClick={() => openEditModal(item)}
+                            className="bg-orange-500 text-white active:bg-blueGray-600 text-sm font-bold uppercase px-3 py-2 rounded shadow  mr-1 mb-1 w-fit ease-linear transition-all duration-150" 
+                          ><i className="fas fa-edit"></i></button>
+                          <button
+                            className="bg-red-600 text-white active:bg-blueGray-600 text-sm font-bold uppercase px-3 py-2 rounded shadow  mr-1 mb-1 w-fit ease-linear transition-all duration-150" 
+                            onClick={() => handleDelete(item.id)}
+                          ><i className="fas fa-trash"></i></button>
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* create modal */}
+      <RegularModal
+        isOpen={modalCreateIsOpen}
+        setIsOpen={setModalCreateIsOpen}
+        title="Create Doctor"
+      >
+        {/* form */}
+        <div className="text-center text-red-500">
+          {error && (<span>{error}</span>)}
+          </div>
+        <form onSubmit={handleSubmitCreate} className="">
+            <InputGroups
+                name="doctor_name"
+                label="Name"
+                placeholder="Doctor Name"
+                onChange={handleChangeField}
+                required
+                autoFocus
+            />
+            <InputGroups
+                name="photo"
+                label="Photo"
+                type="file"
+                // defaultValue={dataState.photo}
+                placeholder="Doctor Photo"
+                onChange={(e) => {
+                  setDataState({
+                    ...dataState,
+                    photo : e.target.files[0]
+                  })
+                }}
+            />
+            <SelectGroup
+              label="Partner"
+              name="partner_id"
+              options={partnerOptions}
+              onChange={option => {
+                setDataState({
+                  ...dataState,
+                  partner_id: option.value
+                })
+              }} 
+            />
+
+
+            <Button 
+              type="submit"
+              disabled={isLoading}  
+            >Submit</Button>
+
+        </form>
+      </RegularModal>
+
+
+      {/* edit modal */}
+      <RegularModal
+        isOpen={modalEditIsOpen}
+        setIsOpen={setModalEditIsOpen}
+        title="Edit Doctor"
+      >
+        {/* form */}
+        <div className="text-center text-red-500">
+          {error && (<span>{error}</span>)}
+          </div>
+        <form onSubmit={handleSubmitEdit} className="">
+            <InputGroups
+                name="doctor_name"
+                label="Name"
+                defaultValue={dataState.doctor_name}
+                placeholder="Doctor Name"
+                onChange={handleChangeField}
+                required
+                autoFocus
+            />
+            {dataState.photo && (
+              <a target="_blank" rel="noreferrer" href={dataState.photo}>
+                <img src={dataState.photo} className="h-24" alt={dataState.doctor_name}/>
+              </a>
+            )}
+            <InputGroups
+                name="photo"
+                label="Photo"
+                type="file"
+                // defaultValue={dataState.photo}
+                placeholder="Doctor Photo"
+                onChange={(e) => {
+                  setDataState({
+                    ...dataState,
+                    photo : e.target.files[0]
+                  })
+                }}
+            />
+            <SelectGroup
+              label="Partner"
+              name="partner_id"
+              options={partnerOptions}
+              defaultValue={partnerOptions.find(partner => partner.value === dataState.partner_id)}
+              onChange={option => {
+                setDataState({
+                  ...dataState,
+                  partner_id: option.value
+                })
+              }} 
+            />
+
+            <Button 
+              type="submit"
+              disabled={isLoading}  
+            >Submit</Button>
+
+        </form>
+      </RegularModal>
+    </>
+  );
+}
+
+Doctor.layout = Admin;
