@@ -132,8 +132,8 @@ export default function Partner({
       partner_name: partner.partner_name,
       address: partner.address,
       telp: partner.telp,
-      city_id: partner.city.id,
-      service: partner.services.map(service => service.id),
+      city_id: partner.city?.id,
+      service: partner.services?.map(service => service.id),
     })
     console.log(dataState);
     setModalEditIsOpen(true)
@@ -323,7 +323,7 @@ export default function Partner({
                           : "bg-blueGray-600 text-blueGray-200 border-blueGray-500")
                       }
                     >
-                      ID.
+                      No.
                     </th>
                     <th
                       className={
@@ -396,59 +396,64 @@ export default function Partner({
                   </tr>
                 </thead>
                 <tbody>
-                  { partners && partners
-                    .filter(item => (
-                      item.partner_name.toLowerCase().includes(search.toLowerCase()) ||
-                      item.address.toLowerCase().includes(search.toLowerCase()) ||
-                      item.city.city_name.toLowerCase().includes(search.toLowerCase()) ||
-                      item.telp.toLowerCase().includes(search.toLowerCase()) ||
-                      item.services.filter(service => service.service_name.toLowerCase().includes(search.toLowerCase())).length !== 0
-                    ))
-                    .map(item => (
-                    <tr key={item.id}>
-                      <th className="border-t-0 px-6 align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-4 text-left flex items-center">
-                        {item.id}
-                      </th>
-                      <td className="border-t-0 px-6 align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-4">
-                        {item.partner_name}
-                      </td>
-                      <td className="border-t-0 px-6 align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-4">
-                        {item.address}
-                      </td>
-                      <td className="border-t-0 px-6 align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-4">
-                        {item.city.city_name}
-                      </td>
-                      <td className="border-t-0 px-6 align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-4">
-                        {item.telp}
-                      </td>
-                      <td className="border-t-0 px-6 align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-4">
-                        <ol>
-                          {item.services && item.services.map((service) => (
-                            <li key={service.id}>{service.service_name}</li>
-                          ))}
-                        </ol>
-                      </td>
-                      <td className="border-t-0 px-6 align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-4">
-                        {new Date(item.created_at).toLocaleDateString('id')}
-                      </td>
-                      <td className="border-t-0 px-6 align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-4 text-right">
-                        {/* <ActionDropdown
-                          // onShowAction={() => {}}
-                          // onEditAction={() => {router.push(`/partner/${item.id}/edit`)}}
-                          onEditAction={() => openEditModal(item)}
-                          onDeleteAction={() => handleDelete(item.id)}
-                         /> */}
-                         <button
-                          onClick={() => openEditModal(item)}
-                          className="bg-orange-500 text-white active:bg-blueGray-600 text-sm font-bold uppercase px-3 py-2 rounded shadow  mr-1 mb-1 w-fit ease-linear transition-all duration-150" 
-                         ><i className="fas fa-edit"></i></button>
-                         <button
-                          className="bg-red-600 text-white active:bg-blueGray-600 text-sm font-bold uppercase px-3 py-2 rounded shadow  mr-1 mb-1 w-fit ease-linear transition-all duration-150" 
-                          onClick={() => handleDelete(item.id)}
-                         ><i className="fas fa-trash"></i></button>
-                      </td>
+                  { partners.length === 0 ? (
+                    <tr>
+                      <td colSpan={8} className="text-center text-gray-500 py-5 italic">No Data</td>
                     </tr>
-                  ))}
+                  ) : (
+                    partners.filter(item => (
+                        item.partner_name.toLowerCase().includes(search.toLowerCase()) ||
+                        item.address.toLowerCase().includes(search.toLowerCase()) ||
+                        item.city.city_name.toLowerCase().includes(search.toLowerCase()) ||
+                        item.telp.toLowerCase().includes(search.toLowerCase()) ||
+                        item.services.filter(service => service.service_name.toLowerCase().includes(search.toLowerCase())).length !== 0
+                      ))
+                      .map((item, index) => (
+                      <tr key={item.id}>
+                        <th className="border-t-0 px-6 align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-4 text-left flex items-center">
+                          {index+1}
+                        </th>
+                        <td className="border-t-0 px-6 align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-4">
+                          {item.partner_name}
+                        </td>
+                        <td className="border-t-0 px-6 align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-4">
+                          {item.address}
+                        </td>
+                        <td className="border-t-0 px-6 align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-4">
+                          {item.city?.city_name}
+                        </td>
+                        <td className="border-t-0 px-6 align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-4">
+                          {item.telp}
+                        </td>
+                        <td className="border-t-0 px-6 align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-4">
+                          <ol>
+                            {item.services && item.services?.map((service) => (
+                              <li key={service.id}>{service.service_name}</li>
+                            ))}
+                          </ol>
+                        </td>
+                        <td className="border-t-0 px-6 align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-4">
+                          {new Date(item.created_at).toLocaleDateString('id')}
+                        </td>
+                        <td className="border-t-0 px-6 align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-4 text-right">
+                          {/* <ActionDropdown
+                            // onShowAction={() => {}}
+                            // onEditAction={() => {router.push(`/partner/${item.id}/edit`)}}
+                            onEditAction={() => openEditModal(item)}
+                            onDeleteAction={() => handleDelete(item.id)}
+                          /> */}
+                          <button
+                            onClick={() => openEditModal(item)}
+                            className="bg-orange-500 text-white active:bg-blueGray-600 text-sm font-bold uppercase px-3 py-2 rounded shadow  mr-1 mb-1 w-fit ease-linear transition-all duration-150" 
+                          ><i className="fas fa-edit"></i></button>
+                          <button
+                            className="bg-red-600 text-white active:bg-blueGray-600 text-sm font-bold uppercase px-3 py-2 rounded shadow  mr-1 mb-1 w-fit ease-linear transition-all duration-150" 
+                            onClick={() => handleDelete(item.id)}
+                          ><i className="fas fa-trash"></i></button>
+                        </td>
+                      </tr>
+                    ))
+                  )}
                 </tbody>
               </table>
             </div>
@@ -562,7 +567,7 @@ export default function Partner({
               label="City"
               name="city_id"
               options={cityOptions}
-              defaultValue={cityOptions.find(city => city.value === dataState.city_id)}
+              defaultValue={cityOptions.find(city => city.value === dataState?.city_id)}
               onChange={option => {
                 setDataState({
                   ...dataState,
@@ -570,16 +575,13 @@ export default function Partner({
                 })
               }} 
             />
-            {
-              serviceOptions.filter(option => dataState.service.includes(option.id))
-            }
             <SelectGroup
               isMulti={true}
               label="Service"
               name="service"
               options={serviceOptions}
               // defaultValue={partner.services.map(item => ({value:item.id, label:item.service_name}))}
-              defaultValue={serviceOptions.filter(option => dataState.service.includes(option.value))}
+              defaultValue={serviceOptions.filter(option => dataState.service?.includes(option.value))}
               onChange={option => {
                 setDataState({
                   ...dataState,
