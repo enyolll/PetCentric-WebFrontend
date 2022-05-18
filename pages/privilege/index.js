@@ -175,7 +175,7 @@ export default function Privilege({data}) {
                           : "bg-blueGray-600 text-blueGray-200 border-blueGray-500")
                       }
                     >
-                      ID.
+                      No.
                     </th>
                     <th
                       className={
@@ -218,31 +218,36 @@ export default function Privilege({data}) {
                   </tr>
                 </thead>
                 <tbody>
-                  { data && data
-                    .filter(item => item.name.toLowerCase().includes(search.toLowerCase()))
-                    .map(item => (
-                    <tr key={item.id}>
-                      <th className="border-t-0 px-6 align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-4 text-left flex items-center">
-                        {item.id}
-                      </th>
-                      <td className="border-t-0 px-6 align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-4">
-                        {item.name}
-                      </td>
-                      {/* <td className="border-t-0 px-6 align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-4">
-                        {item.guard_name}
-                      </td> */}
-                      <td className="border-t-0 px-6 align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-4">
-                        {new Date(item.created_at).toLocaleDateString('id')}
-                      </td>
-                      {/* <td className="border-t-0 px-6 align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-4 text-right">
-                        <ActionDropdown
-                          // onShowAction={() => {}}
-                          onEditAction={() => {router.push(`/privilege/${item.id}/edit`)}}
-                          onDeleteAction={() => handleDelete(item.id)}
-                         />
-                      </td> */}
+                  { data.length === 0 ? (
+                    <tr>
+                      <td colSpan={3} className="text-center text-gray-500 py-5 italic">No Data</td>
                     </tr>
-                  ))}
+                  ) : ( 
+                    data.filter(item => item.name.toLowerCase().includes(search.toLowerCase()))
+                      .map((item, index) => (
+                      <tr key={item.id}>
+                        <th className="border-t-0 px-6 align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-4 text-left flex items-center">
+                          {index+1}
+                        </th>
+                        <td className="border-t-0 px-6 align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-4">
+                          {item.name}
+                        </td>
+                        {/* <td className="border-t-0 px-6 align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-4">
+                          {item.guard_name}
+                        </td> */}
+                        <td className="border-t-0 px-6 align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-4">
+                          {new Date(item.created_at).toLocaleDateString('id')}
+                        </td>
+                        {/* <td className="border-t-0 px-6 align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-4 text-right">
+                          <ActionDropdown
+                            // onShowAction={() => {}}
+                            onEditAction={() => {router.push(`/privilege/${item.id}/edit`)}}
+                            onDeleteAction={() => handleDelete(item.id)}
+                          />
+                        </td> */}
+                      </tr>
+                    ))
+                  )}
                 </tbody>
               </table>
             </div>

@@ -241,7 +241,7 @@ export default function Service() {
                           : "bg-blueGray-600 text-blueGray-200 border-blueGray-500")
                       }
                     >
-                      ID.
+                      No.
                     </th>
                     <th
                       className={
@@ -274,39 +274,44 @@ export default function Service() {
                   </tr>
                 </thead>
                 <tbody>
-                  { services && services
-                    .filter(item => (
-                      item.service_name.toLowerCase().includes(search.toLowerCase())
-                    ))
-                    .map(item => (
-                    <tr key={item.id}>
-                      <th className="border-t-0 px-6 align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-4 text-left flex items-center">
-                        {item.id}
-                      </th>
-                      <td className="border-t-0 px-6 align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-4">
-                        {item.service_name}
-                      </td>
-                      <td className="border-t-0 px-6 align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-4">
-                        {new Date(item.created_at).toLocaleDateString('id')}
-                      </td>
-                      <td className="border-t-0 px-6 align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-4 text-right">
-                        {/* <ActionDropdown
-                          // onShowAction={() => {}}
-                          // onEditAction={() => {router.push(`/service/${item.id}/edit`)}}
-                          onEditAction={() => openEditModal(item)}
-                          onDeleteAction={() => handleDelete(item.id)}
-                         /> */}
-                         <button
-                          onClick={() => openEditModal(item)}
-                          className="bg-orange-500 text-white active:bg-blueGray-600 text-sm font-bold uppercase px-3 py-2 rounded shadow  mr-1 mb-1 w-fit ease-linear transition-all duration-150" 
-                         ><i className="fas fa-edit"></i></button>
-                         <button
-                          className="bg-red-600 text-white active:bg-blueGray-600 text-sm font-bold uppercase px-3 py-2 rounded shadow  mr-1 mb-1 w-fit ease-linear transition-all duration-150" 
-                          onClick={() => handleDelete(item.id)}
-                         ><i className="fas fa-trash"></i></button>
-                      </td>
+                  { services.length === 0 ? (
+                    <tr>
+                      <td colSpan={4} className="text-center text-gray-500 py-5 italic">No Data</td>
                     </tr>
-                  ))}
+                  ) : ( 
+                    services.filter(item => (
+                        item.service_name.toLowerCase().includes(search.toLowerCase())
+                      ))
+                      .map((item, index) => (
+                      <tr key={item.id}>
+                        <th className="border-t-0 px-6 align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-4 text-left flex items-center">
+                          {index + 1}
+                        </th>
+                        <td className="border-t-0 px-6 align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-4">
+                          {item.service_name}
+                        </td>
+                        <td className="border-t-0 px-6 align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-4">
+                          {new Date(item.created_at).toLocaleDateString('id')}
+                        </td>
+                        <td className="border-t-0 px-6 align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-4 text-right">
+                          {/* <ActionDropdown
+                            // onShowAction={() => {}}
+                            // onEditAction={() => {router.push(`/service/${item.id}/edit`)}}
+                            onEditAction={() => openEditModal(item)}
+                            onDeleteAction={() => handleDelete(item.id)}
+                          /> */}
+                          <button
+                            onClick={() => openEditModal(item)}
+                            className="bg-orange-500 text-white active:bg-blueGray-600 text-sm font-bold uppercase px-3 py-2 rounded shadow  mr-1 mb-1 w-fit ease-linear transition-all duration-150" 
+                          ><i className="fas fa-edit"></i></button>
+                          <button
+                            className="bg-red-600 text-white active:bg-blueGray-600 text-sm font-bold uppercase px-3 py-2 rounded shadow  mr-1 mb-1 w-fit ease-linear transition-all duration-150" 
+                            onClick={() => handleDelete(item.id)}
+                          ><i className="fas fa-trash"></i></button>
+                        </td>
+                      </tr>
+                    ))
+                  )}
                 </tbody>
               </table>
             </div>
