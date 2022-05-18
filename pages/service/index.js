@@ -1,25 +1,16 @@
-import React, {useState} from "react";
-
-// components
-
-
-// layout for page
-
+import {useState, useEffect} from "react";
 import Admin from "layouts/Admin.js";
-import Link from "next/link";
 import Button from "components/Atoms/Button";
-import ActionDropdown from "components/Table/ActionDropdown.js";
-import nookies, { parseCookies } from "nookies";
+import { parseCookies } from "nookies";
 import router from "next/router";
 import RegularModal from "components/Modal/RegularModal";
-import Table from 'react-tailwind-table'
+import InputGroups from "components/Input/InputGroup";
+import SelectGroup from "components/Input/SelectGroup";
 
 
-export async function getServerSideProps(ctx) {
-  const cookies = nookies.get(ctx)
-  // console.log('cokies', cookies)
-  // console.log('cokies.token', 'bearer ' + cookies.token)
 
+const getServicesData = async (callback) => {
+  const cookies = parseCookies()
   const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/service`, {
     method: 'GET',
     headers: {
@@ -29,49 +20,139 @@ export async function getServerSideProps(ctx) {
     
   })
   .then(res => {
-    console.log(res.status)
-    if(res.status != 200){  
+    if(res.status === 200){
+      return res.json()
+    }else{  
       console.log('not 200')
-    }else if(res.status === 401){
-      // console.log('unnauthennnn')
-      // router.push('/auth/login')
-      // return 1
+      if(res.status === 401){
+        router.push('/auth/login')
+      }else{
+        router.push('/500')
+      }
     }
-    return res.json()
   })
   .catch(err => console.error(err))
-  
-  // console.log(res.data)
+  .then(res => {
+    callback(res.data)
+  })
+}
+export default function Service() {
+  const color = "light"
 
-  if(res?.data){
-      return {
-        props: {data: res?.data || []},
-      }
-  }else{
-    return {
-      redirect: {
-        destination:'/500',
-        permanent:false
-      }
-    }
+  const [services, setServices] = useState([])
+  const [modalCreateIsOpen, setModalCreateIsOpen] = useState(false);
+  const [modalEditIsOpen, setModalEditIsOpen] = useState(false);
+  const [search, setSearch] = useState('');
+
+  const [dataState, setDataState] = useState({
+      service_name: '',
+  });
+  const [error, setError] = useState('')
+  const [isLoading, setIsLoading] = useState(false);
+
+  useEffect(() => {
+    updateServiceData()
+  }, []);
+
+  const updateServiceData = () => {
+    getServicesData((data) => {
+      setServices(data)
+    });
+  }
+
+  const openEditModal = (service) => {
+    setDataState({
+      id: service.id,
+      service_name: service.service_name,
+    })
+    // console.log(dataState);
+    setModalEditIsOpen(true)
+    // console.log(dataState)
+  }
+  
+  const handleChangeField = e => {
+      setDataState({
+          ...dataState,
+          [e.target.name]: e.target.value
+      })
+  }
+
+  const handleSubmitCreate = async e  => {
+      e.preventDefault()
+      
+      setIsLoading(true)
+      setError('')
+
+      const cookies = parseCookies()
+      // console.log(cookies)
+
+      var formData = new FormData();
+      formData.append("service_name", dataState.service_name);
+
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/service`,{
+          method: 'POST',
+          body: formData,
+          headers: {
+              accept: 'application/json',
+              authorization: 'Bearer ' + cookies.token,
+          }
+      })
+      .then(res => res.json())
+      .then(res => {
+          if(res.code === 200){
+            updateServiceData()
+            console.log('success')
+            setModalCreateIsOpen(false)
+          }else{
+            setError(res.msg)
+            if(res.code === 401){
+              router.push('/auth/login')
+            }
+          }
+      })
+      .finally(() => {
+        setIsLoading(false)
+      })
   }
 
 
-}
-
-export default function Service({data}) {
-  const color = "light"
-
-  const [modalIsOpen, setMpdalIsOpen] = useState(false);
-  const [search, setSearch] = useState('');
-  // const fakeData = async () => {
-  //   const data = await fetch('https://raw.githubusercontent.com/rsuite/rsuite/main/docs/public/data/users.json')
-  //     .then(res => res.json())
+  const handleSubmitEdit = async e  => {
+    e.preventDefault()
     
-  //   return data
-  // }
+    setIsLoading(true)
+    setError('')
 
-  // console.log(data)
+    const cookies = parseCookies()
+    // console.log(cookies)
+
+    var formData = new FormData();
+    formData.append("service_name", dataState.service_name);
+
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/service/${dataState.id}`,{
+        method: 'POST',
+        body: formData,
+        headers: {
+            accept: 'application/json',
+            authorization: 'Bearer ' + cookies.token,
+        }
+    })
+    .then(res => res.json())
+    .then(res => {
+        if(res.code === 200){
+          updateServiceData()
+          console.log('success')
+          setModalEditIsOpen(false)
+        }else{
+          setError(res.msg)
+          if(res.code === 401){
+            router.push('/auth/login')
+          }
+        }
+    })
+    .finally(() => {
+      setIsLoading(false)
+    })
+}
 
 
 
@@ -84,26 +165,25 @@ export default function Service({data}) {
             authorization: 'Bearer ' + cookies.token,
         }
     })
+    .then(res => res.json())
     .then(res => {
-        if(res.status != 200)
-          console.error(res.msg) 
-        if(res.status == 401){
-          // console.log('unnauthennnn')
-          router.push('/auth/login')
-        }else {
-            router.push('/service')
+        if(res.code === 200){
+          updateServiceData()
+          console.log('success')
+        }else{
+          setError(res.msg)
+          if(res.code === 401){
+            router.push('/auth/login')
+          }
         }
+    })
+    .finally(() => {
+      setIsLoading(false)
     })
 }
 
   return (
     <>
-    
-      {/* <RegularModal
-        isOpen={true}
-        setIsOpen={setMpdalIsOpen}
-      ></RegularModal> */}
-
       <div className="flex flex-wrap mt-4">
         <div className="w-full mb-12 px-4">
           <div
@@ -124,35 +204,21 @@ export default function Service({data}) {
                     Service Data
                   </h3>
                   <div className="">
-                    <Link href="/service/create">
+                    <Button
+                      onClick={() => setModalCreateIsOpen(true)}
+                      >
+                      Create
+                    </Button>
+                    {/* <Link href="/service/create">
                       <Button>Create</Button>
-                    </Link>
+                    </Link> */}
                   </div>
                 </div>
               </div>
             </div>
             <div className="block w-full overflow-x-auto">
-              {/* <hr />
-              <Table 
-                columns={[
-                  {
-                    field: 'id',
-                    use: 'ID',
-                  },
-                  {
-                    field: 'service_name',
-                    use: 'Name',
-                  },
-                  {
-                    field: 'created_at',
-                    use: 'Created At',
-                  },
-                ]} 
-                rows={data}
-                per_page={2}
-              /> */}
 
-                <hr />
+              <hr />
               {/* Projects table */}
               <div className="flex justify-end m-3">
                 <input 
@@ -208,8 +274,10 @@ export default function Service({data}) {
                   </tr>
                 </thead>
                 <tbody>
-                  { data && data
-                    .filter(item => item.service_name.toLowerCase().includes(search.toLowerCase()))
+                  { services && services
+                    .filter(item => (
+                      item.service_name.toLowerCase().includes(search.toLowerCase())
+                    ))
                     .map(item => (
                     <tr key={item.id}>
                       <th className="border-t-0 px-6 align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-4 text-left flex items-center">
@@ -222,11 +290,20 @@ export default function Service({data}) {
                         {new Date(item.created_at).toLocaleDateString('id')}
                       </td>
                       <td className="border-t-0 px-6 align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-4 text-right">
-                        <ActionDropdown
+                        {/* <ActionDropdown
                           // onShowAction={() => {}}
-                          onEditAction={() => {router.push(`/service/${item.id}/edit`)}}
+                          // onEditAction={() => {router.push(`/service/${item.id}/edit`)}}
+                          onEditAction={() => openEditModal(item)}
                           onDeleteAction={() => handleDelete(item.id)}
-                         />
+                         /> */}
+                         <button
+                          onClick={() => openEditModal(item)}
+                          className="bg-orange-500 text-white active:bg-blueGray-600 text-sm font-bold uppercase px-3 py-2 rounded shadow  mr-1 mb-1 w-fit ease-linear transition-all duration-150" 
+                         ><i className="fas fa-edit"></i></button>
+                         <button
+                          className="bg-red-600 text-white active:bg-blueGray-600 text-sm font-bold uppercase px-3 py-2 rounded shadow  mr-1 mb-1 w-fit ease-linear transition-all duration-150" 
+                          onClick={() => handleDelete(item.id)}
+                         ><i className="fas fa-trash"></i></button>
                       </td>
                     </tr>
                   ))}
@@ -236,6 +313,64 @@ export default function Service({data}) {
           </div>
         </div>
       </div>
+
+      {/* create modal */}
+      <RegularModal
+        isOpen={modalCreateIsOpen}
+        setIsOpen={setModalCreateIsOpen}
+        title="Create Service"
+      >
+        {/* form */}
+        <div className="text-center text-red-500">
+          {error && (<span>{error}</span>)}
+          </div>
+        <form onSubmit={handleSubmitCreate} className="">
+            <InputGroups
+                name="service_name"
+                label="Name"
+                placeholder="Service Name"
+                onChange={handleChangeField}
+                required
+                autoFocus
+            />
+
+            <Button 
+              type="submit"
+              disabled={isLoading}  
+            >Submit</Button>
+
+        </form>
+      </RegularModal>
+
+
+      {/* edit modal */}
+      <RegularModal
+        isOpen={modalEditIsOpen}
+        setIsOpen={setModalEditIsOpen}
+        title="Edit Service"
+      >
+        {/* form */}
+        <div className="text-center text-red-500">
+          {error && (<span>{error}</span>)}
+          </div>
+        <form onSubmit={handleSubmitEdit} className="">
+            <InputGroups
+                name="service_name"
+                label="Name"
+                defaultValue={dataState.service_name}
+                placeholder="Service Name"
+                onChange={handleChangeField}
+                required
+                autoFocus
+            />
+
+            <Button 
+              type="submit"
+              disabled={isLoading}  
+            >Submit</Button>
+
+        </form>
+      </RegularModal>
     </>
   );
 }

@@ -59,7 +59,7 @@ export async function getServerSideProps(ctx) {
 
 }
 
-export default function Permission({data}) {
+export default function Privilege({data}) {
   const color = "light"
 
   const [modalIsOpen, setMpdalIsOpen] = useState(false);
@@ -91,7 +91,7 @@ export default function Permission({data}) {
           // console.log('unnauthennnn')
           router.push('/auth/login')
         }else {
-            router.push('/permission')
+            router.push('/privilege')
         }
     })
   }
@@ -121,13 +121,13 @@ export default function Permission({data}) {
                       (color === "light" ? "text-blueGray-700" : "text-white")
                     }
                   >
-                    Permission Data
+                    Privilege Data
                   </h3>
-                  <div className="">
-                    <Link href="/permission/create">
+                  {/* <div className="">
+                    <Link href="/privilege/create">
                       <Button>Create</Button>
                     </Link>
-                  </div>
+                  </div> */}
                 </div>
               </div>
             </div>
@@ -207,14 +207,14 @@ export default function Permission({data}) {
                     >
                       Created At
                     </th>
-                    <th
+                    {/* <th
                       className={
                         "px-6 align-middle border border-solid py-3 text-xs uppercase border-l-0 border-r-0 whitespace-nowrap font-semibold text-left " +
                         (color === "light"
                           ? "bg-blueGray-50 text-blueGray-500 border-blueGray-100"
                           : "bg-blueGray-600 text-blueGray-200 border-blueGray-500")
                       }
-                    ></th>
+                    ></th> */}
                   </tr>
                 </thead>
                 <tbody>
@@ -234,13 +234,13 @@ export default function Permission({data}) {
                       <td className="border-t-0 px-6 align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-4">
                         {new Date(item.created_at).toLocaleDateString('id')}
                       </td>
-                      <td className="border-t-0 px-6 align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-4 text-right">
+                      {/* <td className="border-t-0 px-6 align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-4 text-right">
                         <ActionDropdown
                           // onShowAction={() => {}}
-                          onEditAction={() => {router.push(`/permission/${item.id}/edit`)}}
+                          onEditAction={() => {router.push(`/privilege/${item.id}/edit`)}}
                           onDeleteAction={() => handleDelete(item.id)}
                          />
-                      </td>
+                      </td> */}
                     </tr>
                   ))}
                 </tbody>
@@ -253,4 +253,4 @@ export default function Permission({data}) {
   );
 }
 
-Permission.layout = Admin;
+Privilege.layout = Admin;
