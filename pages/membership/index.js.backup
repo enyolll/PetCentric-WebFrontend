@@ -20,7 +20,7 @@ export async function getServerSideProps(ctx) {
   // console.log('cokies', cookies)
   // console.log('cokies.token', 'bearer ' + cookies.token)
 
-  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/permission`, {
+  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/membership`, {
     method: 'GET',
     headers: {
       accept: 'application/json',
@@ -59,7 +59,7 @@ export async function getServerSideProps(ctx) {
 
 }
 
-export default function Permission({data}) {
+export default function Membership({data}) {
   const color = "light"
 
   const [modalIsOpen, setMpdalIsOpen] = useState(false);
@@ -78,7 +78,7 @@ export default function Permission({data}) {
   const handleDelete = async(id)  => {
     const cookies = parseCookies()
 
-    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/permission/${id}`,{
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/membership/${id}`,{
         method: 'DELETE',
         headers: {
             authorization: 'Bearer ' + cookies.token,
@@ -91,10 +91,10 @@ export default function Permission({data}) {
           // console.log('unnauthennnn')
           router.push('/auth/login')
         }else {
-            router.push('/permission')
+            router.push('/membership')
         }
     })
-  }
+}
 
   return (
     <>
@@ -121,10 +121,10 @@ export default function Permission({data}) {
                       (color === "light" ? "text-blueGray-700" : "text-white")
                     }
                   >
-                    Permission Data
+                    Membership Data
                   </h3>
                   <div className="">
-                    <Link href="/permission/create">
+                    <Link href="/membership/create">
                       <Button>Create</Button>
                     </Link>
                   </div>
@@ -140,7 +140,7 @@ export default function Permission({data}) {
                     use: 'ID',
                   },
                   {
-                    field: 'name',
+                    field: 'title',
                     use: 'Name',
                   },
                   {
@@ -185,9 +185,9 @@ export default function Permission({data}) {
                           : "bg-blueGray-600 text-blueGray-200 border-blueGray-500")
                       }
                     >
-                      Name
+                      Title
                     </th>
-                    {/* <th
+                    <th
                       className={
                         "px-6 align-middle border border-solid py-3 text-xs uppercase border-l-0 border-r-0 whitespace-nowrap font-semibold text-left " +
                         (color === "light"
@@ -195,8 +195,48 @@ export default function Permission({data}) {
                           : "bg-blueGray-600 text-blueGray-200 border-blueGray-500")
                       }
                     >
-                      Guard
-                    </th> */}
+                      Description
+                    </th>
+                    <th
+                      className={
+                        "px-6 align-middle border border-solid py-3 text-xs uppercase border-l-0 border-r-0 whitespace-nowrap font-semibold text-left " +
+                        (color === "light"
+                          ? "bg-blueGray-50 text-blueGray-500 border-blueGray-100"
+                          : "bg-blueGray-600 text-blueGray-200 border-blueGray-500")
+                      }
+                    >
+                      Price
+                    </th>
+                    <th
+                      className={
+                        "px-6 align-middle border border-solid py-3 text-xs uppercase border-l-0 border-r-0 whitespace-nowrap font-semibold text-left " +
+                        (color === "light"
+                          ? "bg-blueGray-50 text-blueGray-500 border-blueGray-100"
+                          : "bg-blueGray-600 text-blueGray-200 border-blueGray-500")
+                      }
+                    >
+                      Day
+                    </th>
+                    <th
+                      className={
+                        "px-6 align-middle border border-solid py-3 text-xs uppercase border-l-0 border-r-0 whitespace-nowrap font-semibold text-left " +
+                        (color === "light"
+                          ? "bg-blueGray-50 text-blueGray-500 border-blueGray-100"
+                          : "bg-blueGray-600 text-blueGray-200 border-blueGray-500")
+                      }
+                    >
+                      Category
+                    </th>
+                    <th
+                      className={
+                        "px-6 align-middle border border-solid py-3 text-xs uppercase border-l-0 border-r-0 whitespace-nowrap font-semibold text-left " +
+                        (color === "light"
+                          ? "bg-blueGray-50 text-blueGray-500 border-blueGray-100"
+                          : "bg-blueGray-600 text-blueGray-200 border-blueGray-500")
+                      }
+                    >
+                      Weight Category
+                    </th>
                     <th
                       className={
                         "px-6 align-middle border border-solid py-3 text-xs uppercase border-l-0 border-r-0 whitespace-nowrap font-semibold text-left " +
@@ -219,25 +259,44 @@ export default function Permission({data}) {
                 </thead>
                 <tbody>
                   { data && data
-                    .filter(item => item.name.toLowerCase().includes(search.toLowerCase()))
+                    .filter(item => (
+                      item.title.toLowerCase().includes(search.toLowerCase()) ||
+                      item.description.toLowerCase().includes(search.toLowerCase()) ||
+                      item.price.toString().toLowerCase().includes(search.toLowerCase()) ||
+                      item.day.toString().toLowerCase().includes(search.toLowerCase()) ||
+                      item.weight_category.toLowerCase().includes(search.toLowerCase()) || 
+                      item.pet_category.type.toLowerCase().includes(search.toLowerCase()) 
+                    ))
                     .map(item => (
                     <tr key={item.id}>
                       <th className="border-t-0 px-6 align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-4 text-left flex items-center">
                         {item.id}
                       </th>
                       <td className="border-t-0 px-6 align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-4">
-                        {item.name}
+                        {item.title}
                       </td>
-                      {/* <td className="border-t-0 px-6 align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-4">
-                        {item.guard_name}
-                      </td> */}
+                      <td className="border-t-0 px-6 align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-4">
+                        {item.description}
+                      </td>
+                      <td className="border-t-0 px-6 align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-4">
+                        {item.price}
+                      </td>
+                      <td className="border-t-0 px-6 align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-4">
+                        {item.day}
+                      </td>
+                      <td className="border-t-0 px-6 align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-4">
+                        {item.pet_category.type}
+                      </td>
+                      <td className="border-t-0 px-6 align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-4">
+                        {item.weight_category}
+                      </td>
                       <td className="border-t-0 px-6 align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-4">
                         {new Date(item.created_at).toLocaleDateString('id')}
                       </td>
                       <td className="border-t-0 px-6 align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-4 text-right">
                         <ActionDropdown
                           // onShowAction={() => {}}
-                          onEditAction={() => {router.push(`/permission/${item.id}/edit`)}}
+                          onEditAction={() => {router.push(`/membership/${item.id}/edit`)}}
                           onDeleteAction={() => handleDelete(item.id)}
                          />
                       </td>
@@ -253,4 +312,4 @@ export default function Permission({data}) {
   );
 }
 
-Permission.layout = Admin;
+Membership.layout = Admin;

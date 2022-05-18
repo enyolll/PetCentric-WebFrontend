@@ -1,50 +1,15 @@
 import {useState, useEffect} from "react";
-
-// components
-
-
-// layout for page
-
 import Admin from "layouts/Admin.js";
-import Link from "next/link";
 import Button from "components/Atoms/Button";
-import ActionDropdown from "components/Table/ActionDropdown.js";
 import nookies, { parseCookies } from "nookies";
 import router from "next/router";
 import RegularModal from "components/Modal/RegularModal";
-import Table from 'react-tailwind-table'
 import InputGroups from "components/Input/InputGroup";
 import SelectGroup from "components/Input/SelectGroup";
-import { Dialog } from "@headlessui/react";
 
 
 export async function getServerSideProps(ctx) {
   const cookies = nookies.get(ctx)
-  // console.log('cokies', cookies)
-  // console.log('cokies.token', 'bearer ' + cookies.token)
-
-  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/partner`, {
-    method: 'GET',
-    headers: {
-      accept: 'application/json',
-      authorization: 'Bearer ' + cookies.token,
-    }
-    
-  })
-  .then(res => {
-    console.log(res.status)
-    if(res.status != 200){  
-      console.log('not 200')
-    }else if(res.status === 401){
-      // console.log('unnauthennnn')
-      // router.push('/auth/login')
-      // return 1
-    }
-    return res.json()
-  })
-  .catch(err => console.error(err))
-  
-  // console.log(res.data)
   
   const resCity = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/city`, {
     method: 'GET',
@@ -55,11 +20,9 @@ export async function getServerSideProps(ctx) {
     
   })
   .then(res => {
-    // console.log(res)
     if(res.status != 200){  
       
     }else if(res.status == 401){
-      // console.log('unnauthennnn')
       router.push('/auth/login')
     }
     return res.json()
@@ -80,11 +43,9 @@ export async function getServerSideProps(ctx) {
     
   })
   .then(res => {
-    // console.log(res)
     if(res.status != 200){  
       
     }else if(res.status == 401){
-      // console.log('unnauthennnn')
       router.push('/auth/login')
     }
     return res.json()
@@ -97,24 +58,12 @@ export async function getServerSideProps(ctx) {
   }))
 
 
-  if(res?.data){
-      return {
-        props: {
-          data: res?.data || [],
-          cityOptions: cityOptions,
-          serviceOptions: serviceOptions,
-        },
-      }
-  }else{
-    return {
-      redirect: {
-        destination:'/500',
-        permanent:false
-      }
-    }
+  return {
+    props: {
+      cityOptions: cityOptions,
+      serviceOptions: serviceOptions,
+    },
   }
-
-
 }
 
 
@@ -147,7 +96,6 @@ const getPartnersData = async (callback) => {
   })
 }
 export default function Partner({
-  data,
   cityOptions,
   serviceOptions
 }) {
@@ -351,27 +299,8 @@ export default function Partner({
               </div>
             </div>
             <div className="block w-full overflow-x-auto">
-              {/* <hr />
-              <Table 
-                columns={[
-                  {
-                    field: 'id',
-                    use: 'ID',
-                  },
-                  {
-                    field: 'partner_name',
-                    use: 'Name',
-                  },
-                  {
-                    field: 'created_at',
-                    use: 'Created At',
-                  },
-                ]} 
-                rows={dataState}
-                per_page={2}
-              /> */}
 
-                <hr />
+              <hr />
               {/* Projects table */}
               <div className="flex justify-end m-3">
                 <input 

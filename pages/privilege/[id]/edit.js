@@ -43,7 +43,7 @@ export async function getServerSideProps(ctx) {
 }
 
 
-export default function PermissionEdit({data}) {
+export default function PrivilegeEdit({data}) {
     const color="light"
 
     const [dataState, setDataState] = useState({
@@ -71,7 +71,7 @@ export default function PermissionEdit({data}) {
         const formData = new FormData()
         formData.append('name', dataState.name)
 
-        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/permission/${data.id}`,{
+        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/privilege/${data.id}`,{
             method: 'POST',
             body: formData,
             headers: {
@@ -87,7 +87,7 @@ export default function PermissionEdit({data}) {
               router.push('/auth/login')
             }else {
                 setIsLoading(false)
-                router.push('/permission')
+                router.push('/privilege')
             }
         })
     }
@@ -110,10 +110,10 @@ export default function PermissionEdit({data}) {
                       (color === "light" ? "text-blueGray-700" : "text-white")
                     }
                   >
-                    Create Permission Data
+                    Create Privilege Data
                   </h3>
                   <div className="">
-                    <Link href="/permission">
+                    <Link href="/privilege">
                       <Button>Back</Button>
                     </Link>
                   </div>
@@ -132,7 +132,7 @@ export default function PermissionEdit({data}) {
                   <InputGroups
                       name="name"
                       label="Name"
-                      placeholder="Permission Name"
+                      placeholder="Privilege Name"
                       value={dataState.name}
                       onChange={handleChangeField}
                       required
@@ -151,4 +151,4 @@ export default function PermissionEdit({data}) {
 }
 
 
-PermissionEdit.layout = Admin;
+PrivilegeEdit.layout = Admin;

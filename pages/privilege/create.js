@@ -6,7 +6,7 @@ import Link from "next/link";
 import { parseCookies } from "nookies";
 import router from "next/router";
 
-export default function PermissionCreate() {
+export default function PrivilegeCreate() {
     const color="light"
 
     const [data, setData] = useState({
@@ -50,7 +50,7 @@ export default function PermissionCreate() {
               router.push('/auth/login')
             }else {
                 setIsLoading(false)
-                router.push('/permission')
+                router.push('/privilege')
             }
         })
     }
@@ -73,10 +73,10 @@ export default function PermissionCreate() {
                       (color === "light" ? "text-blueGray-700" : "text-white")
                     }
                   >
-                    Create Permission Data
+                    Create Privilege Data
                   </h3>
                   <div className="">
-                    <Link href="/permission">
+                    <Link href="/privilege">
                       <Button>Back</Button>
                     </Link>
                   </div>
@@ -95,7 +95,7 @@ export default function PermissionCreate() {
                   <InputGroups
                       name="name"
                       label="Name"
-                      placeholder="Permission Name"
+                      placeholder="Privilege Name"
                       onChange={handleChangeField}
                       required
                       autoFocus
@@ -113,4 +113,4 @@ export default function PermissionCreate() {
 }
 
 
-PermissionCreate.layout = Admin;
+PrivilegeCreate.layout = Admin;

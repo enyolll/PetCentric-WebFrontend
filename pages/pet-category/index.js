@@ -1,25 +1,16 @@
-import React, {useState} from "react";
-
-// components
-
-
-// layout for page
-
+import {useState, useEffect} from "react";
 import Admin from "layouts/Admin.js";
-import Link from "next/link";
 import Button from "components/Atoms/Button";
-import ActionDropdown from "components/Table/ActionDropdown.js";
-import nookies, { parseCookies } from "nookies";
+import { parseCookies } from "nookies";
 import router from "next/router";
 import RegularModal from "components/Modal/RegularModal";
-import Table from 'react-tailwind-table'
+import InputGroups from "components/Input/InputGroup";
+import SelectGroup from "components/Input/SelectGroup";
 
 
-export async function getServerSideProps(ctx) {
-  const cookies = nookies.get(ctx)
-  // console.log('cokies', cookies)
-  // console.log('cokies.token', 'bearer ' + cookies.token)
 
+const getPetCategoriesData = async (callback) => {
+  const cookies = parseCookies()
   const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/pet_category`, {
     method: 'GET',
     headers: {
@@ -29,49 +20,139 @@ export async function getServerSideProps(ctx) {
     
   })
   .then(res => {
-    console.log(res.status)
-    if(res.status != 200){  
+    if(res.status === 200){
+      return res.json()
+    }else{  
       console.log('not 200')
-    }else if(res.status === 401){
-      // console.log('unnauthennnn')
-      // router.push('/auth/login')
-      // return 1
+      if(res.status === 401){
+        router.push('/auth/login')
+      }else{
+        router.push('/500')
+      }
     }
-    return res.json()
   })
   .catch(err => console.error(err))
-  
-  // console.log(res.data)
+  .then(res => {
+    callback(res.data)
+  })
+}
+export default function PetCategory() {
+  const color = "light"
 
-  if(res?.data){
-      return {
-        props: {data: res?.data || []},
-      }
-  }else{
-    return {
-      redirect: {
-        destination:'/500',
-        permanent:false
-      }
-    }
+  const [petCategories, setPetCategories] = useState([])
+  const [modalCreateIsOpen, setModalCreateIsOpen] = useState(false);
+  const [modalEditIsOpen, setModalEditIsOpen] = useState(false);
+  const [search, setSearch] = useState('');
+
+  const [dataState, setDataState] = useState({
+      type: '',
+  });
+  const [error, setError] = useState('')
+  const [isLoading, setIsLoading] = useState(false);
+
+  useEffect(() => {
+    updateServiceData()
+  }, []);
+
+  const updateServiceData = () => {
+    getPetCategoriesData((data) => {
+      setPetCategories(data)
+    });
+  }
+
+  const openEditModal = (city) => {
+    setDataState({
+      id: city.id,
+      type: city.type,
+    })
+    // console.log(dataState);
+    setModalEditIsOpen(true)
+    // console.log(dataState)
+  }
+  
+  const handleChangeField = e => {
+      setDataState({
+          ...dataState,
+          [e.target.name]: e.target.value
+      })
+  }
+
+  const handleSubmitCreate = async e  => {
+      e.preventDefault()
+      
+      setIsLoading(true)
+      setError('')
+
+      const cookies = parseCookies()
+      // console.log(cookies)
+
+      var formData = new FormData();
+      formData.append("type", dataState.type);
+
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/pet_category`,{
+          method: 'POST',
+          body: formData,
+          headers: {
+              accept: 'application/json',
+              authorization: 'Bearer ' + cookies.token,
+          }
+      })
+      .then(res => res.json())
+      .then(res => {
+          if(res.code === 200){
+            updateServiceData()
+            console.log('success')
+            setModalCreateIsOpen(false)
+          }else{
+            setError(res.msg)
+            if(res.code === 401){
+              router.push('/auth/login')
+            }
+          }
+      })
+      .finally(() => {
+        setIsLoading(false)
+      })
   }
 
 
-}
-
-export default function PetCategory({data}) {
-  const color = "light"
-
-  const [modalIsOpen, setMpdalIsOpen] = useState(false);
-  const [search, setSearch] = useState('');
-  // const fakeData = async () => {
-  //   const data = await fetch('https://raw.githubusercontent.com/rsuite/rsuite/main/docs/public/data/users.json')
-  //     .then(res => res.json())
+  const handleSubmitEdit = async e  => {
+    e.preventDefault()
     
-  //   return data
-  // }
+    setIsLoading(true)
+    setError('')
 
-  // console.log(data)
+    const cookies = parseCookies()
+    // console.log(cookies)
+
+    var formData = new FormData();
+    formData.append("type", dataState.type);
+
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/pet_category/${dataState.id}`,{
+        method: 'POST',
+        body: formData,
+        headers: {
+            accept: 'application/json',
+            authorization: 'Bearer ' + cookies.token,
+        }
+    })
+    .then(res => res.json())
+    .then(res => {
+        if(res.code === 200){
+          updateServiceData()
+          console.log('success')
+          setModalEditIsOpen(false)
+        }else{
+          setError(res.msg)
+          if(res.code === 401){
+            router.push('/auth/login')
+          }
+        }
+    })
+    .finally(() => {
+      setIsLoading(false)
+    })
+}
 
 
 
@@ -84,26 +165,25 @@ export default function PetCategory({data}) {
             authorization: 'Bearer ' + cookies.token,
         }
     })
+    .then(res => res.json())
     .then(res => {
-        if(res.status != 200)
-          console.error(res.msg) 
-        if(res.status == 401){
-          // console.log('unnauthennnn')
-          router.push('/auth/login')
-        }else {
-            router.push('/pet-category ')
+        if(res.code === 200){
+          updateServiceData()
+          console.log('success')
+        }else{
+          setError(res.msg)
+          if(res.code === 401){
+            router.push('/auth/login')
+          }
         }
+    })
+    .finally(() => {
+      setIsLoading(false)
     })
 }
 
   return (
     <>
-    
-      {/* <RegularModal
-        isOpen={true}
-        setIsOpen={setMpdalIsOpen}
-      ></RegularModal> */}
-
       <div className="flex flex-wrap mt-4">
         <div className="w-full mb-12 px-4">
           <div
@@ -121,38 +201,24 @@ export default function PetCategory({data}) {
                       (color === "light" ? "text-blueGray-700" : "text-white")
                     }
                   >
-                    Pet  Category  Data
+                    Pet Category Data
                   </h3>
                   <div className="">
-                    <Link href="pet-category/create">
+                    <Button
+                      onClick={() => setModalCreateIsOpen(true)}
+                      >
+                      Create
+                    </Button>
+                    {/* <Link href="/city/create">
                       <Button>Create</Button>
-                    </Link>
+                    </Link> */}
                   </div>
                 </div>
               </div>
             </div>
             <div className="block w-full overflow-x-auto">
-              {/* <hr />
-              <Table 
-                columns={[
-                  {
-                    field: 'id',
-                    use: 'ID',
-                  },
-                  {
-                    field: 'type',
-                    use: 'Name',
-                  },
-                  {
-                    field: 'created_at',
-                    use: 'Created At',
-                  },
-                ]} 
-                rows={data}
-                per_page={2}
-              /> */}
 
-                <hr />
+              <hr />
               {/* Projects table */}
               <div className="flex justify-end m-3">
                 <input 
@@ -208,8 +274,10 @@ export default function PetCategory({data}) {
                   </tr>
                 </thead>
                 <tbody>
-                  { data && data
-                    .filter(item => item.type.toLowerCase().includes(search.toLowerCase()))
+                  { petCategories && petCategories
+                    .filter(item => (
+                      item.type.toLowerCase().includes(search.toLowerCase())
+                    ))
                     .map(item => (
                     <tr key={item.id}>
                       <th className="border-t-0 px-6 align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-4 text-left flex items-center">
@@ -222,14 +290,20 @@ export default function PetCategory({data}) {
                         {new Date(item.created_at).toLocaleDateString('id')}
                       </td>
                       <td className="border-t-0 px-6 align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-4 text-right">
-                        <ActionDropdown
+                        {/* <ActionDropdown
                           // onShowAction={() => {}}
-                          onEditAction={() => {router.push({
-                              pathname: `/pet-category/${item.id}/edit`,
-                              query: {...item}  
-                            })}}
+                          // onEditAction={() => {router.push(`/city/${item.id}/edit`)}}
+                          onEditAction={() => openEditModal(item)}
                           onDeleteAction={() => handleDelete(item.id)}
-                         />
+                         /> */}
+                         <button
+                          onClick={() => openEditModal(item)}
+                          className="bg-orange-500 text-white active:bg-blueGray-600 text-sm font-bold uppercase px-3 py-2 rounded shadow  mr-1 mb-1 w-fit ease-linear transition-all duration-150" 
+                         ><i className="fas fa-edit"></i></button>
+                         <button
+                          className="bg-red-600 text-white active:bg-blueGray-600 text-sm font-bold uppercase px-3 py-2 rounded shadow  mr-1 mb-1 w-fit ease-linear transition-all duration-150" 
+                          onClick={() => handleDelete(item.id)}
+                         ><i className="fas fa-trash"></i></button>
                       </td>
                     </tr>
                   ))}
@@ -239,6 +313,64 @@ export default function PetCategory({data}) {
           </div>
         </div>
       </div>
+
+      {/* create modal */}
+      <RegularModal
+        isOpen={modalCreateIsOpen}
+        setIsOpen={setModalCreateIsOpen}
+        title="Create Pet Category"
+      >
+        {/* form */}
+        <div className="text-center text-red-500">
+          {error && (<span>{error}</span>)}
+          </div>
+        <form onSubmit={handleSubmitCreate} className="">
+            <InputGroups
+                name="type"
+                label="Name"
+                placeholder="Pet Category Name"
+                onChange={handleChangeField}
+                required
+                autoFocus
+            />
+
+            <Button 
+              type="submit"
+              disabled={isLoading}  
+            >Submit</Button>
+
+        </form>
+      </RegularModal>
+
+
+      {/* edit modal */}
+      <RegularModal
+        isOpen={modalEditIsOpen}
+        setIsOpen={setModalEditIsOpen}
+        title="Edit Pet Category"
+      >
+        {/* form */}
+        <div className="text-center text-red-500">
+          {error && (<span>{error}</span>)}
+          </div>
+        <form onSubmit={handleSubmitEdit} className="">
+            <InputGroups
+                name="type"
+                label="Name"
+                defaultValue={dataState.type}
+                placeholder="Pet Category Name"
+                onChange={handleChangeField}
+                required
+                autoFocus
+            />
+
+            <Button 
+              type="submit"
+              disabled={isLoading}  
+            >Submit</Button>
+
+        </form>
+      </RegularModal>
     </>
   );
 }
