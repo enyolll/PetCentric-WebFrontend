@@ -1,4 +1,4 @@
-export default function Alert({text, ..props}){
+export default function Alert({text, children, ...props}){
     return (
     <div className="text-white px-6 py-4 border-0 rounded relative mb-4 bg-blueGray-500">
         <span className="text-xl inline-block mr-5 align-middle">
