@@ -6,7 +6,13 @@ import router from "next/router";
 import RegularModal from "components/Modal/RegularModal";
 import InputGroups from "components/Input/InputGroup";
 import SelectGroup from "components/Input/SelectGroup";
-
+import Table from "components/Table/Table";
+// import dynamic from 'next/dynamic';
+// import 'react-quill/dist/quill.snow.css'
+// const QuillNoSSRWrapper = dynamic(import('react-quill'), {	
+// 	ssr: false,
+// 	loading: () => <p>Loading ...</p>,
+// })
 
 export async function getServerSideProps(ctx) {
   const cookies = nookies.get(ctx)
@@ -69,16 +75,30 @@ const getMembershipsData = async (callback) => {
   })
   .catch(err => console.error(err))
   .then(res => {
-    callback(res.data)
+    const addedIndex = res.data.map((item, index) => ({
+      ...item,
+      no: index + 1,
+    }))
+    callback(addedIndex)
   })
 }
+
+const columnsTable = [
+  {name: 'no', text: 'No.'},
+  {name: 'title', text: 'Title'},
+  {name: 'description', text: 'Description'},
+  {name: 'price', text: 'Price'},
+  {name: 'day', text: 'Day'},
+  {name: 'pet_category?.type', text: 'Category'},
+  {name: 'weight_category', text: 'Weight Category'},
+  {name: 'created_at', text: 'Created At'},
+]
 export default function Membership({ petCategoryOptions }) {
   const color = "light"
 
   const [memberships, setMemberships] = useState([])
   const [modalCreateIsOpen, setModalCreateIsOpen] = useState(false);
   const [modalEditIsOpen, setModalEditIsOpen] = useState(false);
-  const [search, setSearch] = useState('');
 
   const [dataState, setDataState] = useState({
     title: '',
@@ -108,7 +128,7 @@ export default function Membership({ petCategoryOptions }) {
       description: membership.description,
       price: membership.price,
       day: membership.day,
-      pet_category_id: membership.pet_category.id,
+      pet_category_id: membership.pet_category_id,
       weight_category: membership.weight_category,
     })
     // console.log(dataState);
@@ -276,170 +296,13 @@ export default function Membership({ petCategoryOptions }) {
 
               <hr />
               {/* Projects table */}
-              <div className="flex justify-end m-3">
-                <input 
-                  type="text" 
-                  name="search" 
-                  id="search" 
-                  placeholder="search"
-                  className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-3/12 sm:text-sm border-gray-300 rounded-md"
-                  onChange={(e) => setSearch(e.target.value)}
-                />
-              </div>
-              <table className="items-center w-full bg-transparent border-collapse">
-                <thead>
-                  <tr>
-                    <th
-                      className={
-                        "px-6 align-middle border border-solid py-3 text-xs uppercase border-l-0 border-r-0 whitespace-nowrap font-semibold text-left bg-blueGray-50 text-blueGray-500 border-blueGray-100 " +
-                        (color === "light"
-                          ? "bg-blueGray-50 text-blueGray-500 border-blueGray-100"
-                          : "bg-blueGray-600 text-blueGray-200 border-blueGray-500")
-                      }
-                    >
-                      No.
-                    </th>
-                    <th
-                      className={
-                        "px-6 align-middle border border-solid py-3 text-xs uppercase border-l-0 border-r-0 whitespace-nowrap font-semibold text-left " +
-                        (color === "light"
-                          ? "bg-blueGray-50 text-blueGray-500 border-blueGray-100"
-                          : "bg-blueGray-600 text-blueGray-200 border-blueGray-500")
-                      }
-                    >
-                      Title
-                    </th>
-                    <th
-                      className={
-                        "px-6 align-middle border border-solid py-3 text-xs uppercase border-l-0 border-r-0 whitespace-nowrap font-semibold text-left " +
-                        (color === "light"
-                          ? "bg-blueGray-50 text-blueGray-500 border-blueGray-100"
-                          : "bg-blueGray-600 text-blueGray-200 border-blueGray-500")
-                      }
-                    >
-                      Description
-                    </th>
-                    <th
-                      className={
-                        "px-6 align-middle border border-solid py-3 text-xs uppercase border-l-0 border-r-0 whitespace-nowrap font-semibold text-left " +
-                        (color === "light"
-                          ? "bg-blueGray-50 text-blueGray-500 border-blueGray-100"
-                          : "bg-blueGray-600 text-blueGray-200 border-blueGray-500")
-                      }
-                    >
-                      Price
-                    </th>
-                    <th
-                      className={
-                        "px-6 align-middle border border-solid py-3 text-xs uppercase border-l-0 border-r-0 whitespace-nowrap font-semibold text-left " +
-                        (color === "light"
-                          ? "bg-blueGray-50 text-blueGray-500 border-blueGray-100"
-                          : "bg-blueGray-600 text-blueGray-200 border-blueGray-500")
-                      }
-                    >
-                      Day
-                    </th>
-                    <th
-                      className={
-                        "px-6 align-middle border border-solid py-3 text-xs uppercase border-l-0 border-r-0 whitespace-nowrap font-semibold text-left " +
-                        (color === "light"
-                          ? "bg-blueGray-50 text-blueGray-500 border-blueGray-100"
-                          : "bg-blueGray-600 text-blueGray-200 border-blueGray-500")
-                      }
-                    >
-                      Category
-                    </th>
-                    <th
-                      className={
-                        "px-6 align-middle border border-solid py-3 text-xs uppercase border-l-0 border-r-0 whitespace-nowrap font-semibold text-left " +
-                        (color === "light"
-                          ? "bg-blueGray-50 text-blueGray-500 border-blueGray-100"
-                          : "bg-blueGray-600 text-blueGray-200 border-blueGray-500")
-                      }
-                    >
-                      Weight Category
-                    </th>
-                    <th
-                      className={
-                        "px-6 align-middle border border-solid py-3 text-xs uppercase border-l-0 border-r-0 whitespace-nowrap font-semibold text-left " +
-                        (color === "light"
-                          ? "bg-blueGray-50 text-blueGray-500 border-blueGray-100"
-                          : "bg-blueGray-600 text-blueGray-200 border-blueGray-500")
-                      }
-                    >
-                      Created At
-                    </th>
-                    <th
-                      className={
-                        "px-6 align-middle border border-solid py-3 text-xs uppercase border-l-0 border-r-0 whitespace-nowrap font-semibold text-left " +
-                        (color === "light"
-                          ? "bg-blueGray-50 text-blueGray-500 border-blueGray-100"
-                          : "bg-blueGray-600 text-blueGray-200 border-blueGray-500")
-                      }
-                    ></th>
-                  </tr>
-                </thead>
-                <tbody>
-                  { memberships.length === 0 ? (
-                    <tr>
-                      <td colSpan={9} className="text-center text-gray-500 py-5 italic">No Data</td>
-                    </tr>
-                  ) : ( 
-                    memberships.filter(item => (
-                        item.title.toLowerCase().includes(search.toLowerCase()) ||
-                        item.description.toLowerCase().includes(search.toLowerCase()) ||
-                        item.price.toString().toLowerCase().includes(search.toLowerCase()) ||
-                        item.day.toString().toLowerCase().includes(search.toLowerCase()) ||
-                        item.weight_category.toLowerCase().includes(search.toLowerCase()) || 
-                        item.pet_category?.type.toLowerCase().includes(search.toLowerCase()) 
-                      ))
-                      .map((item, index) => (
-                      <tr key={item.id}>
-                      <th className="border-t-0 px-6 align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-4 text-left flex items-center">
-                          {index + 1}
-                        </th>
-                        <td className="border-t-0 px-6 align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-4">
-                          {item.title}
-                        </td>
-                        <td className="border-t-0 px-6 align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-4">
-                          {item.description}
-                        </td>
-                        <td className="border-t-0 px-6 align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-4">
-                          {item.price}
-                        </td>
-                        <td className="border-t-0 px-6 align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-4">
-                          {item.day}
-                        </td>
-                        <td className="border-t-0 px-6 align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-4">
-                          {item.pet_category?.type}
-                        </td>
-                        <td className="border-t-0 px-6 align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-4">
-                          {item.weight_category}
-                        </td>
-                        <td className="border-t-0 px-6 align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-4">
-                          {new Date(item.created_at).toLocaleDateString('id')}
-                        </td>
-                        <td className="border-t-0 px-6 align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-4 text-right">
-                          {/* <ActionDropdown
-                            // onShowAction={() => {}}
-                            // onEditAction={() => {router.push(`/membership/${item.id}/edit`)}}
-                            onEditAction={() => openEditModal(item)}
-                            onDeleteAction={() => handleDelete(item.id)}
-                          /> */}
-                          <button
-                            onClick={() => openEditModal(item)}
-                            className="bg-orange-500 text-white active:bg-blueGray-600 text-sm font-bold uppercase px-3 py-2 rounded shadow  mr-1 mb-1 w-fit ease-linear transition-all duration-150" 
-                          ><i className="fas fa-edit"></i></button>
-                          <button
-                            className="bg-red-600 text-white active:bg-blueGray-600 text-sm font-bold uppercase px-3 py-2 rounded shadow  mr-1 mb-1 w-fit ease-linear transition-all duration-150" 
-                            onClick={() => handleDelete(item.id)}
-                          ><i className="fas fa-trash"></i></button>
-                        </td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
+              <Table
+                columns={columnsTable}
+                rows={memberships}
+                setRows={setMemberships}
+                onEditCallback={(item) => openEditModal(item)}
+                onDeleteCallback={(itemId) => openEditModal(itemId)}
+              />
             </div>
           </div>
         </div>
@@ -471,6 +334,23 @@ export default function Membership({ petCategoryOptions }) {
               onChange={handleChangeField}
               required
           />
+          
+          <div className="mt-1" style={{ height: '40vh' }} >
+              {/* <QuillNoSSRWrapper/>   */}
+                  {/* theme="snow" 
+                  placeholder="Berikan Deskripsi, tips bepergian, anjuran dan larangan pada atraksi anda..."
+                  id="attraction_details"
+                  name="attraction_details"
+                  // className="min-h-24"
+                  style={{ height: '30vh' }}
+                  // onChange={value => {
+                  //     setData({
+                  //         ...data,
+                  //         attraction_details: value
+                  //     })
+                  // }}
+              /> */}
+          </div>
           <InputGroups
               name="price"
               type="number"

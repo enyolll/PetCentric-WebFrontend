@@ -99,9 +99,9 @@ export default function Sidebar() {
               <MenuItem name="City" pathname="/city"/>
               <MenuItem name="Pet Category" pathname="/pet-category"/>
               <MenuItem name="Product Category" pathname="/product-category"/>
+              <MenuItem name="Product" pathname="/product"/>
               <MenuItem name="Partner" pathname="/partner"/>
               <MenuItem name="Membership" pathname="/membership"/>
-              <MenuItem name="Product" pathname="/product"/>
               {/* <li className="items-center">
                 <Link href="/admin/settings">
                   <a

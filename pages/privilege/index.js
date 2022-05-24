@@ -1,4 +1,4 @@
-import React, {useState} from "react";
+import React, {useState, useEffect} from "react";
 
 // components
 
@@ -12,14 +12,11 @@ import ActionDropdown from "components/Table/ActionDropdown.js";
 import nookies, { parseCookies } from "nookies";
 import router from "next/router";
 import RegularModal from "components/Modal/RegularModal";
-import Table from 'react-tailwind-table'
+import Table from "components/Table/Table";
 
 
-export async function getServerSideProps(ctx) {
-  const cookies = nookies.get(ctx)
-  // console.log('cokies', cookies)
-  // console.log('cokies.token', 'bearer ' + cookies.token)
-
+const getPrivilegesData = async (callback) => {
+  const cookies = parseCookies()
   const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/permission`, {
     method: 'GET',
     headers: {
@@ -29,49 +26,48 @@ export async function getServerSideProps(ctx) {
     
   })
   .then(res => {
-    console.log(res.status)
-    if(res.status != 200){  
+    if(res.status === 200){
+      return res.json()
+    }else{  
       console.log('not 200')
-    }else if(res.status === 401){
-      // console.log('unnauthennnn')
-      // router.push('/auth/login')
-      // return 1
+      if(res.status === 401){
+        router.push('/auth/login')
+      }else{
+        router.push('/500')
+      }
     }
-    return res.json()
   })
   .catch(err => console.error(err))
-  
-  // console.log(res.data)
-
-  if(res?.data){
-      return {
-        props: {data: res?.data || []},
-      }
-  }else{
-    return {
-      redirect: {
-        destination:'/500',
-        permanent:false
-      }
-    }
-  }
-
-
+  .then(res => {
+    const addedIndex = res.data.map((item, index) => ({
+      ...item,
+      no: index + 1,
+    }))
+    callback(addedIndex)
+  })
 }
 
-export default function Privilege({data}) {
+
+
+const columnsTable = [
+  {name: 'no', text: 'No.'},
+  {name: 'name', text: 'Name'},
+  {name: 'created_at', text: 'Created At'},
+]
+export default function Privilege({...props}) {
   const color = "light"
 
-  const [modalIsOpen, setMpdalIsOpen] = useState(false);
-  const [search, setSearch] = useState('');
-  // const fakeData = async () => {
-  //   const data = await fetch('https://raw.githubusercontent.com/rsuite/rsuite/main/docs/public/data/users.json')
-  //     .then(res => res.json())
-    
-  //   return data
-  // }
+  const [privileges, setPrivileges] = useState([]);
 
-  // console.log(data)
+  useEffect(() => {
+    updateServiceData()
+  }, []);
+
+  const updateServiceData = () => {
+    getPrivilegesData((data) => {
+      setPrivileges(data)
+    });
+  }
 
 
 
@@ -154,102 +150,13 @@ export default function Privilege({data}) {
 
                 <hr />
               {/* Projects table */}
-              <div className="flex justify-end m-3">
-                <input 
-                  type="text" 
-                  name="search" 
-                  id="search" 
-                  placeholder="search"
-                  className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-3/12 sm:text-sm border-gray-300 rounded-md"
-                  onChange={(e) => setSearch(e.target.value)}
-                />
-              </div>
-              <table className="items-center w-full bg-transparent border-collapse">
-                <thead>
-                  <tr>
-                    <th
-                      className={
-                        "px-6 align-middle border border-solid py-3 text-xs uppercase border-l-0 border-r-0 whitespace-nowrap font-semibold text-left bg-blueGray-50 text-blueGray-500 border-blueGray-100 " +
-                        (color === "light"
-                          ? "bg-blueGray-50 text-blueGray-500 border-blueGray-100"
-                          : "bg-blueGray-600 text-blueGray-200 border-blueGray-500")
-                      }
-                    >
-                      No.
-                    </th>
-                    <th
-                      className={
-                        "px-6 align-middle border border-solid py-3 text-xs uppercase border-l-0 border-r-0 whitespace-nowrap font-semibold text-left " +
-                        (color === "light"
-                          ? "bg-blueGray-50 text-blueGray-500 border-blueGray-100"
-                          : "bg-blueGray-600 text-blueGray-200 border-blueGray-500")
-                      }
-                    >
-                      Name
-                    </th>
-                    {/* <th
-                      className={
-                        "px-6 align-middle border border-solid py-3 text-xs uppercase border-l-0 border-r-0 whitespace-nowrap font-semibold text-left " +
-                        (color === "light"
-                          ? "bg-blueGray-50 text-blueGray-500 border-blueGray-100"
-                          : "bg-blueGray-600 text-blueGray-200 border-blueGray-500")
-                      }
-                    >
-                      Guard
-                    </th> */}
-                    <th
-                      className={
-                        "px-6 align-middle border border-solid py-3 text-xs uppercase border-l-0 border-r-0 whitespace-nowrap font-semibold text-left " +
-                        (color === "light"
-                          ? "bg-blueGray-50 text-blueGray-500 border-blueGray-100"
-                          : "bg-blueGray-600 text-blueGray-200 border-blueGray-500")
-                      }
-                    >
-                      Created At
-                    </th>
-                    {/* <th
-                      className={
-                        "px-6 align-middle border border-solid py-3 text-xs uppercase border-l-0 border-r-0 whitespace-nowrap font-semibold text-left " +
-                        (color === "light"
-                          ? "bg-blueGray-50 text-blueGray-500 border-blueGray-100"
-                          : "bg-blueGray-600 text-blueGray-200 border-blueGray-500")
-                      }
-                    ></th> */}
-                  </tr>
-                </thead>
-                <tbody>
-                  { data.length === 0 ? (
-                    <tr>
-                      <td colSpan={3} className="text-center text-gray-500 py-5 italic">No Data</td>
-                    </tr>
-                  ) : ( 
-                    data.filter(item => item.name.toLowerCase().includes(search.toLowerCase()))
-                      .map((item, index) => (
-                      <tr key={item.id}>
-                        <th className="border-t-0 px-6 align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-4 text-left flex items-center">
-                          {index+1}
-                        </th>
-                        <td className="border-t-0 px-6 align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-4">
-                          {item.name}
-                        </td>
-                        {/* <td className="border-t-0 px-6 align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-4">
-                          {item.guard_name}
-                        </td> */}
-                        <td className="border-t-0 px-6 align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-4">
-                          {new Date(item.created_at).toLocaleDateString('id')}
-                        </td>
-                        {/* <td className="border-t-0 px-6 align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-4 text-right">
-                          <ActionDropdown
-                            // onShowAction={() => {}}
-                            onEditAction={() => {router.push(`/privilege/${item.id}/edit`)}}
-                            onDeleteAction={() => handleDelete(item.id)}
-                          />
-                        </td> */}
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
+              <Table
+                columns={columnsTable}
+                rows={privileges}
+                setRows={setPrivileges}
+                // onEditCallback={(item) => console.log(item)}
+                // onDeleteCallback={(itemId) => console.log(itemId)}
+              />
             </div>
           </div>
         </div>

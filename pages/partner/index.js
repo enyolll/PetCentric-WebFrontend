@@ -6,6 +6,7 @@ import router from "next/router";
 import RegularModal from "components/Modal/RegularModal";
 import InputGroups from "components/Input/InputGroup";
 import SelectGroup from "components/Input/SelectGroup";
+import Table from "components/Table/Table";
 
 
 export async function getServerSideProps(ctx) {
@@ -91,20 +92,34 @@ const getPartnersData = async (callback) => {
     }
   })
   .catch(err => console.error(err))
-  .then(res => {
-    callback(res.data)
+  .then(res => {    
+    const addedIndex = res.data.map((item, index) => ({
+      ...item,
+      no: index + 1,
+    }))
+    callback(addedIndex)
   })
 }
+
+
+const columnsTable = [
+  {name: 'no', text: 'No.'},
+  {name: 'partner_name', text: 'Name'},
+  {name: 'address', text: 'Address'},
+  {name: 'city.city_name', text: 'City'},
+  {name: 'telp', text: 'Telpon'},
+  {name: 'services', text: 'Service', render: row => row.services.map(service => service.service_name).join('<br/>')},
+  {name: 'created_at', text: 'Created At'},
+]
 export default function Partner({
   cityOptions,
   serviceOptions
 }) {
   const color = "light"
 
-  const [partners, setParners] = useState([])
+  const [partners, setPartners] = useState([])
   const [modalCreateIsOpen, setModalCreateIsOpen] = useState(false);
   const [modalEditIsOpen, setModalEditIsOpen] = useState(false);
-  const [search, setSearch] = useState('');
 
   const [dataState, setDataState] = useState({
       partner_name: '',
@@ -122,7 +137,7 @@ export default function Partner({
 
   const updateServiceData = () => {
     getPartnersData((data) => {
-      setParners(data)
+      setPartners(data)
     });
   }
 
@@ -301,161 +316,13 @@ export default function Partner({
             <div className="block w-full overflow-x-auto">
 
               <hr />
-              {/* Projects table */}
-              <div className="flex justify-end m-3">
-                <input 
-                  type="text" 
-                  name="search" 
-                  id="search" 
-                  placeholder="search"
-                  className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-3/12 sm:text-sm border-gray-300 rounded-md"
-                  onChange={(e) => setSearch(e.target.value)}
-                />
-              </div>
-              <table className="items-center w-full bg-transparent border-collapse">
-                <thead>
-                  <tr>
-                    <th
-                      className={
-                        "px-6 align-middle border border-solid py-3 text-xs uppercase border-l-0 border-r-0 whitespace-nowrap font-semibold text-left bg-blueGray-50 text-blueGray-500 border-blueGray-100 " +
-                        (color === "light"
-                          ? "bg-blueGray-50 text-blueGray-500 border-blueGray-100"
-                          : "bg-blueGray-600 text-blueGray-200 border-blueGray-500")
-                      }
-                    >
-                      No.
-                    </th>
-                    <th
-                      className={
-                        "px-6 align-middle border border-solid py-3 text-xs uppercase border-l-0 border-r-0 whitespace-nowrap font-semibold text-left " +
-                        (color === "light"
-                          ? "bg-blueGray-50 text-blueGray-500 border-blueGray-100"
-                          : "bg-blueGray-600 text-blueGray-200 border-blueGray-500")
-                      }
-                    >
-                      Name
-                    </th>
-                    <th
-                      className={
-                        "px-6 align-middle border border-solid py-3 text-xs uppercase border-l-0 border-r-0 whitespace-nowrap font-semibold text-left " +
-                        (color === "light"
-                          ? "bg-blueGray-50 text-blueGray-500 border-blueGray-100"
-                          : "bg-blueGray-600 text-blueGray-200 border-blueGray-500")
-                      }
-                    >
-                      Address
-                    </th>
-                    <th
-                      className={
-                        "px-6 align-middle border border-solid py-3 text-xs uppercase border-l-0 border-r-0 whitespace-nowrap font-semibold text-left " +
-                        (color === "light"
-                          ? "bg-blueGray-50 text-blueGray-500 border-blueGray-100"
-                          : "bg-blueGray-600 text-blueGray-200 border-blueGray-500")
-                      }
-                    >
-                      City
-                    </th>
-                    <th
-                      className={
-                        "px-6 align-middle border border-solid py-3 text-xs uppercase border-l-0 border-r-0 whitespace-nowrap font-semibold text-left " +
-                        (color === "light"
-                          ? "bg-blueGray-50 text-blueGray-500 border-blueGray-100"
-                          : "bg-blueGray-600 text-blueGray-200 border-blueGray-500")
-                      }
-                    >
-                      Phone
-                    </th>
-                    <th
-                      className={
-                        "px-6 align-middle border border-solid py-3 text-xs uppercase border-l-0 border-r-0 whitespace-nowrap font-semibold text-left " +
-                        (color === "light"
-                          ? "bg-blueGray-50 text-blueGray-500 border-blueGray-100"
-                          : "bg-blueGray-600 text-blueGray-200 border-blueGray-500")
-                      }
-                    >
-                      Service
-                    </th>
-                    <th
-                      className={
-                        "px-6 align-middle border border-solid py-3 text-xs uppercase border-l-0 border-r-0 whitespace-nowrap font-semibold text-left " +
-                        (color === "light"
-                          ? "bg-blueGray-50 text-blueGray-500 border-blueGray-100"
-                          : "bg-blueGray-600 text-blueGray-200 border-blueGray-500")
-                      }
-                    >
-                      Created At
-                    </th>
-                    <th
-                      className={
-                        "px-6 align-middle border border-solid py-3 text-xs uppercase border-l-0 border-r-0 whitespace-nowrap font-semibold text-left " +
-                        (color === "light"
-                          ? "bg-blueGray-50 text-blueGray-500 border-blueGray-100"
-                          : "bg-blueGray-600 text-blueGray-200 border-blueGray-500")
-                      }
-                    ></th>
-                  </tr>
-                </thead>
-                <tbody>
-                  { partners.length === 0 ? (
-                    <tr>
-                      <td colSpan={8} className="text-center text-gray-500 py-5 italic">No Data</td>
-                    </tr>
-                  ) : (
-                    partners.filter(item => (
-                        item.partner_name.toLowerCase().includes(search.toLowerCase()) ||
-                        item.address.toLowerCase().includes(search.toLowerCase()) ||
-                        item.city.city_name.toLowerCase().includes(search.toLowerCase()) ||
-                        item.telp.toLowerCase().includes(search.toLowerCase()) ||
-                        item.services.filter(service => service.service_name.toLowerCase().includes(search.toLowerCase())).length !== 0
-                      ))
-                      .map((item, index) => (
-                      <tr key={item.id}>
-                        <th className="border-t-0 px-6 align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-4 text-left flex items-center">
-                          {index+1}
-                        </th>
-                        <td className="border-t-0 px-6 align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-4">
-                          {item.partner_name}
-                        </td>
-                        <td className="border-t-0 px-6 align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-4">
-                          {item.address}
-                        </td>
-                        <td className="border-t-0 px-6 align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-4">
-                          {item.city?.city_name}
-                        </td>
-                        <td className="border-t-0 px-6 align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-4">
-                          {item.telp}
-                        </td>
-                        <td className="border-t-0 px-6 align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-4">
-                          <ol>
-                            {item.services && item.services?.map((service) => (
-                              <li key={service.id}>{service.service_name}</li>
-                            ))}
-                          </ol>
-                        </td>
-                        <td className="border-t-0 px-6 align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-4">
-                          {new Date(item.created_at).toLocaleDateString('id')}
-                        </td>
-                        <td className="border-t-0 px-6 align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-4 text-right">
-                          {/* <ActionDropdown
-                            // onShowAction={() => {}}
-                            // onEditAction={() => {router.push(`/partner/${item.id}/edit`)}}
-                            onEditAction={() => openEditModal(item)}
-                            onDeleteAction={() => handleDelete(item.id)}
-                          /> */}
-                          <button
-                            onClick={() => openEditModal(item)}
-                            className="bg-orange-500 text-white active:bg-blueGray-600 text-sm font-bold uppercase px-3 py-2 rounded shadow  mr-1 mb-1 w-fit ease-linear transition-all duration-150" 
-                          ><i className="fas fa-edit"></i></button>
-                          <button
-                            className="bg-red-600 text-white active:bg-blueGray-600 text-sm font-bold uppercase px-3 py-2 rounded shadow  mr-1 mb-1 w-fit ease-linear transition-all duration-150" 
-                            onClick={() => handleDelete(item.id)}
-                          ><i className="fas fa-trash"></i></button>
-                        </td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
+              <Table
+                columns={columnsTable}
+                rows={partners}
+                setRows={setPartners}
+                onEditCallback={(item) => openEditModal(item)}
+                onDeleteCallback={(itemId) => openEditModal(itemId)}
+              />
             </div>
           </div>
         </div>
@@ -508,7 +375,7 @@ export default function Partner({
             <SelectGroup
               isMulti={true}
               label="service"
-              name="service"
+              name="Service"
               options={serviceOptions}
               onChange={option => {
                 setDataState({
