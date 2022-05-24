@@ -1,5 +1,4 @@
 import React, {useState} from "react";
-
 // components
 
 
@@ -32,10 +31,13 @@ export async function getServerSideProps(ctx) {
     console.log(res.status)
     if(res.status != 200){  
       console.log('not 200')
-    }else if(res.status === 401){
-      // console.log('unnauthennnn')
-      // router.push('/auth/login')
-      // return 1
+      // if(res.status === 401){
+      //   // console.log('unnauthennnn')
+      //   router.push('/auth/login')
+      //   // return 1
+      // }else{
+      //   throw Error
+      // }
     }
     return res.json()
   })

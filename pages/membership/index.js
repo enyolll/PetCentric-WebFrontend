@@ -7,6 +7,7 @@ import RegularModal from "components/Modal/RegularModal";
 import InputGroups from "components/Input/InputGroup";
 import SelectGroup from "components/Input/SelectGroup";
 import Table from "components/Table/Table";
+import TextEditorGroup from "components/Input/TextEditorGroup";
 // import dynamic from 'next/dynamic';
 // import 'react-quill/dist/quill.snow.css'
 // const QuillNoSSRWrapper = dynamic(import('react-quill'), {	
@@ -86,7 +87,7 @@ const getMembershipsData = async (callback) => {
 const columnsTable = [
   {name: 'no', text: 'No.'},
   {name: 'title', text: 'Title'},
-  {name: 'description', text: 'Description'},
+  // {name: 'description', text: 'Description', render: item => `${item.substr(0,50)}...`},
   {name: 'price', text: 'Price'},
   {name: 'day', text: 'Day'},
   {name: 'pet_category?.type', text: 'Category'},
@@ -105,8 +106,10 @@ export default function Membership({ petCategoryOptions }) {
     description: '',
     price: 0,
     day: 0,
+    point: '0',
     pet_category_id: '',
     weight_category: '',
+    image: '',
   });
   const [error, setError] = useState('')
   const [isLoading, setIsLoading] = useState(false);
@@ -128,8 +131,10 @@ export default function Membership({ petCategoryOptions }) {
       description: membership.description,
       price: membership.price,
       day: membership.day,
+      point: membership.point,
       pet_category_id: membership.pet_category_id,
       weight_category: membership.weight_category,
+      image: membership.image,
     })
     // console.log(dataState);
     setModalEditIsOpen(true)
@@ -157,8 +162,10 @@ export default function Membership({ petCategoryOptions }) {
       formData.append("description", dataState.description);
       formData.append("price", dataState.price);
       formData.append("day", dataState.day);
+      formData.append("point", dataState.point);
       formData.append("pet_category_id", dataState.pet_category_id);
       formData.append("weight_category", dataState.weight_category);
+      formData.append("image", dataState.image);
 
       const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/membership`,{
           method: 'POST',
@@ -201,8 +208,11 @@ export default function Membership({ petCategoryOptions }) {
     formData.append("description", dataState.description);
     formData.append("price", dataState.price);
     formData.append("day", dataState.day);
+    formData.append("point", dataState.point);
     formData.append("pet_category_id", dataState.pet_category_id);
     formData.append("weight_category", dataState.weight_category);
+    if(typeof dataState.image !== 'string')
+      formData.append("image", dataState.image);
 
     const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/membership/${dataState.id}`,{
         method: 'POST',
@@ -327,30 +337,18 @@ export default function Membership({ petCategoryOptions }) {
               required
               autoFocus
           />
-          <InputGroups
-              name="description"
-              label="Description"
-              placeholder="Membership Description"
-              onChange={handleChangeField}
-              required
+          <TextEditorGroup
+            label='Description'
+            name='description'
+            placeholder='Membership Description'
+            // handleChangeField={(e) => handleChangeField(e)}
+            onChange={value => {
+              setDataState({
+                ...dataState,
+                description: value
+              })
+            }}
           />
-          
-          <div className="mt-1" style={{ height: '40vh' }} >
-              {/* <QuillNoSSRWrapper/>   */}
-                  {/* theme="snow" 
-                  placeholder="Berikan Deskripsi, tips bepergian, anjuran dan larangan pada atraksi anda..."
-                  id="attraction_details"
-                  name="attraction_details"
-                  // className="min-h-24"
-                  style={{ height: '30vh' }}
-                  // onChange={value => {
-                  //     setData({
-                  //         ...data,
-                  //         attraction_details: value
-                  //     })
-                  // }}
-              /> */}
-          </div>
           <InputGroups
               name="price"
               type="number"
@@ -364,6 +362,14 @@ export default function Membership({ petCategoryOptions }) {
               type="number"
               label="Day"
               placeholder="Membership Day"
+              onChange={handleChangeField}
+              required
+          />
+          <InputGroups
+              name="point"
+              type="number"
+              label="Point"
+              placeholder="Membership Point"
               onChange={handleChangeField}
               required
           />
@@ -387,6 +393,20 @@ export default function Membership({ petCategoryOptions }) {
               required
           />
 
+          <InputGroups
+              name="image"
+              label="Image"
+              type="file"
+              // defaultValue={dataState.photo}
+              placeholder="Membership Image"
+              onChange={(e) => {
+                setDataState({
+                  ...dataState,
+                  image : e.target.files[0]
+                })
+              }}
+          />
+          
             <Button 
               type="submit"
               disabled={isLoading}  
@@ -416,13 +436,18 @@ export default function Membership({ petCategoryOptions }) {
               required
               autoFocus
           />
-          <InputGroups
-              name="description"
-              label="Description"
-              placeholder="Membership Description"
-              onChange={handleChangeField}
-              defaultValue={dataState.description}
-              required
+          <TextEditorGroup
+            label='Description'
+            name='description'
+            placeholder='Membership Description'
+            // handleChangeField={(e) => handleChangeField(e)}
+            defaultValue={dataState.description}
+            onChange={value => {
+              setDataState({
+                ...dataState,
+                description: value
+              })
+            }}
           />
           <InputGroups
               name="price"
@@ -439,6 +464,15 @@ export default function Membership({ petCategoryOptions }) {
               label="Day"
               placeholder="Membership Day"
               defaultValue={dataState.day}
+              onChange={handleChangeField}
+              required
+          />
+          <InputGroups
+              name="point"
+              type="number"
+              label="Point"
+              placeholder="Membership Point"
+              defaultValue={dataState.point}
               onChange={handleChangeField}
               required
           />
@@ -463,6 +497,24 @@ export default function Membership({ petCategoryOptions }) {
               onChange={handleChangeField}
               required
           />
+          <InputGroups
+              name="image"
+              label="Image"
+              type="file"
+              // defaultValue={dataState.photo}
+              placeholder="Membership Image"
+              onChange={(e) => {
+                setDataState({
+                  ...dataState,
+                  image : e.target.files[0]
+                })
+              }}
+          />
+          {dataState.image && (
+            <a target="_blank" rel="noreferrer" href={dataState.image}>
+              <img src={dataState.image} className="h-24 mb-2" alt={dataState.title}/>
+            </a>
+          )}
 
             <Button 
               type="submit"
