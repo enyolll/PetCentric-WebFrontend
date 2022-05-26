@@ -1,5 +1,4 @@
 import React, {useState} from "react";
-
 // components
 
 
@@ -32,10 +31,13 @@ export async function getServerSideProps(ctx) {
     console.log(res.status)
     if(res.status != 200){  
       console.log('not 200')
-    }else if(res.status === 401){
-      // console.log('unnauthennnn')
-      // router.push('/auth/login')
-      // return 1
+      // if(res.status === 401){
+      //   // console.log('unnauthennnn')
+      //   router.push('/auth/login')
+      //   // return 1
+      // }else{
+      //   throw Error
+      // }
     }
     return res.json()
   })
@@ -76,6 +78,9 @@ export default function Role({data}) {
 
 
   const handleDelete = async(id)  => {
+    if(!window.confirm("Are you sure yo want to delete"))
+      return 0
+      
     const cookies = parseCookies()
 
     const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/role/${id}`,{
