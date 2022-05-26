@@ -29,7 +29,7 @@ export async function getServerSideProps(ctx) {
     
   })
   .then(res => {
-    console.log(res)
+    // console.log(res)
     if(res.status != 200){  
       
     }else if(res.status == 401){

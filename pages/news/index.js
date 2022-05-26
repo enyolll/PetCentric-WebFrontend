@@ -88,7 +88,7 @@ const columnsTable = [
   {name: 'title', text: 'Title'},
   {name: 'start_date', text: 'Start'},
   {name: 'end_date', text: 'End'},
-  {name: 'status', text: 'Status'},
+  // {name: 'status', text: 'Status'},
   {name: 'photo', text: 'Photo', render: item => (
     <a target="_blank" rel="noreferrer" href={item.photo}>
       <img src={item.photo} alt={item.news_name} className="w-full"/>

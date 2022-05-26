@@ -108,7 +108,9 @@ const columnsTable = [
   {name: 'address', text: 'Address'},
   {name: 'city.city_name', text: 'City'},
   {name: 'telp', text: 'Telpon'},
-  {name: 'services', text: 'Service', render: row => row.services.map(service => service.service_name).join('<br/>')},
+  {name: 'services', text: 'Service', render: row => row.services.map(service => (
+    <li>{service.service_name}</li>
+  ))},
   {name: 'created_at', text: 'Created At', render: item => (new Date(item.created_at)).toLocaleDateString()},
 ]
 export default function Partner({
