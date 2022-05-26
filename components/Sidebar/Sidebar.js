@@ -55,7 +55,7 @@ export default function Sidebar() {
                       href="#pablo"
                       className="md:block text-left md:pb-2 text-blueGray-600 mr-0 inline-block whitespace-nowrap text-sm uppercase font-bold p-4 px-0"
                     >
-                      Notus NextJS
+                      PET CENTRIC
                     </a>
                   </Link>
                 </div>
@@ -93,15 +93,24 @@ export default function Sidebar() {
               
               <MenuItem name="Dashboard" pathname="/"/>
               
+              {/* <MenuItem name="User" pathname="/user"/> */}
               <MenuItem name="Role" pathname="/role"/>
               <MenuItem name="Privilege" pathname="/privilege"/>
-              <MenuItem name="Service" pathname="/service"/>
               <MenuItem name="City" pathname="/city"/>
               <MenuItem name="Pet Category" pathname="/pet-category"/>
+              <MenuItem name="Service" pathname="/service"/>
               <MenuItem name="Product Category" pathname="/product-category"/>
               <MenuItem name="Product" pathname="/product"/>
               <MenuItem name="Partner" pathname="/partner"/>
               <MenuItem name="Membership" pathname="/membership"/>
+              <MenuItem name="Health Status" pathname="/health-status"/>
+              <MenuItem name="Doctor" pathname="/doctor"/>
+              <MenuItem name="Breed" pathname="/breed"/>
+              <MenuItem name="Groomer" pathname="/groomer"/>
+              <MenuItem name="News" pathname="/news"/>
+              <MenuItem name="Customer" pathname="/customer"/>
+             
+
               {/* <li className="items-center">
                 <Link href="/admin/settings">
                   <a

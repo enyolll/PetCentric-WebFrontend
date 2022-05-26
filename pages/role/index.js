@@ -78,6 +78,9 @@ export default function Role({data}) {
 
 
   const handleDelete = async(id)  => {
+    if(!window.confirm("Are you sure yo want to delete"))
+      return 0
+      
     const cookies = parseCookies()
 
     const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/role/${id}`,{

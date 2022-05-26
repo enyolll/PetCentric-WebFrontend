@@ -119,7 +119,7 @@ const columnsTable = [
   {name: 'price', text: 'Price'},
   {name: 'product_category?.category', text: 'Category', render: item => item.product_category?.category},
   {name: 'partner?.partner_name', text: 'Partner', render: item => item.partner?.partner_name},
-  {name: 'created_at', text: 'Created At'},
+  {name: 'created_at', text: 'Created At', render: item => (new Date(item.created_at)).toLocaleDateString()},
 ]
 export default function Product({ 
   productCategoryOptions,
@@ -265,6 +265,9 @@ export default function Product({
 
 
   const handleDelete = async(id)  => {
+    if(!window.confirm("Are you sure yo want to delete"))
+      return 0
+
     const cookies = parseCookies()
 
     const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/product/${id}`,{
@@ -333,7 +336,7 @@ export default function Product({
                 rows={products}
                 setRows={setProducts}
                 onEditCallback={(item) => openEditModal(item)}
-                onDeleteCallback={(itemId) => openEditModal(itemId)}
+                onDeleteCallback={(itemId) => handleDelete(itemId)}
               />
             </div>
           </div>

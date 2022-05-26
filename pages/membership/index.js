@@ -8,6 +8,8 @@ import InputGroups from "components/Input/InputGroup";
 import SelectGroup from "components/Input/SelectGroup";
 import Table from "components/Table/Table";
 import TextEditorGroup from "components/Input/TextEditorGroup";
+import NumberFormat from 'react-number-format';
+import InputNumberFormatGroups from "components/Input/InputNumberFormatGroup";
 // import dynamic from 'next/dynamic';
 // import 'react-quill/dist/quill.snow.css'
 // const QuillNoSSRWrapper = dynamic(import('react-quill'), {	
@@ -92,7 +94,7 @@ const columnsTable = [
   {name: 'day', text: 'Day'},
   {name: 'pet_category?.type', text: 'Category'},
   {name: 'weight_category', text: 'Weight Category'},
-  {name: 'created_at', text: 'Created At'},
+  {name: 'created_at', text: 'Created At', render: item => (new Date(item.created_at)).toLocaleDateString()},
 ]
 export default function Membership({ petCategoryOptions }) {
   const color = "light"
@@ -243,6 +245,9 @@ export default function Membership({ petCategoryOptions }) {
 
 
   const handleDelete = async(id)  => {
+    if(!window.confirm("Are you sure yo want to delete"))
+      return 0
+
     const cookies = parseCookies()
 
     const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/membership/${id}`,{
@@ -311,7 +316,7 @@ export default function Membership({ petCategoryOptions }) {
                 rows={memberships}
                 setRows={setMemberships}
                 onEditCallback={(item) => openEditModal(item)}
-                onDeleteCallback={(itemId) => openEditModal(itemId)}
+                onDeleteCallback={(itemId) => handleDelete(itemId)}
               />
             </div>
           </div>
@@ -349,13 +354,20 @@ export default function Membership({ petCategoryOptions }) {
               })
             }}
           />
-          <InputGroups
-              name="price"
-              type="number"
-              label="Price"
-              placeholder="Membership Price"
-              onChange={handleChangeField}
-              required
+          <InputNumberFormatGroups
+            label="Price"
+            name="price"
+            thousandSeparator={true}
+            prefix="Rp. "
+            placeholder="Membership Price"
+            className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
+            onValueChange={value => {
+              setDataState({
+                ...dataState,
+                price: value.floatValue
+              })
+            }}
+            required
           />
           <InputGroups
               name="day"
@@ -449,14 +461,20 @@ export default function Membership({ petCategoryOptions }) {
               })
             }}
           />
-          <InputGroups
-              name="price"
-              type="number"
-              label="Price"
-              placeholder="Membership Price"
-              defaultValue={dataState.price}
-              onChange={handleChangeField}
-              required
+          <InputNumberFormatGroups
+            label="Price"
+            name="price"
+            thousandSeparator={true}
+            prefix="Rp. "
+            defaultValue={dataState.price}
+            className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
+            onValueChange={value => {
+              setDataState({
+                ...dataState,
+                price: value.floatValue
+              })
+            }}
+            required
           />
           <InputGroups
               name="day"

@@ -10,6 +10,7 @@ export default function Table({
     }],
     rows,
     setRows,
+    onShowCallback,
     onEditCallback,
     onDeleteCallback,
     ...props
@@ -23,8 +24,8 @@ export default function Table({
     const sortTable = (column) => {
         const sorted = rows.sort((a,b) => 
             (sort.asc)
-                ? a[column].toString().toLowerCase() > b[column].toString().toLowerCase() ? 1 : -1
-                : a[column].toString().toLowerCase() < b[column].toString().toLowerCase() ? 1 : -1 
+                ? eval('a.' + column).toString().toLowerCase() > eval('a.' + column).toString().toLowerCase() ? 1 : -1
+                : eval('a.' + column).toString().toLowerCase() < eval('a.' + column).toString().toLowerCase() ? 1 : -1 
         )
         setRows(sorted)
         setSort({
@@ -67,7 +68,7 @@ export default function Table({
                         ))}
                     </th>
                 ))}
-                {(onEditCallback !== undefined || onDeleteCallback !== undefined) && (
+                {(onEditCallback !== undefined || onDeleteCallback !== undefined || onShowCallback !== undefined) && (
                     <th
                       className={
                         "w-32 absolute right-0  px-6 align-middle border border-solid py-3 text-xs uppercase border-l-0 border-r-0 whitespace-nowrap font-semibold text-center   " +
@@ -94,21 +95,24 @@ export default function Table({
                     .map((item, index) => (
                     <>
                         <tr key={index} className="py-2">
-                            {columns.map(column => 
+                            {columns.map((column, indexColumn) => 
                                 column.name === 'no' ? (
                                     <th className="border-t-0 px-6 align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-4 text-left flex items-center">
                                         {/* {item[column.name]} */}
                                         {(eval('item.' + column.name))}
                                     </th>
                                 ):(
-                                    <td className="border-t-0 px-6 align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-4">
+                                    <td 
+                                        className="border-t-0 px-6 align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-4"
+                                        style={((indexColumn + 1) === columns.length) ? {paddingRight:'9rem'} : {}}
+                                    >
                                     {column?.render 
                                         ? column.render(item) 
                                         : (eval('item.' + column.name))}
                                     </td>
                                 )
                             )}
-                            {(onEditCallback !== undefined || onDeleteCallback !== undefined) && (
+                            {(onEditCallback !== undefined || onDeleteCallback !== undefined || onShowCallback !== undefined) && (
                                 <td className="w-32 absolute right-0 bg-blueGray-50 border-t-0  align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-2  text-right flex flex-row justify-between items-center bg-center">
                                     {/* <ActionDropdown
                                     // onShowAction={() => {}}
@@ -116,16 +120,28 @@ export default function Table({
                                     onEditAction={() => openEditModal(item)}
                                     onDeleteAction={() => handleDelete(item.id)}
                                     /> */}
-                                    <button
-                                    // onClick={() => openEditModal(item)}
-                                    onClick={() => onEditCallback(item)}
-                                    className="bg-orange-500 text-white active:bg-blueGray-600 text-sm font-bold uppercase px-2 py-1 rounded shadow  mr-1 my-auto  ease-linear transition-all duration-150" 
-                                    ><i className="fas fa-edit"></i></button>
-                                    <button
-                                    className="bg-red-600 text-white active:bg-blueGray-600 text-sm font-bold uppercase px-2 py-1 rounded shadow  mr-1 my-auto  ease-linear transition-all duration-150" 
-                                    // onClick={() => handleDelete(item.id)}
-                                    onClick={() => onDeleteCallback(item.id)}
-                                    ><i className="fas fa-trash"></i></button>
+                                    {(onShowCallback !== undefined) && (
+                                        <button
+                                        // onClick={() => openEditModal(item)}
+                                        onClick={() => onShowCallback(item)}
+                                        className="bg-orange-500 text-white active:bg-blueGray-600 text-sm font-bold uppercase px-2 py-1 rounded shadow  mr-1 my-auto  ease-linear transition-all duration-150" 
+                                        ><i className="fas fa-list"></i></button>
+                                    )}
+                                    
+                                    {(onEditCallback !== undefined) && (
+                                        <button
+                                        // onClick={() => openEditModal(item)}
+                                        onClick={() => onEditCallback(item)}
+                                        className="bg-orange-500 text-white active:bg-blueGray-600 text-sm font-bold uppercase px-2 py-1 rounded shadow  mr-1 my-auto  ease-linear transition-all duration-150" 
+                                        ><i className="fas fa-edit"></i></button>
+                                    )}
+                                    {(onDeleteCallback !== undefined) && (
+                                        <button
+                                        className="bg-red-600 text-white active:bg-blueGray-600 text-sm font-bold uppercase px-2 py-1 rounded shadow  mr-1 my-auto  ease-linear transition-all duration-150" 
+                                        // onClick={() => handleDelete(item.id)}
+                                        onClick={() => onDeleteCallback(item.id)}
+                                        ><i className="fas fa-trash"></i></button>
+                                    )}
                                 </td>
                             )}
                         </tr>

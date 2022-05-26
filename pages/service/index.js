@@ -45,7 +45,7 @@ const getServicesData = async (callback) => {
 const columnsTable = [
   {name: 'no', text: 'No.'},
   {name: 'service_name', text: 'Name'},
-  {name: 'created_at', text: 'Created At'},
+  {name: 'created_at', text: 'Created At', render: item => (new Date(item.created_at)).toLocaleDateString()},
 ]
 export default function Service() {
   const color = "light"
@@ -167,6 +167,9 @@ export default function Service() {
 
 
   const handleDelete = async(id)  => {
+    if(!window.confirm("Are you sure yo want to delete"))
+      return 0
+
     const cookies = parseCookies()
 
     const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/service/${id}`,{
@@ -235,7 +238,7 @@ export default function Service() {
                 rows={services}
                 setRows={setServices}
                 onEditCallback={(item) => openEditModal(item)}
-                onDeleteCallback={(itemId) => openEditModal(itemId)}
+                onDeleteCallback={(itemId) => handleDelete(itemId)}
               />
             </div>
           </div>

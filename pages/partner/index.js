@@ -109,7 +109,7 @@ const columnsTable = [
   {name: 'city.city_name', text: 'City'},
   {name: 'telp', text: 'Telpon'},
   {name: 'services', text: 'Service', render: row => row.services.map(service => service.service_name).join('<br/>')},
-  {name: 'created_at', text: 'Created At'},
+  {name: 'created_at', text: 'Created At', render: item => (new Date(item.created_at)).toLocaleDateString()},
 ]
 export default function Partner({
   cityOptions,
@@ -254,6 +254,9 @@ export default function Partner({
 
 
   const handleDelete = async(id)  => {
+    if(!window.confirm("Are you sure yo want to delete"))
+      return 0
+
     const cookies = parseCookies()
 
     const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/partner/${id}`,{
@@ -321,7 +324,7 @@ export default function Partner({
                 rows={partners}
                 setRows={setPartners}
                 onEditCallback={(item) => openEditModal(item)}
-                onDeleteCallback={(itemId) => openEditModal(itemId)}
+                onDeleteCallback={(itemId) => handleDelete(itemId)}
               />
             </div>
           </div>
@@ -374,8 +377,8 @@ export default function Partner({
             />
             <SelectGroup
               isMulti={true}
-              label="service"
-              name="Service"
+              label="Service"
+              name="service"
               options={serviceOptions}
               onChange={option => {
                 setDataState({
