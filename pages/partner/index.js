@@ -1,4 +1,4 @@
-import {useState, useEffect} from "react";
+import {useState, useEffect, useContext} from "react";
 import Admin from "layouts/Admin.js";
 import Button from "components/Atoms/Button";
 import nookies, { parseCookies } from "nookies";
@@ -7,6 +7,7 @@ import RegularModal from "components/Modal/RegularModal";
 import InputGroups from "components/Input/InputGroup";
 import SelectGroup from "components/Input/SelectGroup";
 import Table from "components/Table/Table";
+import UserContext from "contexts/UserContext";
 
 
 export async function getServerSideProps(ctx) {
@@ -118,6 +119,8 @@ export default function Partner({
   serviceOptions
 }) {
   const color = "light"
+
+  const user = useContext(UserContext);
 
   const [partners, setPartners] = useState([])
   const [modalCreateIsOpen, setModalCreateIsOpen] = useState(false);
