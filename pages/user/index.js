@@ -8,6 +8,8 @@ import InputGroups from "components/Input/InputGroup";
 import SelectGroup from "components/Input/SelectGroup";
 import Table from "components/Table/Table";
 import TextEditorGroup from "components/Input/TextEditorGroup";
+import CheckboxGroup from 'components/Input/CheckboxGroup'
+import { data } from "autoprefixer";
 
 
 export async function getServerSideProps(ctx) {
@@ -22,17 +24,17 @@ export async function getServerSideProps(ctx) {
     
   })
   .then(res => {
-    console.log(res.status)
-    // if(res.status != 200){  
-    //   console.log('not 200')
-    //   if(res.status === 401){
-    //     // console.log('unnauthennnn')
-    //     router.push('/auth/login')
-    //     // return 1
-    //   }else{
-    //     throw Error
-    //   }
-    // }
+    // console.log(res.status)
+    if(res.status != 200){  
+      console.log('not 200')
+      if(res.status === 401){
+        // console.log('unnauthennnn')
+        router.push('/auth/login')
+        // return 1
+      }else{
+        throw Error
+      }
+    }
     return res.json()
   })
   .catch(err => console.error(err))
@@ -42,9 +44,35 @@ export async function getServerSideProps(ctx) {
     value: partner.id
   }))
 
+  
+  const resPermission = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/permission`, {
+    method: 'GET',
+    headers: {
+      accept: 'application/json',
+      authorization: 'Bearer ' + cookies.token,
+    }
+    
+  })
+  .then(res => {
+    if(res.status != 200){  
+      
+    }else if(res.status == 401){
+      router.push('/auth/login')
+    }
+    return res.json()
+  })
+  .catch(err => console.error(err))
+
+  const permissionOptions = resPermission.data.map(permission => ({
+    label: permission.name,
+    value: permission.id
+  }))
+
+
   return {
     props: {
       partnerOptions: partnerOptions,
+      permissionOptions: permissionOptions,
     },
   }
 }
@@ -82,6 +110,34 @@ const getUsersData = async (callback) => {
   })
 }
 
+const getUserData = async (userId, callback) => {
+  const cookies = parseCookies()
+  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/user/${userId}`, {
+    method: 'GET',
+    headers: {
+      accept: 'application/json',
+      authorization: 'Bearer ' + cookies.token,
+    }
+    
+  })
+  .then(res => {
+    if(res.status === 200){
+      return res.json()
+    }else{  
+      console.log('not 200')
+      if(res.status === 401){
+        router.push('/auth/login')
+      }else{
+        router.push('/500')
+      }
+    }
+  })
+  .catch(err => console.error(err))
+  .then(res => {   
+    callback(res.data)
+  })
+}
+
 
 const columnsTable = [
   {name: 'no', text: 'No.'},
@@ -93,6 +149,7 @@ const columnsTable = [
 ]
 export default function User({
   partnerOptions,
+  permissionOptions,
   ...props
 }) {
   const color = "light"
@@ -103,6 +160,7 @@ export default function User({
 
   const [dataState, setDataState] = useState({
       username: '',
+      email: '',
       password: '',
       partner_id: '',
       permissions: [],
@@ -114,6 +172,10 @@ export default function User({
     updateUsersData()
   }, []);
 
+  useEffect(() => {
+    console.log(dataState)
+  }, [dataState]);
+
   const updateUsersData = () => {
     getUsersData((data) => {
       setUsers(data)
@@ -121,18 +183,17 @@ export default function User({
   }
 
   const openEditModal = (user) => {
-    let startDate = new Date(user.start_date)
-    startDate = new Date(startDate - startDate.getTimezoneOffset() * 60000 ).toISOString()
-    let endDate = new Date(user.end_date)
-    endDate = new Date(endDate - endDate.getTimezoneOffset() * 60000 ).toISOString()
+    getUserData(user.id, (user) => {
+      setDataState({
+        id: user.id,
+        username: user.username,
+        email: user.email,
+        password: user.password,
+        partner_id: user.partner_id,
+        permissions: user.permissions?.map(permission => permission.id),
+      })
 
-    setDataState({
-      id: user.id,
-      username: user.username,
-      password: user.password,
-      partner_id: user.partner_id,
-      permissions: user.permissions?.map(permission => permission.id),
-    })
+    } )
     console.log(dataState);
     setModalEditIsOpen(true)
     console.log(dataState)
@@ -157,6 +218,7 @@ export default function User({
       var formData = new FormData();
       formData.append("username", dataState.username);
       formData.append("password", dataState.password);
+      formData.append("email", dataState.email);
       formData.append("partner_id", dataState.partner_id);
       dataState.permissions.forEach(item => {
         formData.append("permissions[]", item);
@@ -324,58 +386,80 @@ export default function User({
           {error && (<span>{error}</span>)}
           </div>
         <form onSubmit={handleSubmitCreate} className="">
-          <InputGroups
-                name="title"
-                label="Title"
-                placeholder="User Title"
+            <InputGroups
+                name="username"
+                label="Username"
+                placeholder="Username"
                 onChange={handleChangeField}
                 required
                 autoFocus
             />
-            <TextEditorGroup
-              label='Description'
-              name='description'
-              placeholder='User Description'
-              // handleChangeField={(e) => handleChangeField(e)}
-              onChange={value => {
+            <InputGroups
+                name="email"
+                label="Email"
+                type="email"
+                // defaultValue={dataState.email}
+                placeholder="User Mail"
+                onChange={handleChangeField}
+                required
+            />
+            <InputGroups
+                name="password"
+                label="Password"
+                type="password"
+                // defaultValue={dataState.email}
+                onChange={handleChangeField}
+            />
+            <SelectGroup
+              label="Partner"
+              name="partner_id"
+              options={partnerOptions}
+              defaultValue={partnerOptions.find(partner => partner.value === dataState?.partner_id)}
+              onChange={option => {
                 setDataState({
                   ...dataState,
-                  description: value
+                  partner_id: option.value
+                })
+              }} 
+            />
+            {/* <SelectGroup
+              isMulti={true}
+              label="Permission"
+              name="permission"
+              options={permissionOptions}
+              defaultValue={permissionOptions.filter(option => dataState.permissions?.includes(option.value))}
+              onChange={option => {
+                setDataState({
+                  ...dataState,
+                  permission: option.map(item=>item.value)
+                })
+              }} 
+            /> */}
+            <CheckboxGroup
+              data={permissionOptions}
+              label="Permission"
+              name="permissions"
+              // defaultValues={dataState.permissions}
+              onChange={e => {
+                // console.log(e.target.checked, e.target.value)
+                let newPermissions = []
+                if(e.target.checked){
+                  newPermissions = [
+                    ...dataState.permissions,
+                    e.target.value
+                  ]
+                }else{
+                  newPermissions = [...dataState.permissions.filter(item => item !== e.target.value)]
+                }
+
+                // console.log(newPermissions)
+                setDataState({
+                  ...dataState,
+                  permissions: newPermissions
                 })
               }}
-              required
             />
-            <InputGroups
-                name="start_date"
-                label="Start Date"
-                type="datetime-local"
-                // defaultValue={dataState.start_date}
-                placeholder="User Certificate"
-                onChange={handleChangeField}
-            />
-            <InputGroups
-                name="end_date"
-                label="End Date"
-                type="datetime-local"
-                // defaultValue={dataState.end_date}
-                placeholder="User Certificate"
-                onChange={handleChangeField}
-                required
-            />
-            <InputGroups
-                name="photo"
-                label="Photo"
-                type="file"
-                // defaultValue={dataState.photo}
-                placeholder="User Photo"
-                onChange={(e) => {
-                  setDataState({
-                    ...dataState,
-                    photo : e.target.files[0]
-                  })
-                }}
-                required
-            />
+
             <Button 
               type="submit"
               disabled={isLoading}  
@@ -397,62 +481,69 @@ export default function User({
           </div>
         <form onSubmit={handleSubmitEdit} className="">
             <InputGroups
-                name="title"
-                label="Title"
-                defaultValue={dataState.title}
-                placeholder="User Title"
+                name="username"
+                label="Username"
+                placeholder="Username"
+                defaultValue={dataState.username}
                 onChange={handleChangeField}
                 required
                 autoFocus
+            />
+            <InputGroups
+                type="email"
+                name="email"
+                label="Email"
+                defaultValue={dataState.email}
+                placeholder="User Mail"
+                onChange={handleChangeField}
+                required
             />    
-            <TextEditorGroup
-              label='Description'
-              name='description'
-              placeholder='Membership Description'
-              // handleChangeField={(e) => handleChangeField(e)}
-              defaultValue={dataState.description}
-              onChange={value => {
+            <InputGroups
+                name="password"
+                label="Password"
+                type="password"
+                // defaultValue={dataState.password}
+                onChange={handleChangeField}
+            />
+            <SelectGroup
+              label="Partner"
+              name="partner_id"
+              options={partnerOptions}
+              defaultValue={partnerOptions.find(partner => partner.value === dataState?.partner_id)}
+              onChange={option => {
                 setDataState({
                   ...dataState,
-                  description: value
+                  partner_id: option.value
                 })
-              }}
-              required
-            />     
-            <InputGroups
-                name="start_date"
-                label="Start Date"
-                type="datetime-local"
-                defaultValue={dataState.start_date}
-                onChange={handleChangeField}
-                required
+              }} 
             />
-            <InputGroups
-                name="end_date"
-                label="End Date"
-                type="datetime-local"
-                defaultValue={dataState.end_date}
-                onChange={handleChangeField}
-                required
-            />
-            <InputGroups
-                name="photo"
-                label="Photo"
-                type="file"
-                // defaultValue={dataState.photo}
-                placeholder="User Photo"
-                onChange={(e) => {
+            {dataState.permissions.length > 0 &&
+              <CheckboxGroup
+                data={permissionOptions}
+                label="Permission"
+                name="permissions"
+                defaultValues={dataState.permissions}
+                onChange={e => {
+                  // console.log(e.target.checked, e.target.value)
+                  let newPermissions = []
+                  if(e.target.checked){
+                    newPermissions = [
+                      ...dataState.permissions,
+                      Number(e.target.value)
+                    ]
+                  }else{
+                    newPermissions = [...dataState.permissions.filter(item => item !== Number(e.target.value))]
+                  }
+
+                  // console.log(newPermissions)
                   setDataState({
                     ...dataState,
-                    photo : e.target.files[0]
+                    permissions: newPermissions
                   })
+                  console.log(dataState)
                 }}
-            />
-            {dataState.photo && (
-              <a target="_blank" rel="noreferrer" href={dataState.photo}>
-                <img src={dataState.photo} className="h-24" alt={dataState.user_name}/>
-              </a>
-            )}
+              />
+            }
 
             <Button 
               type="submit"
