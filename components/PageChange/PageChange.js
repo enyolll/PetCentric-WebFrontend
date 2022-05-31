@@ -8,8 +8,8 @@ import React from "react";
 export default function PageChange(props) {
   return (
     <div>
-      <div className="fixed w-3 h-3 z-40" style={{ right:'25px', top: '10px' }}>
-        <i className="fas fa-circle-notch animate-spin text-secondary  mx-auto text-6xl md:text-white "></i>
+      <div className="fixed w-1 h-1 z-40" style={{ right:'40px', top: '10px' }}>
+        <i className="fas fa-circle-notch animate-spin text-secondary  mx-auto text-3xl md:text-white "></i>
       </div>
       {/* <div
         className="fixed z-40 w-5 h-5 top-0 right-0"
