@@ -3,6 +3,8 @@ import ReactDOM from "react-dom";
 import App from "next/app";
 import Head from "next/head";
 import Router from "next/router";
+import UserContext from "contexts/UserContext";
+import { parseCookies } from "nookies";
 
 import PageChange from "components/PageChange/PageChange.js";
 
@@ -29,8 +31,18 @@ Router.events.on("routeChangeError", () => {
   document.body.classList.remove("body-page-transition");
 });
 
+
 export default class MyApp extends App {
-  componentDidMount() {
+
+  constructor(props){
+    super(props)
+    this.state = {
+      user: null
+    }
+  }
+  
+
+  async componentDidMount() {
     let comment = document.createComment(`
 
 =========================================================
@@ -49,8 +61,27 @@ export default class MyApp extends App {
 
 * The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
 
-`);
+    `);
     document.insertBefore(comment, document.documentElement);
+    
+    const cookies = parseCookies()
+
+    const resUser = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/profile`, {
+        method: 'GET',
+        headers: {
+        accept: 'application/json',
+        authorization: 'Bearer ' + cookies.token,
+        }
+        
+    })
+    .catch(err => console.error(err))
+    if(resUser.status === 401) return Router.push('/auth/login')
+    const user = await resUser.json()
+    this.setState({
+      ...this.state,
+      user: user.data,
+    })
+
   }
   static async getInitialProps({ Component, router, ctx }) {
     let pageProps = {};
@@ -61,6 +92,7 @@ export default class MyApp extends App {
 
     return { pageProps };
   }
+  
   render() {
     const { Component, pageProps } = this.props;
 
@@ -77,7 +109,9 @@ export default class MyApp extends App {
           <script src="https://maps.googleapis.com/maps/api/js?key=YOUR_KEY_HERE"></script>
         </Head>
         <Layout>
-          <Component {...pageProps} />
+          <UserContext.Provider value={this.state.user}>
+            <Component {...pageProps} />
+          </UserContext.Provider>
         </Layout>
       </React.Fragment>
     );
