@@ -93,7 +93,7 @@ export default function Sidebar() {
               
               <MenuItem name="Dashboard" pathname="/"/>
               
-              {/* <MenuItem name="User" pathname="/user"/> */}
+              <MenuItem name="User" pathname="/user"/>
               <MenuItem name="Role" pathname="/role"/>
               <MenuItem name="Privilege" pathname="/privilege"/>
               <MenuItem name="City" pathname="/city"/>
