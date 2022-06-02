@@ -1,4 +1,4 @@
-import {useState, useEffect} from "react";
+import {useState, useEffect, useContext} from "react";
 import Admin from "layouts/Admin.js";
 import Button from "components/Atoms/Button";
 import { parseCookies } from "nookies";
@@ -7,6 +7,7 @@ import RegularModal from "components/Modal/RegularModal";
 import InputGroups from "components/Input/InputGroup";
 import SelectGroup from "components/Input/SelectGroup";
 import Table from "components/Table/Table";
+import UserContext from "contexts/UserContext";
 
 
 
@@ -42,6 +43,11 @@ const getServicesData = async (callback) => {
   })
 }
 
+const checkPermission = (userContext, permissionName) => {
+  return (userContext?.roles[0]?.name === 'Super Admin' || userContext?.permissions.map(item => item.name).includes(permissionName))
+}
+
+
 const columnsTable = [
   {name: 'no', text: 'No.'},
   {name: 'service_name', text: 'Name'},
@@ -49,6 +55,8 @@ const columnsTable = [
 ]
 export default function Service() {
   const color = "light"
+
+  const user = useContext(UserContext)
 
   const [services, setServices] = useState([])
   const [modalCreateIsOpen, setModalCreateIsOpen] = useState(false);
@@ -217,11 +225,13 @@ export default function Service() {
                     Service Data
                   </h3>
                   <div className="">
-                    <Button
-                      onClick={() => setModalCreateIsOpen(true)}
-                      >
-                      Create
-                    </Button>
+                    {checkPermission(user, 'create service') && 
+                      <Button
+                        onClick={() => setModalCreateIsOpen(true)}
+                        >
+                        Create
+                      </Button>
+                    }
                     {/* <Link href="/service/create">
                       <Button>Create</Button>
                     </Link> */}
@@ -237,8 +247,14 @@ export default function Service() {
                 columns={columnsTable}
                 rows={services}
                 setRows={setServices}
-                onEditCallback={(item) => openEditModal(item)}
-                onDeleteCallback={(itemId) => handleDelete(itemId)}
+                onEditCallback={checkPermission(user, 'edit service') 
+                    ? (item) =>  openEditModal(item) 
+                    : undefined
+                  }
+                onDeleteCallback={checkPermission(user, 'delete service')
+                    ? (itemId) => handleDelete(itemId)
+                    : undefined
+                  }
               />
             </div>
           </div>

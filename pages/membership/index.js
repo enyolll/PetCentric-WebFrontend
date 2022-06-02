@@ -88,6 +88,12 @@ const getMembershipsData = async (callback) => {
   })
 }
 
+
+const checkPermission = (userContext, permissionName) => {
+  return (userContext?.roles[0]?.name === 'Super Admin' || userContext?.permissions.map(item => item.name).includes(permissionName))
+}
+
+
 const columnsTable = [
   {name: 'no', text: 'No.'},
   {name: 'title', text: 'Title'},
@@ -299,11 +305,13 @@ export default function Membership({ petCategoryOptions }) {
                     Membership Data
                   </h3>
                   <div className="">
-                    <Button
-                      onClick={() => setModalCreateIsOpen(true)}
-                      >
-                      Create
-                    </Button>
+                    {checkPermission(user, 'create memberships') && 
+                      <Button
+                        onClick={() => setModalCreateIsOpen(true)}
+                        >
+                        Create
+                      </Button>
+                    }
                     {/* <Link href="/membership/create">
                       <Button>Create</Button>
                     </Link> */}
@@ -319,8 +327,14 @@ export default function Membership({ petCategoryOptions }) {
                 columns={columnsTable}
                 rows={memberships}
                 setRows={setMemberships}
-                onEditCallback={(item) => openEditModal(item)}
-                onDeleteCallback={(itemId) => handleDelete(itemId)}
+                onEditCallback={checkPermission(user, 'edit memberships') 
+                    ? (item) =>  openEditModal(item) 
+                    : undefined
+                  }
+                onDeleteCallback={checkPermission(user, 'delete memberships')
+                    ? (itemId) => handleDelete(itemId)
+                    : undefined
+                  }
               />
             </div>
           </div>

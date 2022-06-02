@@ -1,4 +1,4 @@
-import {useState, useEffect} from "react";
+import {useState, useEffect, useContext} from "react";
 import Admin from "layouts/Admin.js";
 import Button from "components/Atoms/Button";
 import { parseCookies } from "nookies";
@@ -7,6 +7,7 @@ import RegularModal from "components/Modal/RegularModal";
 import InputGroups from "components/Input/InputGroup";
 import SelectGroup from "components/Input/SelectGroup";
 import Table from "components/Table/Table";
+import UserContext from "contexts/UserContext";
 
 
 
@@ -43,6 +44,10 @@ const getCitiesData = async (callback) => {
 }
 
 
+const checkPermission = (userContext, permissionName) => {
+  return (userContext?.roles[0]?.name === 'Super Admin' || userContext?.permissions.map(item => item.name).includes(permissionName))
+}
+
 
 const columnsTable = [
   {name: 'no', text: 'No.'},
@@ -52,6 +57,8 @@ const columnsTable = [
 
 export default function HealthStatus() {
   const color = "light"
+
+  const user = useContext(UserContext)
 
   const [healthStatuses, setHealthStatuses] = useState([])
   const [modalCreateIsOpen, setModalCreateIsOpen] = useState(false);
@@ -220,11 +227,13 @@ export default function HealthStatus() {
                     Health Status Data
                   </h3>
                   <div className="">
-                    <Button
-                      onClick={() => setModalCreateIsOpen(true)}
-                      >
-                      Create
-                    </Button>
+                    {checkPermission(user, 'create health status') && 
+                      <Button
+                        onClick={() => setModalCreateIsOpen(true)}
+                        >
+                        Create
+                      </Button>
+                    }
                     {/* <Link href="/pet_health/create">
                       <Button>Create</Button>
                     </Link> */}
@@ -240,8 +249,14 @@ export default function HealthStatus() {
                 columns={columnsTable}
                 rows={healthStatuses}
                 setRows={setHealthStatuses}
-                onEditCallback={(item) => openEditModal(item)}
-                onDeleteCallback={(itemId) => handleDelete(itemId)}
+                onEditCallback={checkPermission(user, 'edit health status') 
+                    ? (item) =>  openEditModal(item) 
+                    : undefined
+                  }
+                onDeleteCallback={checkPermission(user, 'delete health status')
+                    ? (itemId) => handleDelete(itemId)
+                    : undefined
+                  }
               />
             </div>
           </div>

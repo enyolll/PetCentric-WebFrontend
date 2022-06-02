@@ -139,6 +139,11 @@ const getUserData = async (userId, callback) => {
 }
 
 
+const checkPermission = (userContext, permissionName) => {
+  return (userContext?.roles[0]?.name === 'Super Admin' || userContext?.permissions.map(item => item.name).includes(permissionName))
+}
+
+
 const columnsTable = [
   {name: 'no', text: 'No.'},
   {name: 'username', text: 'Username'},
@@ -350,11 +355,13 @@ export default function User({
                     User Data
                   </h3>
                   <div className="">
-                    <Button
-                      onClick={() => setModalCreateIsOpen(true)}
-                      >
-                      Create
-                    </Button>
+                    {checkPermission(user, 'create user') && 
+                      <Button
+                        onClick={() => setModalCreateIsOpen(true)}
+                        >
+                        Create
+                      </Button>
+                    }
                     {/* <Link href="/user/create">
                       <Button>Create</Button>
                     </Link> */}
@@ -369,8 +376,14 @@ export default function User({
                 columns={columnsTable}
                 rows={users}
                 setRows={setUsers}
-                onEditCallback={(item) => openEditModal(item)}
-                onDeleteCallback={(itemId) => handleDelete(itemId)}
+                onEditCallback={checkPermission(user, 'edit user') 
+                    ? (item) =>  openEditModal(item) 
+                    : undefined
+                  }
+                onDeleteCallback={checkPermission(user, 'delete user')
+                    ? (itemId) => handleDelete(itemId)
+                    : undefined
+                  }
               />
             </div>
           </div>

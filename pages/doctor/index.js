@@ -78,6 +78,10 @@ const getCitiesData = async (callback) => {
   })
 }
 
+const checkPermission = (userContext, permissionName) => {
+  return (userContext?.roles[0]?.name === 'Super Admin' || userContext?.permissions.map(item => item.name).includes(permissionName))
+}
+
 const columnsTable = [
   {name: 'no', text: 'No.'},
   {name: 'doctor_name', text: 'Name'},
@@ -275,11 +279,13 @@ export default function Doctor({partnerOptions}) {
                     Doctor Data
                   </h3>
                   <div className="">
-                    <Button
-                      onClick={() => setModalCreateIsOpen(true)}
-                      >
-                      Create
-                    </Button>
+                    {checkPermission(user, 'create doctor') && 
+                      <Button
+                        onClick={() => setModalCreateIsOpen(true)}
+                        >
+                        Create
+                      </Button>
+                    }
                     {/* <Link href="/doctor/create">
                       <Button>Create</Button>
                     </Link> */}
@@ -295,8 +301,14 @@ export default function Doctor({partnerOptions}) {
                 columns={columnsTable}
                 rows={doctors}
                 setRows={setDoctors}
-                onEditCallback={(item) => openEditModal(item)}
-                onDeleteCallback={(itemId) => handleDelete(itemId)}
+                onEditCallback={checkPermission(user, 'edit doctor') 
+                    ? (item) =>  openEditModal(item) 
+                    : undefined
+                  }
+                onDeleteCallback={checkPermission(user, 'delete doctor')
+                    ? (itemId) => handleDelete(itemId)
+                    : undefined
+                  }
               />
             </div>
           </div>

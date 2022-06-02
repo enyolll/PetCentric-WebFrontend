@@ -108,11 +108,11 @@ export default class MyApp extends App {
           <title>Notus NextJS by Creative Tim</title>
           <script src="https://maps.googleapis.com/maps/api/js?key=YOUR_KEY_HERE"></script>
         </Head>
-        <Layout>
-          <UserContext.Provider value={this.state.user}>
+        <UserContext.Provider value={this.state.user}>
+          <Layout>
             <Component {...pageProps} />
-          </UserContext.Provider>
-        </Layout>
+          </Layout>
+        </UserContext.Provider>
       </React.Fragment>
     );
   }
