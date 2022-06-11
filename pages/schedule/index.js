@@ -5,7 +5,7 @@ import SelectGroup from "components/Input/SelectGroup";
 import nookies, {parseCookies} from "nookies";
 import InputGroups from "components/Input/InputGroup";
 import Button from "components/Atoms/Button";
-
+import router from "next/router";
 
 export async function getServerSideProps(ctx) {
     const cookies = nookies.get(ctx)
