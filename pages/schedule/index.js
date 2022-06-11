@@ -143,6 +143,14 @@ export default function Schedule({
     const [isLoading, setIsLoading] = useState(false);
 
     useEffect(() => {
+        console.log('adadad')
+        setParam({
+            ...param,
+            partner : user?.partner_id
+        })
+    }, [user])
+
+    useEffect(() => {
         updateDataSchedule()
     }, [param]);
 
@@ -156,6 +164,15 @@ export default function Schedule({
     const updateDataSchedule = () => {
         getScheduleData(param.partner, param.service, (data) => {
             setSchedule(data)
+            const selectedSchedule = data?.find(item => item.day === selectedDay)
+            setDataState({
+                ...dataState,
+                schedule_id : selectedSchedule?.id,
+                open : selectedSchedule?.open,
+                close : selectedSchedule?.close,
+                time: '',
+            })
+            updateClockOptions(selectedSchedule?.open, selectedSchedule?.close)
         })
     }
 
@@ -455,6 +472,7 @@ export default function Schedule({
                                             <ul className="mb-8 inline-flex w-full text-center">
                                                 {schedule.map(item => (
                                                     <li 
+                                                        key={item.id}
                                                         className={classNames(
                                                             (item.day === selectedDay) ? 'bg-blueGray-500 text-white rounded-sm' : 'border-b-2 border-gray-500',
                                                             'py-2 px-2 w-full cursor-pointer ',
@@ -509,7 +527,7 @@ export default function Schedule({
                                                 .find(item => item.day === selectedDay)
                                                 .open !== null) &&  (
                                                     <>
-                                                    <h2 className="font-semibold">Quota</h2>
+                                                    <h2 className="font-semibold px-2">Quota</h2>
                                                     <hr className="my-2"/>
                                                 
                                                     <div className="grid md:grid-cols-2">
@@ -518,7 +536,7 @@ export default function Schedule({
                                                         .find(item => item.day === selectedDay)
                                                         .partner_service_quotas
                                                         .map(scheduleQuota => (
-                                                            <div className="inline-flex border-b-2 mx-4 py-4">
+                                                            <div key={scheduleQuota.id} className="inline-flex border-b-2 mx-4 py-4">
                                                                 <div className="px-2 w-full self-center">
                                                                     {scheduleQuota.time}
                                                                 </div>
@@ -537,52 +555,52 @@ export default function Schedule({
                                                                 </div>
                                                             </div>
                                                         ))}
-                                                        <form onSubmit={hanldeCreateQuota} className="inline-flex border-b-2 mx-4 py-4 sm:p-0 self-center">
-                                                            <div className="w-full">
-                                                                <div className="mb-4">
-                                                                    <label htmlFor="quota[1]" className="block text-sm font-medium text-gray-700">
-                                                                    Clock
-                                                                    </label>
-                                                                    <div className="mt-1">
-                                                                        <select
-                                                                            name="time"
-                                                                            id="time"
-                                                                            type="time"
-                                                                            value={dataState.time}
-                                                                            // defaultValue={schedule.time}
-                                                                            onChange={handleChangeField}
-                                                                            required
-                                                                            className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
-                                                                        >
-                                                                            <option value="" selected> </option>
-                                                                            {clock.map((item, index) => (
-                                                                                <option key={index} value={item.value}>
-                                                                                    {item.label}
-                                                                                </option>
-                                                                            ))}
-                                                                        </select>
+                                                        {checkPermission(user, 'create quota') && 
+                                                            <form onSubmit={hanldeCreateQuota} className="inline-flex border-b-2 mx-4 py-4 sm:p-0 self-center">
+                                                                <div className="w-full">
+                                                                    <div className="mb-4">
+                                                                        <label htmlFor="quota[1]" className="block text-sm font-medium text-gray-700">
+                                                                        Clock
+                                                                        </label>
+                                                                        <div className="mt-1">
+                                                                            <select
+                                                                                name="time"
+                                                                                id="time"
+                                                                                type="time"
+                                                                                value={dataState.time}
+                                                                                // defaultValue={schedule.time}
+                                                                                onChange={handleChangeField}
+                                                                                required
+                                                                                className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
+                                                                            >
+                                                                                <option value="" selected> </option>
+                                                                                {clock.map((item, index) => (
+                                                                                    <option key={index} value={item.value}>
+                                                                                        {item.label}
+                                                                                    </option>
+                                                                                ))}
+                                                                            </select>
+                                                                        </div>
                                                                     </div>
                                                                 </div>
-                                                            </div>
-                                                            <div className="px-2" style={{ maxWidth : '100px' }}>
-                                                                <InputGroups
-                                                                    label="Quota"
-                                                                    name="quota"
-                                                                    id="quota"
-                                                                    type="number"
-                                                                    value={dataState.quota}
-                                                                    // defaultValue={schedule.quota}
-                                                                    onChange={handleChangeField}
-                                                                    className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
-                                                                    required
-                                                                />
-                                                            </div>
-                                                            <div className="flex-auto " style={{ maxWidth: '50px' }}>
-                                                                {checkPermission(user, 'create quota') && 
+                                                                <div className="px-2" style={{ maxWidth : '100px' }}>
+                                                                    <InputGroups
+                                                                        label="Quota"
+                                                                        name="quota"
+                                                                        id="quota"
+                                                                        type="number"
+                                                                        value={dataState.quota}
+                                                                        // defaultValue={schedule.quota}
+                                                                        onChange={handleChangeField}
+                                                                        className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
+                                                                        required
+                                                                    />
+                                                                </div>
+                                                                <div className="flex-auto " style={{ maxWidth: '50px' }}>
                                                                     <Button className="mt-5" disabled={isLoading}><i className="fas fa-plus"></i></Button>
-                                                                }
-                                                            </div>
-                                                        </form>
+                                                                </div>
+                                                            </form>
+                                                        }
                                                     </div>
                                                     </>
                                                 )
