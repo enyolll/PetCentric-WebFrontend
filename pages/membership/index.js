@@ -1,4 +1,4 @@
-import {useState, useEffect} from "react";
+import {useState, useEffect, useContext} from "react";
 import Admin from "layouts/Admin.js";
 import Button from "components/Atoms/Button";
 import nookies, { parseCookies } from "nookies";
@@ -6,6 +6,8 @@ import router from "next/router";
 import RegularModal from "components/Modal/RegularModal";
 import InputGroups from "components/Input/InputGroup";
 import SelectGroup from "components/Input/SelectGroup";
+import UserContext from "contexts/UserContext";
+
 import Table from "components/Table/Table";
 import TextEditorGroup from "components/Input/TextEditorGroup";
 import NumberFormat from 'react-number-format';
@@ -99,6 +101,8 @@ const columnsTable = [
 export default function Membership({ petCategoryOptions }) {
   const color = "light"
 
+  const user = useContext(UserContext)
+  console.log('user', user)
   const [memberships, setMemberships] = useState([])
   const [modalCreateIsOpen, setModalCreateIsOpen] = useState(false);
   const [modalEditIsOpen, setModalEditIsOpen] = useState(false);
