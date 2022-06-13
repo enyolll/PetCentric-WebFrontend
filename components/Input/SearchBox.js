@@ -20,12 +20,12 @@ export default class SearchBox extends React.Component {
   }
   componentDidMount() {
     // var input = ReactDOM.findDOMNode(this.refs.input);
-    this.searchBox = new google.maps.places.SearchBox(this.inputRef.current);
+    this.searchBox = new window.google.maps.places.SearchBox(this.inputRef.current);
     this.searchBox.addListener('places_changed', this.onPlacesChanged);
   }
   componentWillUnmount() {
     // this.searchBox.removeListener('places_changed', this.onPlacesChanged);
-    google.maps.event.removeListener(this.searchBoxListener);
+    window.google.maps.event.removeListener(this.searchBoxListener);
   }
 
   render() {
