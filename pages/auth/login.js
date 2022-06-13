@@ -5,7 +5,7 @@ import {setCookie} from 'nookies'
 // layout for page
 
 import Auth from "layouts/Auth.js";
-import router from "next/router";
+import Router from "next/router";
 import Button from "components/Atoms/Button";
 
 export default function Login() {
@@ -52,7 +52,7 @@ export default function Login() {
           // httpOnly: true,
           path: '/',
         })
-        router.push('/');
+        Router.push('/');
       }
     })
     // .catch(err => {
