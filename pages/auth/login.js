@@ -53,6 +53,7 @@ export default function Login() {
           path: '/',
         })
         Router.push('/');
+        window.location.pathname = '/' 
       }
     })
     // .catch(err => {
