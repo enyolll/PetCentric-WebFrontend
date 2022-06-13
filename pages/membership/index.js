@@ -126,6 +126,21 @@ export default function Membership({ petCategoryOptions }) {
   });
   const [error, setError] = useState('')
   const [isLoading, setIsLoading] = useState(false);
+  
+  
+  const [ImagePreview, setImagePreview] = useState();
+
+  useEffect(() => {
+    
+    if(typeof dataState.image === 'object'){
+      const objectUrl = window.URL.createObjectURL(dataState.image)
+      // create the preview
+      setImagePreview(objectUrl)
+      // free memory when ever this component is unmounted
+      return () => window.URL.revokeObjectURL(objectUrl)
+    }
+
+  }, [dataState])
 
   useEffect(() => {
     updateMembershipData()
@@ -462,7 +477,7 @@ export default function Membership({ petCategoryOptions }) {
               name="image"
               label="Image"
               type="file"
-              // defaultValue={dataState.photo}
+              // defaultValue={dataState.image}
               placeholder="Membership Image"
               onChange={(e) => {
                 setDataState({
@@ -471,6 +486,15 @@ export default function Membership({ petCategoryOptions }) {
                 })
               }}
           />
+          {dataState.image && (
+              <a target="_blank" rel="noreferrer" href={dataState.image}>
+                {typeof dataState.image === 'object' ? (
+                  <img src={ImagePreview} className="h-24" alt={dataState.title}/>
+                ):(
+                  <img src={dataState.image} className="h-24" alt={dataState.title}/>
+                )}
+              </a>
+            )}
           
             <Button 
               type="submit"
@@ -572,7 +596,7 @@ export default function Membership({ petCategoryOptions }) {
               name="image"
               label="Image"
               type="file"
-              // defaultValue={dataState.photo}
+              // defaultValue={dataState.image}
               placeholder="Membership Image"
               onChange={(e) => {
                 setDataState({
@@ -581,11 +605,15 @@ export default function Membership({ petCategoryOptions }) {
                 })
               }}
           />
-          {dataState.image && (
-            <a target="_blank" rel="noreferrer" href={dataState.image}>
-              <img src={dataState.image} className="h-24 mb-2" alt={dataState.title}/>
-            </a>
-          )}
+            {dataState.image && (
+              <a target="_blank" rel="noreferrer" href={dataState.image}>
+                {typeof dataState.image === 'object' ? (
+                  <img src={ImagePreview} className="h-24" alt={dataState.title}/>
+                ):(
+                  <img src={dataState.image} className="h-24" alt={dataState.title}/>
+                )}
+              </a>
+            )}
 
             <Button 
               type="submit"

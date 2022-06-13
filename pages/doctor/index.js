@@ -88,7 +88,7 @@ const columnsTable = [
   {name: 'doctor_name', text: 'Name'},
   {name: 'photo', text: 'Photo', render: item => (
     <a target="_blank" rel="noreferrer" href={item.photo}>
-      <img src={item.photo} alt={item.news_name} className="h-12  mx-auto"/>
+      <img src={item.photo} alt={item.doctor_name} className="h-12  mx-auto"/>
     </a>
   )},
   {name: 'partner.partner_name', text: 'Partner', render: item => item.partner?.partner_name},
@@ -112,6 +112,20 @@ export default function Doctor({partnerOptions}) {
   });
   const [error, setError] = useState('')
   const [isLoading, setIsLoading] = useState(false);
+
+  const [ImagePreview, setImagePreview] = useState();
+
+  useEffect(() => {
+    
+    if(typeof dataState.photo === 'object'){
+      const objectUrl = window.URL.createObjectURL(dataState.photo)
+      // create the preview
+      setImagePreview(objectUrl)
+      // free memory when ever this component is unmounted
+      return () => window.URL.revokeObjectURL(objectUrl)
+    }
+
+  }, [dataState])
 
   useEffect(() => {
     updateServiceData()
@@ -197,7 +211,7 @@ export default function Doctor({partnerOptions}) {
     var formData = new FormData();
     formData.append("doctor_name", dataState.doctor_name);
     formData.append("partner_id", dataState.partner_id);
-    if(typeof dataState.photo !== 'string')
+    if(typeof dataState.photo !== String)
       formData.append("photo", dataState.photo);
 
     const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/doctor/${dataState.id}`,{
@@ -383,6 +397,15 @@ export default function Doctor({partnerOptions}) {
                   })
                 }}
             />
+            {dataState.photo && (
+              <a target="_blank" rel="noreferrer" href={dataState.photo}>
+                {typeof dataState.photo === 'object' ? (
+                  <img src={ImagePreview} className="h-24" alt={dataState.doctor_name}/>
+                ):(
+                  <img src={dataState.photo} className="h-24" alt={dataState.doctor_name}/>
+                )}
+              </a>
+            )}
             {!(user?.partner?.id) && 
               <SelectGroup
                 label="Partner"
@@ -442,7 +465,11 @@ export default function Doctor({partnerOptions}) {
             />
             {dataState.photo && (
               <a target="_blank" rel="noreferrer" href={dataState.photo}>
-                <img src={dataState.photo} className="h-24" alt={dataState.news_name}/>
+                {typeof dataState.photo === 'object' ? (
+                  <img src={ImagePreview} className="h-24" alt={dataState.doctor_name}/>
+                ):(
+                  <img src={dataState.photo} className="h-24" alt={dataState.doctor_name}/>
+                )}
               </a>
             )}
             {!(user?.partner?.id)  &&

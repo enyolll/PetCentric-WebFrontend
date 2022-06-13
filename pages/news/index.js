@@ -96,7 +96,7 @@ const columnsTable = [
   // {name: 'status', text: 'Status'},
   {name: 'photo', text: 'Photo', render: item => (
     <a target="_blank" rel="noreferrer" href={item.photo}>
-      <img src={item.photo} alt={item.news_name} className="w-full"/>
+      <img src={item.photo} alt={item.news_name} className="h-12 mx-auto"/>
     </a>
   )},
   // {name: 'certificate', text: 'Certificate'},
@@ -124,6 +124,20 @@ export default function News({
   });
   const [error, setError] = useState('')
   const [isLoading, setIsLoading] = useState(false);
+  
+  const [ImagePreview, setImagePreview] = useState();
+
+  useEffect(() => {
+    
+    if(typeof dataState.photo === 'object'){
+      const objectUrl = window.URL.createObjectURL(dataState.photo)
+      // create the preview
+      setImagePreview(objectUrl)
+      // free memory when ever this component is unmounted
+      return () => window.URL.revokeObjectURL(objectUrl)
+    }
+
+  }, [dataState])
 
   useEffect(() => {
     updateNewsesData()
@@ -436,6 +450,16 @@ export default function News({
                 }}
                 required
             />
+            
+            {dataState.photo && (
+              <a target="_blank" rel="noreferrer" href={dataState.photo}>
+                {typeof dataState.photo === 'object' ? (
+                  <img src={ImagePreview} className="h-24" alt={dataState.news_name}/>
+                ):(
+                  <img src={dataState.photo} className="h-24" alt={dataState.news_name}/>
+                )}
+              </a>
+            )}
             <Button 
               type="submit"
               disabled={isLoading}  
@@ -510,7 +534,11 @@ export default function News({
             />
             {dataState.photo && (
               <a target="_blank" rel="noreferrer" href={dataState.photo}>
-                <img src={dataState.photo} className="h-24" alt={dataState.news_name}/>
+                {typeof dataState.photo === 'object' ? (
+                  <img src={ImagePreview} className="h-24" alt={dataState.news_name}/>
+                ):(
+                  <img src={dataState.photo} className="h-24" alt={dataState.news_name}/>
+                )}
               </a>
             )}
 

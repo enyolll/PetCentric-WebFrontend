@@ -121,6 +121,41 @@ export default function Groomer({
   const [error, setError] = useState('')
   const [isLoading, setIsLoading] = useState(false);
 
+  
+  const [ImagePreviewPhoto, setImagePreviewPhoto] = useState();
+  const [ImagePreviewCertificate, setImagePreviewCertificate] = useState();
+
+  useEffect(() => {
+    let objectUrls = []
+    if(typeof dataState.photo === 'object'){
+      const objectUrlPhoto = window.URL.createObjectURL(dataState.photo)
+      // create the preview
+      setImagePreviewPhoto(objectUrlPhoto)
+
+      objectUrls.push(objectUrlPhoto)
+    }
+    if(typeof dataState.certificate === 'object'){
+      const objectUrlCertificate = window.URL.createObjectURL(dataState.certificate)
+      // create the preview
+      setImagePreviewCertificate(objectUrlCertificate)
+      
+      
+      objectUrls.push(objectUrlCertificate)
+      // free memory when ever this component is unmounted
+      // return () => window.URL.revokeObjectURL(objectUrlCertificate)
+    }
+    
+    // free memory when ever this component is unmounted
+    if(objectUrls.length !== 0) {
+      return () => {
+        objectUrls.forEach(item => {
+          window.URL.revokeObjectURL(item)
+        })
+      }
+    }
+
+  }, [dataState])
+
   useEffect(() => {
     updateGroomersData()
   }, []);
@@ -388,6 +423,15 @@ export default function Groomer({
                   })
                 }}
             />
+            {dataState.photo && (
+              <a target="_blank" rel="noreferrer" href={dataState.photo}>
+                {typeof dataState.photo === 'object' ? (
+                  <img src={ImagePreviewPhoto} className="h-24" alt={dataState.groomer_name}/>
+                ):(
+                  <img src={dataState.photo} className="h-24" alt={dataState.groomer_name}/>
+                )}
+              </a>
+            )}
             <InputGroups
                 name="certificate"
                 label="Certificate"
@@ -401,6 +445,15 @@ export default function Groomer({
                   })
                 }}
             />
+            {dataState.certificate && (
+              <a target="_blank" rel="noreferrer" href={dataState.certificate}>
+                {typeof dataState.certificate === 'object' ? (
+                  <img src={ImagePreviewCertificate} className="h-24" alt={dataState.groomer_name}/>
+                ):(
+                  <img src={dataState.certificate} className="h-24" alt={dataState.groomer_name}/>
+                )}
+              </a>
+            )}
             {!(user?.partner?.id) && 
               <SelectGroup
                 label="Partner"
@@ -459,7 +512,11 @@ export default function Groomer({
             />
             {dataState.photo && (
               <a target="_blank" rel="noreferrer" href={dataState.photo}>
-                <img src={dataState.photo} className="h-24" alt={dataState.groomer_name}/>
+                {typeof dataState.photo === 'object' ? (
+                  <img src={ImagePreviewPhoto} className="h-24" alt={dataState.groomer_name}/>
+                ):(
+                  <img src={dataState.photo} className="h-24" alt={dataState.groomer_name}/>
+                )}
               </a>
             )}
             <InputGroups
@@ -477,7 +534,11 @@ export default function Groomer({
             />   
             {dataState.certificate && (
               <a target="_blank" rel="noreferrer" href={dataState.certificate}>
-                <img src={dataState.certificate} className="h-24" alt={dataState.groomer_name}/>
+                {typeof dataState.certificate === 'object' ? (
+                  <img src={ImagePreviewCertificate} className="h-24" alt={dataState.groomer_name}/>
+                ):(
+                  <img src={dataState.certificate} className="h-24" alt={dataState.groomer_name}/>
+                )}
               </a>
             )}
             {!(user?.partner?.id) && 
