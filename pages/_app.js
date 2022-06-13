@@ -66,21 +66,26 @@ export default class MyApp extends App {
     
     const cookies = parseCookies()
 
-    const resUser = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/profile`, {
-        method: 'GET',
-        headers: {
-        accept: 'application/json',
-        authorization: 'Bearer ' + cookies.token,
-        }
-        
-    })
-    .catch(err => console.error(err))
-    if(resUser.status === 401) return Router.push('/auth/login')
-    const user = await resUser.json()
-    this.setState({
-      ...this.state,
-      user: user.data,
-    })
+    // console.log(window.location.pathname)
+    if(window.location.pathname !== '/auth/login')
+    {
+      const resUser = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/profile`, {
+          method: 'GET',
+          headers: {
+          accept: 'application/json',
+          authorization: 'Bearer ' + cookies.token,
+          }
+          
+      })
+      .catch(err => console.error(err))
+      if(resUser.status === 401) return Router.push('/auth/login')
+      const user = await resUser.json()
+      this.setState({
+        ...this.state,
+        user: user.data,
+      })
+    }
+
 
   }
   static async getInitialProps({ Component, router, ctx }) {

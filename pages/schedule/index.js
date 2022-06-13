@@ -162,18 +162,21 @@ export default function Schedule({
     }, [selectedDay]);
 
     const updateDataSchedule = () => {
-        getScheduleData(param.partner, param.service, (data) => {
-            setSchedule(data)
-            const selectedSchedule = data?.find(item => item.day === selectedDay)
-            setDataState({
-                ...dataState,
-                schedule_id : selectedSchedule?.id,
-                open : selectedSchedule?.open,
-                close : selectedSchedule?.close,
-                time: '',
+        if(param.partner !== null && param.service !== null)
+        {
+            getScheduleData(param.partner, param.service, (data) => {
+                setSchedule(data)
+                const selectedSchedule = data?.find(item => item.day === selectedDay)
+                setDataState({
+                    ...dataState,
+                    schedule_id : selectedSchedule?.id,
+                    open : selectedSchedule?.open,
+                    close : selectedSchedule?.close,
+                    time: '',
+                })
+                updateClockOptions(selectedSchedule?.open, selectedSchedule?.close)
             })
-            updateClockOptions(selectedSchedule?.open, selectedSchedule?.close)
-        })
+        }
     }
 
     const updateClockOptions = (timeOpen, timeClose) => {
