@@ -3,6 +3,7 @@ import Admin from "layouts/Admin.js";
 import { parseCookies } from "nookies";
 import router from "next/router";
 import Table from "components/Table/Table";
+import swal from 'sweetalert'
 
 
 const getCustomersData = async (callback) => {
@@ -109,7 +110,7 @@ export default function Customer({
                 setRows={setCustomers}
                 onShowCallback={(item) => router.push(`/customer/${item.id}/pet`)}
                 // onEditCallback={(item) => openEditModal(item)}
-                // onDeleteCallback={(itemId) => handleDelete(itemId)}
+                // onDeleteCallback={(itemId) => handleDeleteConfirmation(itemId)}
               />
             </div>
           </div>

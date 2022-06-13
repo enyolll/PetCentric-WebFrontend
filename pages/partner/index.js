@@ -8,6 +8,7 @@ import InputGroups from "components/Input/InputGroup";
 import SelectGroup from "components/Input/SelectGroup";
 import Table from "components/Table/Table";
 import UserContext from "contexts/UserContext";
+import swal from 'sweetalert'
 
 import {
     Gmaps,
@@ -118,9 +119,9 @@ const columnsTable = [
   {name: 'no', text: 'No.'},
   {name: 'partner_name', text: 'Name'},
   {name: 'address', text: 'Address'},
-  {name: 'city.city_name', text: 'City'},
+  {name: 'city.city_name', text: 'City', render: city => city.city_name },
   {name: 'telp', text: 'Telpon'},
-  {name: 'services', text: 'Service', render: row => row.services.map(service => (
+  {name: 'services', text: 'Service', render: row => row?.services?.map(service => (
     <li>{service.service_name}</li>
   ))},
   {name: 'created_at', text: 'Created At', render: item => (new Date(item.created_at)).toLocaleDateString()},
@@ -325,10 +326,38 @@ export default function Partner({
 
 
 
-  const handleDelete = async(id)  => {
-    if(!window.confirm("Are you sure yo want to delete"))
-      return 0
+  const handleDeleteConfirmation = (id) => {
+    swal({
+      title: "Are you sure?",
+      text: "Once deleted, you will not be able to recover this data!",
+      icon: "warning",
+      buttons: true,
+      dangerMode: true,
+    })
+    .then(async (willDelete) => {
+      if (willDelete) {
+        try {
+          const deletedUser = await handleDelete(id)
+          // console.log(await deletedUser)
+          swal("Poof! Your data has been deleted!", {
+            icon: "success",
+          });
+        } catch (error) {
+          console.error(error)
+          swal("Oops! Something wrong with our server!", {
+            icon: "warning",
+          });
+        }
+      } else {
+        swal("Your data is safe!");
+      }
+    });
 
+  }
+
+
+
+  const handleDelete = async(id)  => {
     const cookies = parseCookies()
 
     const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/partner/${id}`,{
@@ -337,7 +366,12 @@ export default function Partner({
             authorization: 'Bearer ' + cookies.token,
         }
     })
-    .then(res => res.json())
+    .then(res => {
+      console.log(res.status)
+      if(res.status !== 200)
+        throw Error
+      return res.json()
+    })
     .then(res => {
         if(res.code === 200){
           updateServiceData()
@@ -402,7 +436,7 @@ export default function Partner({
                     : undefined
                   }
                 onDeleteCallback={checkPermission(user, 'delete partner')
-                    ? (itemId) => handleDelete(itemId)
+                    ? (itemId) => handleDeleteConfirmation(itemId)
                     : undefined
                   }
               />

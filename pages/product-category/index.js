@@ -8,6 +8,7 @@ import InputGroups from "components/Input/InputGroup";
 import SelectGroup from "components/Input/SelectGroup";
 import Table from "components/Table/Table";
 import UserContext from "contexts/UserContext";
+import swal from 'sweetalert'
 
 
 export async function getServerSideProps(ctx) {
@@ -216,10 +217,36 @@ export default function ProductCategory({
 }
 
 
+  const handleDeleteConfirmation = (id) => {
+    swal({
+      title: "Are you sure?",
+      text: "Once deleted, you will not be able to recover this data!",
+      icon: "warning",
+      buttons: true,
+      dangerMode: true,
+    })
+    .then(async (willDelete) => {
+      if (willDelete) {
+        try {
+          const deletedUser = await handleDelete(id)
+          // console.log(await deletedUser)
+          swal("Poof! Your data has been deleted!", {
+            icon: "success",
+          });
+        } catch (error) {
+          console.error(error)
+          swal("Oops! Something wrong with our server!", {
+            icon: "warning",
+          });
+        }
+      } else {
+        swal("Your data is safe!");
+      }
+    });
+
+  }
 
   const handleDelete = async(id)  => {
-    if(!window.confirm("Are you sure yo want to delete"))
-      return 0
 
     const cookies = parseCookies()
 
@@ -229,7 +256,12 @@ export default function ProductCategory({
             authorization: 'Bearer ' + cookies.token,
         }
     })
-    .then(res => res.json())
+    .then(res => {
+      console.log(res.status)
+      if(res.status !== 200)
+        throw Error
+      return res.json()
+    })
     .then(res => {
         if(res.code === 200){
           updateServiceData()
@@ -295,7 +327,7 @@ export default function ProductCategory({
                     : undefined
                   }
                 onDeleteCallback={checkPermission(user, 'delete product category')
-                    ? (itemId) => handleDelete(itemId)
+                    ? (itemId) => handleDeleteConfirmation(itemId)
                     : undefined
                   }
               />
