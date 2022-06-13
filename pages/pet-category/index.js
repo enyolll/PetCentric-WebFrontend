@@ -1,4 +1,4 @@
-import {useState, useEffect} from "react";
+import {useState, useEffect, useContext} from "react";
 import Admin from "layouts/Admin.js";
 import Button from "components/Atoms/Button";
 import { parseCookies } from "nookies";
@@ -7,6 +7,7 @@ import RegularModal from "components/Modal/RegularModal";
 import InputGroups from "components/Input/InputGroup";
 import SelectGroup from "components/Input/SelectGroup";
 import Table from "components/Table/Table";
+import UserContext from "contexts/UserContext";
 
 
 
@@ -43,6 +44,12 @@ const getPetCategoriesData = async (callback) => {
 }
 
 
+const checkPermission = (userContext, permissionName) => {
+  return (userContext?.roles[0]?.name === 'Super Admin' || userContext?.permissions.map(item => item.name).includes(permissionName))
+}
+
+
+
 const columnsTable = [
   {name: 'no', text: 'No.'},
   {name: 'type', text: 'Name'},
@@ -50,6 +57,8 @@ const columnsTable = [
 ]
 export default function PetCategory() {
   const color = "light"
+
+  const user = useContext(UserContext)
 
   const [petCategories, setPetCategories] = useState([])
   const [modalCreateIsOpen, setModalCreateIsOpen] = useState(false);
@@ -218,11 +227,13 @@ export default function PetCategory() {
                     Pet Category Data
                   </h3>
                   <div className="">
-                    <Button
-                      onClick={() => setModalCreateIsOpen(true)}
-                      >
-                      Create
-                    </Button>
+                    {checkPermission(user, 'create pet category') && 
+                      <Button
+                        onClick={() => setModalCreateIsOpen(true)}
+                        >
+                        Create
+                      </Button>
+                    }
                     {/* <Link href="/city/create">
                       <Button>Create</Button>
                     </Link> */}
@@ -238,8 +249,14 @@ export default function PetCategory() {
                 columns={columnsTable}
                 rows={petCategories}
                 setRows={setPetCategories}
-                onEditCallback={(item) => openEditModal(item)}
-                onDeleteCallback={(itemId) => handleDelete(itemId)}
+                onEditCallback={checkPermission(user, 'edit pet category') 
+                    ? (item) =>  openEditModal(item) 
+                    : undefined
+                  }
+                onDeleteCallback={checkPermission(user, 'delete pet category')
+                    ? (itemId) => handleDelete(itemId)
+                    : undefined
+                  }
               />
             </div>
           </div>
