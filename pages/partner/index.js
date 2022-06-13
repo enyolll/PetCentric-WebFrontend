@@ -7,10 +7,8 @@ import RegularModal from "components/Modal/RegularModal";
 import InputGroups from "components/Input/InputGroup";
 import SelectGroup from "components/Input/SelectGroup";
 import Table from "components/Table/Table";
-<<<<<<< HEAD
 import UserContext from "contexts/UserContext";
 
-=======
 import {
     Gmaps,
     Marker,
@@ -18,7 +16,6 @@ import {
     Circle
 } from 'react-gmaps';
 import InputGmaps from "components/Input/InputGmaps";
->>>>>>> master
 
 export async function getServerSideProps(ctx) {
   const cookies = nookies.get(ctx)
