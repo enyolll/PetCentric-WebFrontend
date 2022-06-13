@@ -1,7 +1,7 @@
 import {useState, useEffect, useContext} from "react";
 import Admin from "layouts/Admin.js";
 import Button from "components/Atoms/Button";
-import { parseCookies } from "nookies";
+import nookies, { parseCookies } from "nookies";
 import router from "next/router";
 import RegularModal from "components/Modal/RegularModal";
 import InputGroups from "components/Input/InputGroup";
@@ -10,6 +10,39 @@ import Table from "components/Table/Table";
 import UserContext from "contexts/UserContext";
 
 
+export async function getServerSideProps(ctx) {
+  const cookies = nookies.get(ctx)
+ 
+  const resService = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/service`, {
+    method: 'GET',
+    headers: {
+      accept: 'application/json',
+      authorization: 'Bearer ' + cookies.token,
+    }
+    
+  })
+  .then(res => {
+    if(res.status != 200){  
+      
+    }else if(res.status == 401){
+      router.push('/auth/login')
+    }
+    return res.json()
+  })
+  .catch(err => console.error(err))
+
+  const serviceOptions = resService.data.map(service => ({
+    label: service.service_name,
+    value: service.id
+  }))
+
+
+  return {
+    props: {
+      serviceOptions: serviceOptions,
+    },
+  }
+}
 
 const getProductCategoriesData = async (callback) => {
   const cookies = parseCookies()
@@ -51,10 +84,14 @@ const checkPermission = (userContext, permissionName) => {
 const columnsTable = [
   {name: 'no', text: 'No.'},
   {name: 'category', text: 'Category'},
+  {name: 'service_id', text: 'Service', render: item => item?.service?.service_name},
   {name: 'created_at', text: 'Created At', render: item => (new Date(item.created_at)).toLocaleDateString()},
 ]
 
-export default function ProductCategory() {
+export default function ProductCategory({
+  serviceOptions,
+  ...props
+}) {
   const color = "light"
 
   const user = useContext(UserContext)
@@ -66,6 +103,7 @@ export default function ProductCategory() {
 
   const [dataState, setDataState] = useState({
       category: '',
+      service_id: '',
   });
   const [error, setError] = useState('')
   const [isLoading, setIsLoading] = useState(false);
@@ -80,10 +118,11 @@ export default function ProductCategory() {
     });
   }
 
-  const openEditModal = (city) => {
+  const openEditModal = (productCategory) => {
     setDataState({
-      id: city.id,
-      category: city.category,
+      id: productCategory.id,
+      category: productCategory.category,
+      service_id: productCategory.service_id,
     })
     // console.log(dataState);
     setModalEditIsOpen(true)
@@ -108,6 +147,7 @@ export default function ProductCategory() {
 
       var formData = new FormData();
       formData.append("category", dataState.category);
+      formData.append("service_id", dataState.service_id);
 
       const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/product_category`,{
           method: 'POST',
@@ -147,6 +187,7 @@ export default function ProductCategory() {
 
     var formData = new FormData();
     formData.append("category", dataState.category);
+    formData.append("service_id", dataState.service_id);
 
     const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/product_category/${dataState.id}`,{
         method: 'POST',
@@ -234,7 +275,7 @@ export default function ProductCategory() {
                         Create
                       </Button>
                     }
-                    {/* <Link href="/city/create">
+                    {/* <Link href="/productCategory/create">
                       <Button>Create</Button>
                     </Link> */}
                   </div>
@@ -282,7 +323,17 @@ export default function ProductCategory() {
                 required
                 autoFocus
             />
-
+            <SelectGroup
+              label="Service"
+              name="service"
+              options={serviceOptions}
+              onChange={option => {
+                setDataState({
+                  ...dataState,
+                  service_id: option.value
+                })
+              }} 
+            />
             <Button 
               type="submit"
               disabled={isLoading}  
@@ -312,7 +363,18 @@ export default function ProductCategory() {
                 required
                 autoFocus
             />
-
+            <SelectGroup
+              label="Service"
+              name="service"
+              options={serviceOptions}
+              defaultValue={serviceOptions.find(service => service.value === dataState?.service_id)}
+              onChange={option => {
+                setDataState({
+                  ...dataState,
+                  service_id: option.value
+                })
+              }} 
+            />
             <Button 
               type="submit"
               disabled={isLoading}  
