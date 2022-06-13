@@ -7,8 +7,18 @@ import RegularModal from "components/Modal/RegularModal";
 import InputGroups from "components/Input/InputGroup";
 import SelectGroup from "components/Input/SelectGroup";
 import Table from "components/Table/Table";
+<<<<<<< HEAD
 import UserContext from "contexts/UserContext";
 
+=======
+import {
+    Gmaps,
+    Marker,
+    InfoWindow,
+    Circle
+} from 'react-gmaps';
+import InputGmaps from "components/Input/InputGmaps";
+>>>>>>> master
 
 export async function getServerSideProps(ctx) {
   const cookies = nookies.get(ctx)
@@ -129,6 +139,10 @@ export default function Partner({
   const [partners, setPartners] = useState([])
   const [modalCreateIsOpen, setModalCreateIsOpen] = useState(false);
   const [modalEditIsOpen, setModalEditIsOpen] = useState(false);
+  const [coords, setCoords] = useState({
+    lat: 0,
+    lng: 0
+  })
 
   const [dataState, setDataState] = useState({
       partner_name: '',
@@ -144,6 +158,14 @@ export default function Partner({
     updateServiceData()
   }, []);
 
+  useEffect(() => {
+    setDataState({
+      ...dataState,
+      lat: coords.lat,
+      lng: coords.lng
+    })
+  }, [coords]);
+
   const updateServiceData = () => {
     getPartnersData((data) => {
       setPartners(data)
@@ -156,8 +178,14 @@ export default function Partner({
       partner_name: partner.partner_name,
       address: partner.address,
       telp: partner.telp,
+      lat: partner.lat,
+      lng: partner.long,
       city_id: partner.city?.id,
       service: partner.services?.map(service => service.id),
+    })
+    setCoords({
+      lat: partner.lat,
+      lng: partner.long,
     })
     console.log(dataState);
     setModalEditIsOpen(true)
@@ -170,6 +198,40 @@ export default function Partner({
           [e.target.name]: e.target.value
       })
   }
+  
+  const handleDragMarker = e => {
+      const lng = e.latLng.lng()
+      const lat = e.latLng.lat()
+      // console.log('marker', lng, lat, dataState)
+      // // its not working
+      // setDataState({
+      //     ...dataState,
+      //     mepo_latitude: lat,
+      //     mepo_longitude: lng,
+      // })
+      // // alternative solution 
+      setCoords({
+        lat: lat,
+        lng: lng
+      })
+  }
+
+  
+  const handleSearch = locations => {
+      setCoords({
+          lat: locations[0].geometry.location.lat(),
+          lng: locations[0].geometry.location.lng(),
+      })
+      setDataState({
+          ...dataState,
+          lat: coords.lat,
+          lng: coords.lng
+      })
+      console.log(locations[0])
+      // console.log(data)
+      // console.log(coords)
+  }
+
 
   const handleSubmitCreate = async e  => {
       e.preventDefault()
@@ -185,6 +247,8 @@ export default function Partner({
       formData.append("address", dataState.address);
       formData.append("telp", dataState.telp);
       formData.append("city_id", dataState.city_id);
+      formData.append("lat", dataState.lat);
+      formData.append("long", dataState.lng);
       dataState.service.forEach((value, index) => {
         formData.append("services[]", value);
       })
@@ -229,6 +293,8 @@ export default function Partner({
     formData.append("partner_name", dataState.partner_name);
     // formData.append("address", dataState.address);
     // formData.append("telp", dataState.telp);
+    formData.append("lat", dataState.lat);
+    formData.append("long", dataState.lng);
     formData.append("city_id", dataState.city_id);
     dataState.service.forEach((value, index) => {
       formData.append("services[]", value);
@@ -381,6 +447,12 @@ export default function Partner({
                 onChange={handleChangeField}
                 required
             />
+            <InputGmaps
+              label="Location"
+              coords={coords}
+              onPlacesChanged={handleSearch}
+              handleDragMarker={handleDragMarker} 
+            />
             <SelectGroup
               label="City"
               name="city_id"
@@ -449,6 +521,12 @@ export default function Partner({
                 defaultValue={dataState.telp}
                 onChange={handleChangeField}
                 disabled
+            />
+            <InputGmaps
+              label="Location"
+              coords={coords}
+              onPlacesChanged={handleSearch}
+              handleDragMarker={handleDragMarker} 
             />
             <SelectGroup
               label="City"
