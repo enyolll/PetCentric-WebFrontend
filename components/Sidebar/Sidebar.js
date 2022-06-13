@@ -141,6 +141,10 @@ export default function Sidebar() {
 
               {checkPermission(user, 'read partner') && 
                 <MenuItem name="Partner" pathname="/partner"/>
+              }     
+
+              {checkPermission(user, 'read schedule') && 
+                <MenuItem name="Schedule" pathname="/schedule"/>
               }              
 
               {checkPermission(user, 'read memberships') && 

@@ -200,10 +200,10 @@ export default function User({
         permissions: user.permissions?.map(permission => permission.id),
       })
 
+      console.log(dataState);
+      setModalEditIsOpen(true)
+      console.log(dataState)
     } )
-    console.log(dataState);
-    setModalEditIsOpen(true)
-    console.log(dataState)
   }
   
   const handleChangeField = e => {
@@ -357,7 +357,13 @@ export default function User({
                   <div className="">
                     {checkPermission(user, 'create user') && 
                       <Button
-                        onClick={() => setModalCreateIsOpen(true)}
+                        onClick={() => {
+                          setModalCreateIsOpen(true)
+                          setDataState({
+                            ...dataState,
+                            permissions : []
+                          })
+                        }}
                         >
                         Create
                       </Button>
@@ -377,7 +383,9 @@ export default function User({
                 rows={users}
                 setRows={setUsers}
                 onEditCallback={checkPermission(user, 'edit user') 
-                    ? (item) =>  openEditModal(item) 
+                    ? (item) =>  {
+                      openEditModal(item)
+                    } 
                     : undefined
                   }
                 onDeleteCallback={checkPermission(user, 'delete user')
@@ -536,7 +544,7 @@ export default function User({
                 }} 
               />
             }
-            {dataState.permissions.length > 0 &&
+            {/* {dataState.permissions.length > 0 && */}
               <CheckboxGroup
                 data={permissionOptions}
                 label="Permission"
@@ -562,7 +570,7 @@ export default function User({
                   console.log(dataState)
                 }}
               />
-            }
+            {/* } */}
 
             <Button 
               type="submit"
