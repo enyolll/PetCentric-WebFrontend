@@ -1,4 +1,4 @@
-import {useState, useEffect} from "react";
+import {useState, useEffect, useContext} from "react";
 import Admin from "layouts/Admin.js";
 import Button from "components/Atoms/Button";
 import nookies, { parseCookies } from "nookies";
@@ -7,6 +7,7 @@ import RegularModal from "components/Modal/RegularModal";
 import InputGroups from "components/Input/InputGroup";
 import SelectGroup from "components/Input/SelectGroup";
 import Table from "components/Table/Table";
+import UserContext from "contexts/UserContext";
 
 
 export async function getServerSideProps(ctx) {
@@ -81,11 +82,15 @@ const getGroomersData = async (callback) => {
   })
 }
 
+const checkPermission = (userContext, permissionName) => {
+  return (userContext?.roles[0]?.name === 'Super Admin' || userContext?.permissions.map(item => item.name).includes(permissionName))
+}
+
 
 const columnsTable = [
   {name: 'no', text: 'No.'},
   {name: 'groomer_name', text: 'Name'},
-  // {name: 'partner.partner_name', text: 'Partner'},
+  // {name: 'partner.partner_name', text: 'Partner', render: item => item.partner?.partner_name},
   {name: 'photo', text: 'Photo', render: item => (
     <a target="_blank" rel="noreferrer" href={item.photo}>
       <img src={item.photo} alt={item.groomer_name} className="w-full"/>
@@ -100,6 +105,8 @@ export default function Groomer({
 }) {
   const color = "light"
 
+  const user = useContext(UserContext);
+
   const [groomers, setGroomers] = useState([])
   const [modalCreateIsOpen, setModalCreateIsOpen] = useState(false);
   const [modalEditIsOpen, setModalEditIsOpen] = useState(false);
@@ -108,7 +115,7 @@ export default function Groomer({
       groomer_name: '',
       photo: '',
       certificate: '',
-      partner_id: '',
+      partner_id: user?.partner?.id || '',
   });
   const [error, setError] = useState('')
   const [isLoading, setIsLoading] = useState(false);
@@ -279,11 +286,13 @@ export default function Groomer({
                     Groomer Data
                   </h3>
                   <div className="">
-                    <Button
-                      onClick={() => setModalCreateIsOpen(true)}
-                      >
-                      Create
-                    </Button>
+                    {checkPermission(user, 'create groomer') && 
+                      <Button
+                        onClick={() => setModalCreateIsOpen(true)}
+                        >
+                        Create
+                      </Button>
+                    }
                     {/* <Link href="/groomer/create">
                       <Button>Create</Button>
                     </Link> */}
@@ -298,8 +307,14 @@ export default function Groomer({
                 columns={columnsTable}
                 rows={groomers}
                 setRows={setGroomers}
-                onEditCallback={(item) => openEditModal(item)}
-                onDeleteCallback={(itemId) => handleDelete(itemId)}
+                onEditCallback={checkPermission(user, 'edit groomer') 
+                    ? (item) =>  openEditModal(item) 
+                    : undefined
+                  }
+                onDeleteCallback={checkPermission(user, 'delete groomer')
+                    ? (itemId) => handleDelete(itemId)
+                    : undefined
+                  }
               />
             </div>
           </div>
@@ -351,17 +366,19 @@ export default function Groomer({
                   })
                 }}
             />
-            <SelectGroup
-              label="Partner"
-              name="partner_id"
-              options={partnerOptions}
-              onChange={option => {
-                setDataState({
-                  ...dataState,
-                  partner_id: option.value
-                })
-              }} 
-            />
+            {!(user?.partner?.id) && 
+              <SelectGroup
+                label="Partner"
+                name="partner_id"
+                options={partnerOptions}
+                onChange={option => {
+                  setDataState({
+                    ...dataState,
+                    partner_id: option.value
+                  })
+                }} 
+              />
+            }
 
             <Button 
               type="submit"
@@ -428,18 +445,20 @@ export default function Groomer({
                 <img src={dataState.certificate} className="h-24" alt={dataState.groomer_name}/>
               </a>
             )}
-            <SelectGroup
-              label="Partner"
-              name="partner_id"
-              options={partnerOptions}
-              defaultValue={partnerOptions.find(partner => partner.value === dataState?.partner_id)}
-              onChange={option => {
-                setDataState({
-                  ...dataState,
-                  partner_id: option.value
-                })
-              }} 
-            />
+            {!(user?.partner?.id) && 
+              <SelectGroup
+                label="Partner"
+                name="partner_id"
+                options={partnerOptions}
+                defaultValue={partnerOptions.find(partner => partner.value === dataState?.partner_id)}
+                onChange={option => {
+                  setDataState({
+                    ...dataState,
+                    partner_id: option.value
+                  })
+                }} 
+              />
+            }
 
             <Button 
               type="submit"

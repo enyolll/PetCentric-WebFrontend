@@ -1,4 +1,4 @@
-import {useState, useEffect} from "react";
+import {useState, useEffect, useContext} from "react";
 import Admin from "layouts/Admin.js";
 import Button from "components/Atoms/Button";
 import nookies, { parseCookies } from "nookies";
@@ -8,6 +8,7 @@ import InputGroups from "components/Input/InputGroup";
 import SelectGroup from "components/Input/SelectGroup";
 import Table from "components/Table/Table";
 import { textSpanIsEmpty } from "typescript";
+import UserContext from "contexts/UserContext";
 
 
 export async function getServerSideProps(ctx) {
@@ -111,6 +112,11 @@ const getProductsData = async (callback) => {
 }
 
 
+const checkPermission = (userContext, permissionName) => {
+  return (userContext?.roles[0]?.name === 'Super Admin' || userContext?.permissions.map(item => item.name).includes(permissionName))
+}
+
+
 const columnsTable = [
   {name: 'no', text: 'No.'},
   {name: 'product_name', text: 'Name'},
@@ -127,6 +133,8 @@ export default function Product({
 }) {
   const color = "light"
 
+  const user = useContext(UserContext);
+
   const [products, setProducts] = useState([])
   const [modalCreateIsOpen, setModalCreateIsOpen] = useState(false);
   const [modalEditIsOpen, setModalEditIsOpen] = useState(false);
@@ -138,7 +146,7 @@ export default function Product({
     quantity: 0,
     price: 0,
     product_category_id: '',
-    partner_id: '',
+    partner_id: user?.partner?.id || '',
   });
   const [error, setError] = useState('')
   const [isLoading, setIsLoading] = useState(false);
@@ -161,7 +169,7 @@ export default function Product({
       quantity: product.quantity,
       price: product.price,
       product_category_id: product.product_category?.id,
-      partner_id: product.partner?.id,
+      partner_id: user?.partner?.id || product.partner?.id,
     })
     // console.log(dataState);
     setModalEditIsOpen(true)
@@ -315,11 +323,13 @@ export default function Product({
                     Product Data
                   </h3>
                   <div className="">
-                    <Button
-                      onClick={() => setModalCreateIsOpen(true)}
-                      >
-                      Create
-                    </Button>
+                    {checkPermission(user, 'create product') && 
+                      <Button
+                        onClick={() => setModalCreateIsOpen(true)}
+                        >
+                        Create
+                      </Button>
+                    }
                     {/* <Link href="/product/create">
                       <Button>Create</Button>
                     </Link> */}
@@ -335,8 +345,14 @@ export default function Product({
                 columns={columnsTable}
                 rows={products}
                 setRows={setProducts}
-                onEditCallback={(item) => openEditModal(item)}
-                onDeleteCallback={(itemId) => handleDelete(itemId)}
+                onEditCallback={checkPermission(user, 'edit product') 
+                    ? (item) =>  openEditModal(item) 
+                    : undefined
+                  }
+                onDeleteCallback={checkPermission(user, 'delete product')
+                    ? (itemId) => handleDelete(itemId)
+                    : undefined
+                  }
               />
             </div>
           </div>
@@ -396,17 +412,20 @@ export default function Product({
               })
             }} 
           />
-          <SelectGroup
-            label="Partner"
-            name="partner_id"
-            options={partnerOptions}
-            onChange={option => {
-              setDataState({
-                ...dataState,
-                partner_id: option.value
-              })
-            }} 
-          />
+          {!(user?.partner?.id)  && 
+            <SelectGroup
+              label="Partner"
+              name="partner_id"
+              options={partnerOptions}
+              onChange={option => {
+                setDataState({
+                  ...dataState,
+                  partner_id: option.value
+                })
+              }} 
+            />
+          
+          }
 
             <Button 
               type="submit"
@@ -475,18 +494,20 @@ export default function Product({
               })
             }} 
           />
-          <SelectGroup
-            label="Partner"
-            name="partner_id"
-            options={partnerOptions}
-            defaultValue={partnerOptions.find(partner => partner.value === dataState.partner_id)}
-            onChange={option => {
-              setDataState({
-                ...dataState,
-                partner_id: option.value
-              })
-            }} 
-          />
+          {!(user?.partner?.id)  &&
+            <SelectGroup
+              label="Partner"
+              name="partner_id"
+              options={partnerOptions}
+              defaultValue={partnerOptions.find(partner => partner.value === dataState.partner_id)}
+              onChange={option => {
+                setDataState({
+                  ...dataState,
+                  partner_id: option.value
+                })
+              }} 
+            />
+          }
 
             <Button 
               type="submit"

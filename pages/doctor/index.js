@@ -1,4 +1,4 @@
-import {useState, useEffect} from "react";
+import {useState, useEffect, useContext} from "react";
 import Admin from "layouts/Admin.js";
 import Button from "components/Atoms/Button";
 import nookies, { parseCookies } from "nookies";
@@ -7,6 +7,7 @@ import RegularModal from "components/Modal/RegularModal";
 import InputGroups from "components/Input/InputGroup";
 import SelectGroup from "components/Input/SelectGroup";
 import Table from "components/Table/Table";
+import UserContext from "contexts/UserContext";
 
 
 export async function getServerSideProps(ctx) {
@@ -77,6 +78,10 @@ const getCitiesData = async (callback) => {
   })
 }
 
+const checkPermission = (userContext, permissionName) => {
+  return (userContext?.roles[0]?.name === 'Super Admin' || userContext?.permissions.map(item => item.name).includes(permissionName))
+}
+
 const columnsTable = [
   {name: 'no', text: 'No.'},
   {name: 'doctor_name', text: 'Name'},
@@ -92,6 +97,8 @@ const columnsTable = [
 export default function Doctor({partnerOptions}) {
   const color = "light"
 
+  const user = useContext(UserContext);
+
   const [doctors, setDoctors] = useState([])
   const [modalCreateIsOpen, setModalCreateIsOpen] = useState(false);
   const [modalEditIsOpen, setModalEditIsOpen] = useState(false);
@@ -99,6 +106,7 @@ export default function Doctor({partnerOptions}) {
 
   const [dataState, setDataState] = useState({
       doctor_name: '',
+      partner_id: user?.partner?.id || '',
       photo: '',
   });
   const [error, setError] = useState('')
@@ -118,7 +126,7 @@ export default function Doctor({partnerOptions}) {
     setDataState({
       id: healthStatus.id,
       doctor_name: healthStatus.doctor_name,
-      partner_id: healthStatus.partner_id,
+      partner_id: user?.partner?.id || healthStatus.partner_id,
       photo: healthStatus.photo,
     })
     // console.log(dataState);
@@ -271,11 +279,13 @@ export default function Doctor({partnerOptions}) {
                     Doctor Data
                   </h3>
                   <div className="">
-                    <Button
-                      onClick={() => setModalCreateIsOpen(true)}
-                      >
-                      Create
-                    </Button>
+                    {checkPermission(user, 'create doctor') && 
+                      <Button
+                        onClick={() => setModalCreateIsOpen(true)}
+                        >
+                        Create
+                      </Button>
+                    }
                     {/* <Link href="/doctor/create">
                       <Button>Create</Button>
                     </Link> */}
@@ -291,8 +301,14 @@ export default function Doctor({partnerOptions}) {
                 columns={columnsTable}
                 rows={doctors}
                 setRows={setDoctors}
-                onEditCallback={(item) => openEditModal(item)}
-                onDeleteCallback={(itemId) => handleDelete(itemId)}
+                onEditCallback={checkPermission(user, 'edit doctor') 
+                    ? (item) =>  openEditModal(item) 
+                    : undefined
+                  }
+                onDeleteCallback={checkPermission(user, 'delete doctor')
+                    ? (itemId) => handleDelete(itemId)
+                    : undefined
+                  }
               />
             </div>
           </div>
@@ -331,17 +347,19 @@ export default function Doctor({partnerOptions}) {
                   })
                 }}
             />
-            <SelectGroup
-              label="Partner"
-              name="partner_id"
-              options={partnerOptions}
-              onChange={option => {
-                setDataState({
-                  ...dataState,
-                  partner_id: option.value
-                })
-              }} 
-            />
+            {!(user?.partner?.id) && 
+              <SelectGroup
+                label="Partner"
+                name="partner_id"
+                options={partnerOptions}
+                onChange={option => {
+                  setDataState({
+                    ...dataState,
+                    partner_id: option.value
+                  })
+                }} 
+              />
+            }
 
 
             <Button 
@@ -391,18 +409,20 @@ export default function Doctor({partnerOptions}) {
                 <img src={dataState.photo} className="h-24" alt={dataState.news_name}/>
               </a>
             )}
-            <SelectGroup
-              label="Partner"
-              name="partner_id"
-              options={partnerOptions}
-              defaultValue={partnerOptions.find(partner => partner.value === dataState.partner_id)}
-              onChange={option => {
-                setDataState({
-                  ...dataState,
-                  partner_id: option.value
-                })
-              }} 
-            />
+            {!(user?.partner?.id)  &&
+              <SelectGroup
+                label="Partner"
+                name="partner_id"
+                options={partnerOptions}
+                defaultValue={partnerOptions.find(partner => partner.value === dataState.partner_id)}
+                onChange={option => {
+                  setDataState({
+                    ...dataState,
+                    partner_id: option.value
+                  })
+                }} 
+              />
+            }
 
             <Button 
               type="submit"

@@ -110,11 +110,11 @@ export default class MyApp extends App {
           <script async defer type="text/javascript" src={`https://maps.google.com/maps/api/js?libraries=places&sensor=false&key=${process.env.NEXT_PUBLIC_GMAPS_API_KEY}`}></script>
           {/* <script async defer src={`https://maps.googleapis.com/maps/api/js?key=${process.env.NEXT_PUBLIC_GMAPS_API_KEY}`}></script> */}
         </Head>
-        <Layout>
-          <UserContext.Provider value={this.state.user}>
+        <UserContext.Provider value={this.state.user}>
+          <Layout>
             <Component {...pageProps} />
-          </UserContext.Provider>
-        </Layout>
+          </Layout>
+        </UserContext.Provider>
       </React.Fragment>
     );
   }

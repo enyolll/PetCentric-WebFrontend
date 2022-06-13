@@ -1,4 +1,4 @@
-import {useState, useEffect} from "react";
+import {useState, useEffect, useContext} from "react";
 import Admin from "layouts/Admin.js";
 import Button from "components/Atoms/Button";
 import nookies, { parseCookies } from "nookies";
@@ -10,7 +10,7 @@ import Table from "components/Table/Table";
 import TextEditorGroup from "components/Input/TextEditorGroup";
 import CheckboxGroup from 'components/Input/CheckboxGroup'
 import { data } from "autoprefixer";
-
+import UserContext from "contexts/UserContext";
 
 export async function getServerSideProps(ctx) {
   const cookies = nookies.get(ctx)
@@ -139,6 +139,11 @@ const getUserData = async (userId, callback) => {
 }
 
 
+const checkPermission = (userContext, permissionName) => {
+  return (userContext?.roles[0]?.name === 'Super Admin' || userContext?.permissions.map(item => item.name).includes(permissionName))
+}
+
+
 const columnsTable = [
   {name: 'no', text: 'No.'},
   {name: 'username', text: 'Username'},
@@ -154,6 +159,8 @@ export default function User({
 }) {
   const color = "light"
 
+  const user = useContext(UserContext);
+
   const [users, setUsers] = useState([])
   const [modalCreateIsOpen, setModalCreateIsOpen] = useState(false);
   const [modalEditIsOpen, setModalEditIsOpen] = useState(false);
@@ -162,7 +169,7 @@ export default function User({
       username: '',
       email: '',
       password: '',
-      partner_id: '',
+      partner_id: user?.partner?.id || '',
       permissions: [],
   });
   const [error, setError] = useState('')
@@ -189,7 +196,7 @@ export default function User({
         username: user.username,
         email: user.email,
         password: user.password,
-        partner_id: user.partner_id,
+        partner_id: user?.partner?.id || user.partner_id,
         permissions: user.permissions?.map(permission => permission.id),
       })
 
@@ -348,11 +355,13 @@ export default function User({
                     User Data
                   </h3>
                   <div className="">
-                    <Button
-                      onClick={() => setModalCreateIsOpen(true)}
-                      >
-                      Create
-                    </Button>
+                    {checkPermission(user, 'create user') && 
+                      <Button
+                        onClick={() => setModalCreateIsOpen(true)}
+                        >
+                        Create
+                      </Button>
+                    }
                     {/* <Link href="/user/create">
                       <Button>Create</Button>
                     </Link> */}
@@ -367,8 +376,14 @@ export default function User({
                 columns={columnsTable}
                 rows={users}
                 setRows={setUsers}
-                onEditCallback={(item) => openEditModal(item)}
-                onDeleteCallback={(itemId) => handleDelete(itemId)}
+                onEditCallback={checkPermission(user, 'edit user') 
+                    ? (item) =>  openEditModal(item) 
+                    : undefined
+                  }
+                onDeleteCallback={checkPermission(user, 'delete user')
+                    ? (itemId) => handleDelete(itemId)
+                    : undefined
+                  }
               />
             </div>
           </div>
@@ -410,18 +425,20 @@ export default function User({
                 // defaultValue={dataState.email}
                 onChange={handleChangeField}
             />
-            <SelectGroup
-              label="Partner"
-              name="partner_id"
-              options={partnerOptions}
-              defaultValue={partnerOptions.find(partner => partner.value === dataState?.partner_id)}
-              onChange={option => {
-                setDataState({
-                  ...dataState,
-                  partner_id: option.value
-                })
-              }} 
-            />
+            {!(user?.partner?.id) && 
+              <SelectGroup
+                label="Partner"
+                name="partner_id"
+                options={partnerOptions}
+                defaultValue={partnerOptions.find(partner => partner.value === dataState?.partner_id)}
+                onChange={option => {
+                  setDataState({
+                    ...dataState,
+                    partner_id: option.value
+                  })
+                }} 
+              />
+            }
             {/* <SelectGroup
               isMulti={true}
               label="Permission"
@@ -505,18 +522,20 @@ export default function User({
                 // defaultValue={dataState.password}
                 onChange={handleChangeField}
             />
-            <SelectGroup
-              label="Partner"
-              name="partner_id"
-              options={partnerOptions}
-              defaultValue={partnerOptions.find(partner => partner.value === dataState?.partner_id)}
-              onChange={option => {
-                setDataState({
-                  ...dataState,
-                  partner_id: option.value
-                })
-              }} 
-            />
+            {!(user?.partner?.id) && 
+              <SelectGroup
+                label="Partner"
+                name="partner_id"
+                options={partnerOptions}
+                defaultValue={partnerOptions.find(partner => partner.value === dataState?.partner_id)}
+                onChange={option => {
+                  setDataState({
+                    ...dataState,
+                    partner_id: option.value
+                  })
+                }} 
+              />
+            }
             {dataState.permissions.length > 0 &&
               <CheckboxGroup
                 data={permissionOptions}

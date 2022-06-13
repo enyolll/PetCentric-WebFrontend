@@ -1,4 +1,4 @@
-import {useState, useEffect} from "react";
+import {useState, useEffect, useContext} from "react";
 import Admin from "layouts/Admin.js";
 import Button from "components/Atoms/Button";
 import nookies, { parseCookies } from "nookies";
@@ -7,6 +7,10 @@ import RegularModal from "components/Modal/RegularModal";
 import InputGroups from "components/Input/InputGroup";
 import SelectGroup from "components/Input/SelectGroup";
 import Table from "components/Table/Table";
+<<<<<<< HEAD
+import UserContext from "contexts/UserContext";
+
+=======
 import {
     Gmaps,
     Marker,
@@ -14,6 +18,7 @@ import {
     Circle
 } from 'react-gmaps';
 import InputGmaps from "components/Input/InputGmaps";
+>>>>>>> master
 
 export async function getServerSideProps(ctx) {
   const cookies = nookies.get(ctx)
@@ -107,6 +112,10 @@ const getPartnersData = async (callback) => {
   })
 }
 
+const checkPermission = (userContext, permissionName) => {
+  return (userContext?.roles[0]?.name === 'Super Admin' || userContext?.permissions.map(item => item.name).includes(permissionName))
+}
+
 
 const columnsTable = [
   {name: 'no', text: 'No.'},
@@ -124,6 +133,8 @@ export default function Partner({
   serviceOptions
 }) {
   const color = "light"
+
+  const user = useContext(UserContext);
 
   const [partners, setPartners] = useState([])
   const [modalCreateIsOpen, setModalCreateIsOpen] = useState(false);
@@ -368,11 +379,13 @@ export default function Partner({
                     Partner Data
                   </h3>
                   <div className="">
-                    <Button
-                      onClick={() => setModalCreateIsOpen(true)}
-                      >
-                      Create
-                    </Button>
+                    {checkPermission(user, 'create partner') && 
+                      <Button
+                        onClick={() => setModalCreateIsOpen(true)}
+                        >
+                        Create
+                      </Button>
+                    }
                     {/* <Link href="/partner/create">
                       <Button>Create</Button>
                     </Link> */}
@@ -387,8 +400,14 @@ export default function Partner({
                 columns={columnsTable}
                 rows={partners}
                 setRows={setPartners}
-                onEditCallback={(item) => openEditModal(item)}
-                onDeleteCallback={(itemId) => handleDelete(itemId)}
+                onEditCallback={checkPermission(user, 'edit partner') 
+                    ? (item) =>  openEditModal(item) 
+                    : undefined
+                  }
+                onDeleteCallback={checkPermission(user, 'delete partner')
+                    ? (itemId) => handleDelete(itemId)
+                    : undefined
+                  }
               />
             </div>
           </div>
