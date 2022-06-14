@@ -117,7 +117,7 @@ export default function Pet({
                 setRows={setPets}
                 // onShowCallback={(item) => console.log(item)}
                 // onEditCallback={(item) => openEditModal(item)}
-                // onDeleteCallback={(itemId) => handleDelete(itemId)}
+                // onDeleteCallback={(itemId) => handleDeleteConfirmation(itemId)}
               />
             </div>
           </div>

@@ -6,6 +6,7 @@ import nookies, {parseCookies} from "nookies";
 import InputGroups from "components/Input/InputGroup";
 import Button from "components/Atoms/Button";
 import router from "next/router";
+import swal from 'sweetalert'
 
 export async function getServerSideProps(ctx) {
     const cookies = nookies.get(ctx)
@@ -310,6 +311,36 @@ export default function Schedule({
         })
     }
 
+    
+  const handleDeleteConfirmation = (e, id) => {
+    swal({
+      title: "Are you sure?",
+      text: "Once deleted, you will not be able to recover this data!",
+      icon: "warning",
+      buttons: true,
+      dangerMode: true,
+    })
+    .then(async (willDelete) => {
+      if (willDelete) {
+        try {
+          const deletedUser = await hanldeDeleteQuota(e, id)
+          // console.log(await deletedUser)
+          swal("Poof! Your data has been deleted!", {
+            icon: "success",
+          });
+        } catch (error) {
+          console.error(error)
+          swal("Oops! Something wrong with our server!", {
+            icon: "warning",
+          });
+        }
+      } else {
+        swal("Your data is safe!");
+      }
+    });
+
+  }
+
   const hanldeDeleteQuota = async (e, quotaId)  => {
     e.preventDefault()
 
@@ -327,7 +358,12 @@ export default function Schedule({
                 authorization: 'Bearer ' + cookies.token,
             }
         })
-        .then(res => res.json())
+        .then(res => {
+          console.log(res.status)
+          if(res.status !== 200)
+            throw Error
+          return res.json()
+        })
         .then(res => {
             if(res.code === 200){
                 updateDataSchedule()

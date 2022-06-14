@@ -9,6 +9,7 @@ import SelectGroup from "components/Input/SelectGroup";
 import Table from "components/Table/Table";
 import TextEditorGroup from "components/Input/TextEditorGroup";
 import UserContext from "contexts/UserContext";
+import swal from 'sweetalert'
 
 export async function getServerSideProps(ctx) {
   const cookies = nookies.get(ctx)
@@ -95,7 +96,7 @@ const columnsTable = [
   // {name: 'status', text: 'Status'},
   {name: 'photo', text: 'Photo', render: item => (
     <a target="_blank" rel="noreferrer" href={item.photo}>
-      <img src={item.photo} alt={item.news_name} className="w-full"/>
+      <img src={item.photo} alt={item.news_name} className="h-12 mx-auto"/>
     </a>
   )},
   // {name: 'certificate', text: 'Certificate'},
@@ -123,6 +124,20 @@ export default function News({
   });
   const [error, setError] = useState('')
   const [isLoading, setIsLoading] = useState(false);
+  
+  const [ImagePreview, setImagePreview] = useState();
+
+  useEffect(() => {
+    
+    if(typeof dataState.photo === 'object'){
+      const objectUrl = window.URL.createObjectURL(dataState.photo)
+      // create the preview
+      setImagePreview(objectUrl)
+      // free memory when ever this component is unmounted
+      return () => window.URL.revokeObjectURL(objectUrl)
+    }
+
+  }, [dataState])
 
   useEffect(() => {
     updateNewsesData()
@@ -253,10 +268,38 @@ export default function News({
 
 
 
+
+  const handleDeleteConfirmation = (id) => {
+    swal({
+      title: "Are you sure?",
+      text: "Once deleted, you will not be able to recover this data!",
+      icon: "warning",
+      buttons: true,
+      dangerMode: true,
+    })
+    .then(async (willDelete) => {
+      if (willDelete) {
+        try {
+          const deletedUser = await handleDelete(id)
+          // console.log(await deletedUser)
+          swal("Poof! Your data has been deleted!", {
+            icon: "success",
+          });
+        } catch (error) {
+          console.error(error)
+          swal("Oops! Something wrong with our server!", {
+            icon: "warning",
+          });
+        }
+      } else {
+        swal("Your data is safe!");
+      }
+    });
+
+  }
+
+
   const handleDelete = async(id)  => {
-    if(!window.confirm("Are you sure yo want to delete"))
-      return 0
-      
     const cookies = parseCookies()
 
     const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/news/${id}`,{
@@ -265,7 +308,12 @@ export default function News({
             authorization: 'Bearer ' + cookies.token,
         }
     })
-    .then(res => res.json())
+    .then(res => {
+      console.log(res.status)
+      if(res.status !== 200)
+        throw Error
+      return res.json()
+    })
     .then(res => {
         if(res.code === 200){
           updateNewsesData()
@@ -330,7 +378,7 @@ export default function News({
                     : undefined
                   }
                 onDeleteCallback={checkPermission(user, 'delete news')
-                    ? (itemId) => handleDelete(itemId)
+                    ? (itemId) => handleDeleteConfirmation(itemId)
                     : undefined
                   }
               />
@@ -402,6 +450,16 @@ export default function News({
                 }}
                 required
             />
+            
+            {dataState.photo && (
+              <a target="_blank" rel="noreferrer" href={dataState.photo}>
+                {typeof dataState.photo === 'object' ? (
+                  <img src={ImagePreview} className="h-24" alt={dataState.news_name}/>
+                ):(
+                  <img src={dataState.photo} className="h-24" alt={dataState.news_name}/>
+                )}
+              </a>
+            )}
             <Button 
               type="submit"
               disabled={isLoading}  
@@ -476,7 +534,11 @@ export default function News({
             />
             {dataState.photo && (
               <a target="_blank" rel="noreferrer" href={dataState.photo}>
-                <img src={dataState.photo} className="h-24" alt={dataState.news_name}/>
+                {typeof dataState.photo === 'object' ? (
+                  <img src={ImagePreview} className="h-24" alt={dataState.news_name}/>
+                ):(
+                  <img src={dataState.photo} className="h-24" alt={dataState.news_name}/>
+                )}
               </a>
             )}
 
