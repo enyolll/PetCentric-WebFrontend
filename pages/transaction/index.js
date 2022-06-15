@@ -144,6 +144,7 @@ export default function Transaction({
                 columns={columnsTable}
                 rows={transactions}
                 setRows={setTransactions}
+                onShowCallback={(item) => router.push(`/transaction/${item.id}`)}
               />
             </div>
           </div>
