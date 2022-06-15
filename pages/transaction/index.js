@@ -1,0 +1,170 @@
+import {useState, useEffect, useContext} from "react";
+import Admin from "layouts/Admin.js";
+import Button from "components/Atoms/Button";
+import nookies, { parseCookies } from "nookies";
+import router from "next/router";
+import RegularModal from "components/Modal/RegularModal";
+import InputGroups from "components/Input/InputGroup";
+import SelectGroup from "components/Input/SelectGroup";
+import Table from "components/Table/Table";
+import UserContext from "contexts/UserContext";
+import swal from 'sweetalert'
+
+
+
+
+
+const getTransactionsData = async (callback) => {
+  const cookies = parseCookies()
+  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/transaction`, {
+    method: 'GET',
+    headers: {
+      accept: 'application/json',
+      authorization: 'Bearer ' + cookies.token,
+    }
+    
+  })
+  .then(res => {
+    if(res.status === 200){
+      return res.json()
+    }else{  
+      console.log('not 200')
+      if(res.status === 401){
+        router.push('/auth/login')
+      }else{
+        router.push('/500')
+      }
+    }
+  })
+  .catch(err => console.error(err))
+  .then(res => {    
+    const addedIndex = res.data.map((item, index) => ({
+      ...item,
+      no: index + 1,
+    }))
+    callback(addedIndex)
+  })
+}
+
+const checkPermission = (userContext, permissionName) => {
+  return (userContext?.roles[0]?.name === 'Super Admin' || userContext?.permissions.map(item => item.name).includes(permissionName))
+}
+
+
+const columnsTable = [
+  {name: 'no', text: 'No.'},
+  {name: 'customer.fullname', text: 'Customer', render: item => item?.customer?.fullname},
+  {name: 'membership.title', text: 'Membership'},
+  {name: 'trx_no', text: 'Transaction Number'},
+  {name: 'type', text: 'Type'},
+  {name: 'amount', text: 'Amount'},
+  {name: 'transfer_at', text: 'Transafer At'},
+  {name: 'status_transaction', text: 'Status Transaction'},
+  {name: 'partner.partner_name', text: 'Partner', render: item => item?.partner?.partner_name},
+  // {name: 'pet_category.type', text: 'Category'},
+  {name: 'created_at', text: 'Created At', render: item => (new Date(item.created_at)).toLocaleDateString()},
+]
+export default function Transaction({
+  ...props
+}) {
+  const color = "light"
+
+  const user = useContext(UserContext)
+
+  const [transactions, setTransactions] = useState([])
+  const [modalCreateIsOpen, setModalCreateIsOpen] = useState(false);
+  const [modalEditIsOpen, setModalEditIsOpen] = useState(false);
+
+  const [dataState, setDataState] = useState({
+      transaction_name: '',
+      pet_category_id: '',
+  });
+  const [error, setError] = useState('')
+  const [isLoading, setIsLoading] = useState(false);
+
+  useEffect(() => {
+    updateTransactionsData()
+  }, []);
+
+  const updateTransactionsData = () => {
+    getTransactionsData((data) => {
+      setTransactions(data)
+    });
+  }
+
+  // const openEditModal = (transaction) => {
+  //   setDataState({
+  //     id: transaction.id,
+  //     transaction_name: transaction.transaction_name,
+  //     pet_category_id: transaction.pet_category_id,
+  //   })
+  //   console.log(dataState);
+  //   setModalEditIsOpen(true)
+  //   console.log(dataState)
+  // }
+
+
+  return (
+    <>
+      <div className="flex flex-wrap mt-4">
+        <div className="w-full mb-12 px-4">
+          <div
+            className={
+              "relative flex flex-col min-w-0 break-words w-full mb-6 shadow-lg rounded " +
+              (color === "light" ? "bg-white" : "bg-blueGray-700 text-white")
+            }
+          >
+            <div className="rounded-t mb-0 px-4 py-3 border-0">
+              <div className="flex flex-wrap items-center">
+                <div className="relative w-full px-4 max-w-full flex justify-between">
+                  <h3
+                    className={
+                      "font-semibold text-lg " +
+                      (color === "light" ? "text-blueGray-700" : "text-white")
+                    }
+                  >
+                    Transaction Data
+                  </h3>
+                  {/* <div className="">
+                    {checkPermission(user, 'create transaction') && 
+                      <Button
+                        onClick={() => setModalCreateIsOpen(true)}
+                        >
+                        Create
+                      </Button>
+                    }
+                  </div> */}
+                </div>
+              </div>
+            </div>
+            <div className="block w-full overflow-x-auto">
+
+              <hr />
+              <Table
+                columns={columnsTable}
+                rows={transactions}
+                setRows={setTransactions}
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+
+
+      {/* Detail modal */}
+      <RegularModal
+        isOpen={modalEditIsOpen}
+        setIsOpen={setModalEditIsOpen}
+        title="Edit Transaction"
+      >
+        {/* form */}
+        <div className="text-center text-red-500">
+          {error && (<span>{error}</span>)}
+        </div>
+        <p>Detail Transaction</p>
+      </RegularModal>
+    </>
+  );
+}
+
+Transaction.layout = Admin;
