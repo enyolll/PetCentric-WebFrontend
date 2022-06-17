@@ -144,7 +144,7 @@ const statusTransactionOptions = [
 const columnsTable = [
   {name: 'no', text: 'No.'},
   {name: 'customer.fullname', text: 'Customer', render: item => item?.customer?.fullname},
-  {name: 'membership.title', text: 'Membership'},
+  {name: 'membership.title', text: 'Membership', render: item => item?.membership?.title},
   {name: 'trx_no', text: 'Transaction Number'},
   {name: 'type', text: 'Type'},
   {name: 'amount', text: 'Amount'},
