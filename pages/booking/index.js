@@ -304,10 +304,11 @@ export default function Booking({
                         setDataState({
                           ...dataState,
                           // partner: option.value
-                          filter_value: option.value,
-                          filter_name: 'partner_id'
+                          filter_value: option?.value ?? '',
+                          filter_name: option?.value ? 'service_id' : ''
                         })
                       }} 
+                      isClearable={true}
                     />
                   </div>
                 }

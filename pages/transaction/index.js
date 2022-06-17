@@ -303,10 +303,11 @@ export default function Transaction({
                         setDataState({
                           ...dataState,
                           // partner: option.value
-                          filter_value: option.value,
-                          filter_name: 'partner_id'
+                        filter_value: option?.value ?? '',
+                        filter_name: option?.value ? 'service_id' : ''
                         })
                       }} 
+                      isClearable={true}
                     />
                   </div>
                 }
@@ -320,10 +321,11 @@ export default function Transaction({
                       setDataState({
                         ...dataState,
                         // service: option.value
-                        filter_value: option.value,
-                        filter_name: 'service_id'
+                        filter_value: option?.value ?? '',
+                        filter_name: option?.value ? 'service_id' : ''
                       })
                     }} 
+                    isClearable={true}
                   />
                 </div>
                 <div className="w-full px-4">
