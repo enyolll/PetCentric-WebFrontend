@@ -38,7 +38,7 @@ export async function getServerSideProps(ctx) {
   })
   .catch(err => console.error(err))
 
-  const partnerOptions = resPartner.data.map(partner => ({
+  const partnerOptions = resPartner.data?.map(partner => ({
     label: partner.partner_name,
     value: partner.id
   }))
@@ -61,7 +61,7 @@ export async function getServerSideProps(ctx) {
   })
   .catch(err => console.error(err))
 
-  const serviceOptions = resService.data.map(service => ({
+  const serviceOptions = resService.data?.map(service => ({
     label: service.service_name,
     value: service.id
   }))
@@ -117,7 +117,7 @@ const getTransactionsData = async (
   })
   .catch(err => console.error(err))
   .then(res => {    
-    const addedIndex = res.data.map((item, index) => ({
+    const addedIndex = res.data?.map((item, index) => ({
       ...item,
       no: index + 1,
     }))
@@ -126,7 +126,7 @@ const getTransactionsData = async (
 }
 
 const checkPermission = (userContext, permissionName) => {
-  return (userContext?.roles[0]?.name === 'Super Admin' || userContext?.permissions.map(item => item.name).includes(permissionName))
+  return (userContext?.roles[0]?.name === 'Super Admin' || userContext?.permissions?.map(item => item.name).includes(permissionName))
 }
 
 

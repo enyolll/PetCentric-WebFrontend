@@ -38,39 +38,39 @@ export async function getServerSideProps(ctx) {
   })
   .catch(err => console.error(err))
 
-  const partnerOptions = resPartner.data.map(partner => ({
+  const partnerOptions = resPartner.data?.map(partner => ({
     label: partner.partner_name,
     value: partner.id
   }))
 
-  const resService = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/service`, {
-    method: 'GET',
-    headers: {
-      accept: 'application/json',
-      authorization: 'Bearer ' + cookies.token,
-    }
+  // const resService = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/service`, {
+  //   method: 'GET',
+  //   headers: {
+  //     accept: 'application/json',
+  //     authorization: 'Bearer ' + cookies.token,
+  //   }
     
-  })
-  .then(res => {
-    if(res.status != 200){  
+  // })
+  // .then(res => {
+  //   if(res.status != 200){  
       
-    }else if(res.status == 401){
-      router.push('/auth/login')
-    }
-    return res.json()
-  })
-  .catch(err => console.error(err))
+  //   }else if(res.status == 401){
+  //     router.push('/auth/login')
+  //   }
+  //   return res.json()
+  // })
+  // .catch(err => console.error(err))
 
-  const serviceOptions = resService.data.map(service => ({
-    label: service.service_name,
-    value: service.id
-  }))
+  // const serviceOptions = resService.data.map(service => ({
+  //   label: service.service_name,
+  //   value: service.id
+  // }))
 
 
   return {
     props: {
       partnerOptions: partnerOptions,
-      serviceOptions: serviceOptions,
+      // serviceOptions: serviceOptions,
     },
   }
 }
@@ -118,7 +118,7 @@ const getTransactionsData = async (
   })
   .catch(err => console.error(err))
   .then(res => {    
-    const addedIndex = res.data.map((item, index) => ({
+    const addedIndex = res.data?.map((item, index) => ({
       ...item,
       no: index + 1,
     }))
@@ -127,7 +127,7 @@ const getTransactionsData = async (
 }
 
 const checkPermission = (userContext, permissionName) => {
-  return (userContext?.roles[0]?.name === 'Super Admin' || userContext?.permissions.map(item => item.name).includes(permissionName))
+  return (userContext?.roles[0]?.name === 'Super Admin' || userContext?.permissions?.map(item => item.name).includes(permissionName))
 }
 
 
