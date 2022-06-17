@@ -14,9 +14,9 @@ import swal from 'sweetalert'
 
 
 
-const getTransactionsData = async (callback) => {
+const getTransactionsData = async (start = '', end = '', callback) => {
   const cookies = parseCookies()
-  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/transaction`, {
+  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/transaction?start=${start}&end=${end}`, {
     method: 'GET',
     headers: {
       accept: 'application/json',
@@ -76,8 +76,8 @@ export default function Transaction({
   const [modalEditIsOpen, setModalEditIsOpen] = useState(false);
 
   const [dataState, setDataState] = useState({
-      transaction_name: '',
-      pet_category_id: '',
+      start: '',
+      end: '',
   });
   const [error, setError] = useState('')
   const [isLoading, setIsLoading] = useState(false);
@@ -86,23 +86,22 @@ export default function Transaction({
     updateTransactionsData()
   }, []);
 
+  useEffect(() => {
+    updateTransactionsData()
+  }, [dataState]);
+
   const updateTransactionsData = () => {
-    getTransactionsData((data) => {
+    getTransactionsData(dataState.start, dataState.end, (data) => {
       setTransactions(data)
     });
   }
-
-  // const openEditModal = (transaction) => {
-  //   setDataState({
-  //     id: transaction.id,
-  //     transaction_name: transaction.transaction_name,
-  //     pet_category_id: transaction.pet_category_id,
-  //   })
-  //   console.log(dataState);
-  //   setModalEditIsOpen(true)
-  //   console.log(dataState)
-  // }
-
+  
+  const handleChangeField = e => {
+    setDataState({
+        ...dataState,
+        [e.target.name]: e.target.value
+    })
+}
 
   return (
     <>
@@ -140,6 +139,26 @@ export default function Transaction({
             <div className="block w-full overflow-x-auto">
 
               <hr />
+              <div className="inline-flex w-full  ">
+                <div className="w-full px-4">
+                  <InputGroups
+                      name="start"
+                      type="date"
+                      label="Start"
+                      onChange={handleChangeField}
+                      value={dataState.start}
+                  />
+                </div>
+                <div className="w-full px-4">
+                  <InputGroups
+                      name="end"
+                      type="date"
+                      label="End"
+                      onChange={handleChangeField}
+                      value={dataState.end}
+                  />
+                </div>
+              </div>
               <Table
                 columns={columnsTable}
                 rows={transactions}
@@ -151,19 +170,6 @@ export default function Transaction({
         </div>
       </div>
 
-
-      {/* Detail modal */}
-      <RegularModal
-        isOpen={modalEditIsOpen}
-        setIsOpen={setModalEditIsOpen}
-        title="Edit Transaction"
-      >
-        {/* form */}
-        <div className="text-center text-red-500">
-          {error && (<span>{error}</span>)}
-        </div>
-        <p>Detail Transaction</p>
-      </RegularModal>
     </>
   );
 }
