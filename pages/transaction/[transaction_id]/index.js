@@ -70,7 +70,7 @@ const columnsTable = [
   {name: 'pet_condition', text: 'Pet Condition'},
   {name: 'created_at', text: 'Created At', render: item => (new Date(item.created_at)).toLocaleDateString()},
 ]
-export default function Transaction({
+export default function TransactionDetail({
     transactionId,
     ...props
 }) {
@@ -174,4 +174,4 @@ export default function Transaction({
   );
 }
 
-Transaction.layout = Admin;
+TransactionDetail.layout = Admin;

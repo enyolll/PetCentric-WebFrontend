@@ -124,7 +124,7 @@ export default function Table({
                                         <button
                                         // onClick={() => openEditModal(item)}
                                         onClick={() => onShowCallback(item)}
-                                        className="bg-orange-500 text-white active:bg-blueGray-600 text-sm font-bold uppercase px-2 py-1 rounded shadow  mr-1 my-auto  ease-linear transition-all duration-150" 
+                                        className="bg-blueGray-500 text-white active:bg-blueGray-600 text-sm font-bold uppercase px-2 py-1 rounded shadow  mr-1 my-auto  ease-linear transition-all duration-150" 
                                         ><i className="fas fa-list"></i></button>
                                     )}
                                     

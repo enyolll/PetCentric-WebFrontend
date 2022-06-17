@@ -51,6 +51,17 @@ const checkPermission = (userContext, permissionName) => {
 }
 
 
+const statusTransactionOptions = [
+  {
+    label: 'Complete',
+    value: 'Complete',
+  },
+  {
+    label: 'Failed',
+    value: 'Failed',
+  },
+]
+
 const columnsTable = [
   {name: 'no', text: 'No.'},
   {name: 'customer.fullname', text: 'Customer', render: item => item?.customer?.fullname},
@@ -72,12 +83,12 @@ export default function Transaction({
   const user = useContext(UserContext)
 
   const [transactions, setTransactions] = useState([])
-  const [modalCreateIsOpen, setModalCreateIsOpen] = useState(false);
   const [modalEditIsOpen, setModalEditIsOpen] = useState(false);
 
   const [dataState, setDataState] = useState({
       start: '',
       end: '',
+      status_transaction: '',
   });
   const [error, setError] = useState('')
   const [isLoading, setIsLoading] = useState(false);
@@ -100,8 +111,60 @@ export default function Transaction({
     setDataState({
         ...dataState,
         [e.target.name]: e.target.value
+    })  
+  }
+
+  
+
+  const openEditModal = (transaction) => {
+    setDataState({
+      ...dataState,
+      id : transaction.id,
+      status_transaction: transaction.status_transaction
     })
-}
+    console.log(dataState);
+    setModalEditIsOpen(true)
+    console.log(dataState)
+  }
+  
+  const handleSubmitEdit = async e  => {
+    e.preventDefault()
+    
+    setIsLoading(true)
+    setError('')
+
+    const cookies = parseCookies()
+    // console.log(cookies)
+
+    var formData = new FormData();
+    formData.append("status_transaction", dataState.status_transaction);
+
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/transaction/${dataState.id}`,{
+        method: 'POST',
+        body: formData,
+        headers: {
+            accept: 'application/json',
+            authorization: 'Bearer ' + cookies.token,
+        }
+    })
+    .then(res => res.json())
+    .then(res => {
+        if(res.code === 200){
+          updateTransactionsData()
+          console.log('success')
+          setModalEditIsOpen(false)
+        }else{
+          setError(res.msg)
+          if(res.code === 401){
+            router.push('/auth/login')
+          }
+        }
+    })
+    .finally(() => {
+      setIsLoading(false)
+    })  
+  }
+
 
   return (
     <>
@@ -163,6 +226,10 @@ export default function Transaction({
                 columns={columnsTable}
                 rows={transactions}
                 setRows={setTransactions}
+                onEditCallback={checkPermission(user, 'confirm transaction')  
+                    ? (item) =>  openEditModal(item) 
+                    : undefined
+                  }
                 onShowCallback={(item) => router.push(`/transaction/${item.id}`)}
               />
             </div>
@@ -170,6 +237,40 @@ export default function Transaction({
         </div>
       </div>
 
+
+      
+      {/* edit modal */}
+      <RegularModal
+        isOpen={modalEditIsOpen}
+        setIsOpen={setModalEditIsOpen}
+        title="Update Transaction"
+      >
+        {/* form */}
+        <div className="text-center text-red-500">
+          {error && (<span>{error}</span>)}
+          </div>
+        <form onSubmit={handleSubmitEdit} className="">
+            <SelectGroup
+              label="Status Transaction"
+              name="status_transaction"
+              options={statusTransactionOptions}
+              defaultValue={statusTransactionOptions.find(option => option.value === dataState.status_transaction)}
+              onChange={option => {
+                setDataState({
+                  ...dataState,
+                  status_transaction: option.value
+                })
+              }} 
+              isDisabled={dataState.status_transaction === 'Complete'}
+            />
+
+            <Button 
+              type="submit"
+              disabled={isLoading || dataState.status_transaction === 'Complete'}  
+            >Submit</Button>
+
+        </form>
+      </RegularModal>
     </>
   );
 }
