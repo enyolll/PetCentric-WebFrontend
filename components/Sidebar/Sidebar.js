@@ -180,7 +180,7 @@ export default function Sidebar() {
               {/* }               */}
 
               {/* {checkPermission(user, 'read transaction') &&  */}
-                <MenuItem name="Transaction" pathname="/transaction"/>
+                <MenuItem name="History Transaction" pathname="/transaction"/>
               {/* }               */}
 
 

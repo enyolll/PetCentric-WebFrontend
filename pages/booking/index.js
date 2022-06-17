@@ -11,12 +11,92 @@ import UserContext from "contexts/UserContext";
 import swal from 'sweetalert'
 
 
+export async function getServerSideProps(ctx) {
+  const cookies = nookies.get(ctx)
+  
+  const resPartner = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/partner`, {
+    method: 'GET',
+    headers: {
+      accept: 'application/json',
+      authorization: 'Bearer ' + cookies.token,
+    }
+    
+  })
+  .then(res => {
+    console.log(res.status)
+    // if(res.status != 200){  
+    //   console.log('not 200')
+    //   if(res.status === 401){
+    //     // console.log('unnauthennnn')
+    //     router.push('/auth/login')
+    //     // return 1
+    //   }else{
+    //     throw Error
+    //   }
+    // }
+    return res.json()
+  })
+  .catch(err => console.error(err))
+
+  const partnerOptions = resPartner.data.map(partner => ({
+    label: partner.partner_name,
+    value: partner.id
+  }))
+
+  const resService = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/service`, {
+    method: 'GET',
+    headers: {
+      accept: 'application/json',
+      authorization: 'Bearer ' + cookies.token,
+    }
+    
+  })
+  .then(res => {
+    if(res.status != 200){  
+      
+    }else if(res.status == 401){
+      router.push('/auth/login')
+    }
+    return res.json()
+  })
+  .catch(err => console.error(err))
+
+  const serviceOptions = resService.data.map(service => ({
+    label: service.service_name,
+    value: service.id
+  }))
+
+
+  return {
+    props: {
+      partnerOptions: partnerOptions,
+      serviceOptions: serviceOptions,
+    },
+  }
+}
 
 
 
-const getTransactionsData = async (start = '', end = '', callback) => {
+const now = [
+  (new Date()).getFullYear(),
+  (new Date()).getMonth(),
+  (new Date()).getDay(),
+].join('-');
+
+
+const getTransactionsData = async (
+  start = '',
+  end = '',
+  filterName = '',
+  filterValue = '',
+  callback
+) => {
+  if(!!start && !!!end)
+    end = now;
+  if(!!end && !!!start)
+    start = now;
   const cookies = parseCookies()
-  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/transaction?type=booking&start=${start}&end=${end}`, {
+  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/transaction?start=${start}&end=${end}&collumn_search=${filterName}&search=${filterValue}`, {
     method: 'GET',
     headers: {
       accept: 'application/json',
@@ -76,6 +156,8 @@ const columnsTable = [
   {name: 'created_at', text: 'Created At', render: item => (new Date(item.created_at)).toLocaleDateString()},
 ]
 export default function Booking({
+  partnerOptions,
+  serviceOptions,
   ...props
 }) {
   const color = "light"
@@ -89,6 +171,8 @@ export default function Booking({
       start: '',
       end: '',
       status_transaction: '',
+      filter_name: '',
+      filter_value: '',
   });
   const [error, setError] = useState('')
   const [isLoading, setIsLoading] = useState(false);
@@ -102,9 +186,15 @@ export default function Booking({
   }, [dataState]);
 
   const updateTransactionsData = () => {
-    getTransactionsData(dataState.start, dataState.end, (data) => {
-      setTransactions(data)
-    });
+    getTransactionsData(
+      dataState.start, 
+      dataState.end, 
+      dataState.filter_name, 
+      dataState.filter_value, 
+      (data) => {
+        setTransactions(data)
+      }
+    );
   }
   
   const handleChangeField = e => {
@@ -201,8 +291,42 @@ export default function Booking({
             </div>
             <div className="block w-full overflow-x-auto">
 
-              <hr />
-              <div className="inline-flex w-full  ">
+              <hr class="py-2"/>
+              <div className="flex space-x-2 w-full  ">
+              {user?.partner?.partner_name === undefined && 
+                  <div className="w-full px-4">
+                    <SelectGroup
+                      label="Partner"
+                      name="partner"
+                      options={partnerOptions}
+                      // defaultValue={partnerOptions.find(option => option.value === dataState.partner)}
+                      onChange={option => {
+                        setDataState({
+                          ...dataState,
+                          // partner: option.value
+                          filter_value: option.value,
+                          filter_name: 'partner_id'
+                        })
+                      }} 
+                    />
+                  </div>
+                }
+                {/* <div className="w-full px-4">
+                  <SelectGroup
+                    label="Service"
+                    name="service"
+                    options={serviceOptions}
+                    // defaultValue={serviceOptions.find(option => option.value === dataState.service)}
+                    onChange={option => {
+                      setDataState({
+                        ...dataState,
+                        // service: option.value
+                        filter_value: option.value,
+                        filter_name: 'service_id'
+                      })
+                    }} 
+                  />
+                </div> */}
                 <div className="w-full px-4">
                   <InputGroups
                       name="start"
@@ -251,7 +375,7 @@ export default function Booking({
           </div>
         <form onSubmit={handleSubmitEdit} className="">
             <SelectGroup
-              label="Status Transaction"
+              label="Status Transaction *"
               name="status_transaction"
               options={statusTransactionOptions}
               defaultValue={statusTransactionOptions.find(option => option.value === dataState.status_transaction)}
@@ -262,6 +386,7 @@ export default function Booking({
                 })
               }} 
               isDisabled={dataState.status_transaction === 'Complete'}
+              required
             />
 
             <Button 
