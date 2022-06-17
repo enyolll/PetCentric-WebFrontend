@@ -211,7 +211,7 @@ export default function Doctor({partnerOptions}) {
     var formData = new FormData();
     formData.append("doctor_name", dataState.doctor_name);
     formData.append("partner_id", dataState.partner_id);
-    if(typeof dataState.photo !== String)
+    if(typeof dataState.photo !== 'string')
       formData.append("photo", dataState.photo);
 
     const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/doctor/${dataState.id}`,{
