@@ -96,7 +96,7 @@ const getTransactionsData = async (
   if(!!end && !!!start)
     start = now;
   const cookies = parseCookies()
-  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/transaction?start=${start}&end=${end}&collumn_search=${filterName}&search=${filterValue}`, {
+  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/transaction?type=Booking&start=${start}&end=${end}&collumn_search=${filterName}&search=${filterValue}`, {
     method: 'GET',
     headers: {
       accept: 'application/json',
@@ -144,16 +144,14 @@ const statusTransactionOptions = [
 
 const columnsTable = [
   {name: 'no', text: 'No.'},
+  {name: 'created_at', text: 'Date', render: item => (new Date(item.created_at)).toLocaleDateString()},
   {name: 'customer.fullname', text: 'Customer', render: item => item?.customer?.fullname},
-  {name: 'membership.title', text: 'Membership', render: item => item?.membership?.title},
-  {name: 'trx_no', text: 'Transaction Number'},
-  {name: 'type', text: 'Type'},
+  {name: 'partner_service_schedule.service.service_name', text: 'Service', render: item => item?.partner_service_schedule?.service?.service_name},
+  {name: 'transaction_details.transaction_detail_products.product.product_name', text: 'Product', render: item => item?.transaction_details?.flatMap(item2 => item2?.transaction_detail_products?.product?.product_name).map(item2 => (
+    <li>{item2}</li>
+  ))},
+  {name: 'id', text: 'Booking ID'},
   {name: 'amount', text: 'Amount'},
-  {name: 'transfer_at', text: 'Transafer At'},
-  {name: 'status_transaction', text: 'Status Transaction'},
-  {name: 'partner.partner_name', text: 'Partner', render: item => item?.partner?.partner_name},
-  // {name: 'pet_category.type', text: 'Category'},
-  {name: 'created_at', text: 'Created At', render: item => (new Date(item.created_at)).toLocaleDateString()},
 ]
 export default function Booking({
   partnerOptions,
