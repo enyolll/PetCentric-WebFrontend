@@ -366,7 +366,7 @@ export default function Booking({
       <RegularModal
         isOpen={modalEditIsOpen}
         setIsOpen={setModalEditIsOpen}
-        title="Edit Breed"
+        title="Edit Booking"
       >
         {/* form */}
         <div className="text-center text-red-500">

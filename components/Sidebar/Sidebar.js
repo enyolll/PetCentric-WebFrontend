@@ -175,13 +175,13 @@ export default function Sidebar() {
                 <MenuItem name="Customer" pathname="/customer"/>
               }              
 
-              {/* {checkPermission(user, 'read booking') &&  */}
+              {checkPermission(user, 'read booking') && 
               <MenuItem name="Booking" pathname="/booking"/>
-              {/* }               */}
+              }              
 
-              {/* {checkPermission(user, 'read transaction') &&  */}
+              {checkPermission(user, 'read history transaction') && 
                 <MenuItem name="History Transaction" pathname="/transaction"/>
-              {/* }               */}
+              }              
 
 
               {/* <li className="items-center">
