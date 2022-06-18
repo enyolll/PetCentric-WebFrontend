@@ -96,7 +96,7 @@ const getTransactionsData = async (
   if(!!end && !!!start)
     start = now;
   const cookies = parseCookies()
-  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/transaction?type=Booking&start=${start}&end=${end}&collumn_search=${filterName}&search=${filterValue}`, {
+  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/transaction?type=booking&start=${start}&end=${end}&collumn_search=${filterName}&search=${filterValue}`, {
     method: 'GET',
     headers: {
       accept: 'application/json',
@@ -151,7 +151,7 @@ const columnsTable = [
     <li>{item2}</li>
   ))},
   {name: 'id', text: 'Booking ID'},
-  {name: 'amount', text: 'Amount'},
+  {name: 'amount', text: 'Total Payment'},
 ]
 export default function Booking({
   partnerOptions,
