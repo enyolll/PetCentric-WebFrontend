@@ -5,6 +5,8 @@ export default function CheckboxGroup({
     name,
     onChange,
     defaultValues,
+    values = [],
+    onCheckAll,
     ...props
 }) {
     return (
@@ -19,6 +21,20 @@ export default function CheckboxGroup({
               </div>
           </div>
           <div className="sm:col-span-2">
+            {/* {onCheckAll !== null  &&  */}
+              <div className="px-2 w-full flex justify-end items-center space-x-4">
+              
+                <label htmlFor="check-all" className="mr-3 block text-sm font-medium text-gray-700">
+                    Check All
+                </label>
+                <input 
+                 id="check-all"
+                  type="checkbox" 
+                  onChange={onCheckAll}
+                  className="focus:ring-indigo-500 h-4 w-4 text-indigo-600 border-gray-300"      
+                />
+              </div>
+            {/* } */}
             <div className="max-w-full">
             <div className="grid sm:grid-cols-2  gap-4 px-2 my-4 space-y-4 overflow-y-scroll w-full" style={{ maxHeight:'40vh' }}>
                 {data && data.map((item, index) => (
@@ -31,7 +47,7 @@ export default function CheckboxGroup({
                         onChange={onChange}
                         className="focus:ring-indigo-500 h-4 w-4 text-indigo-600 border-gray-300"
                         defaultChecked={(defaultValues === undefined) ? false : (defaultValues?.includes(item.value)) }
-                        // checked={defaultValues?.includes(item.value) ? true : false}
+                        checked={values?.includes(item.value) ? true : false}
                         
                         // defaultChecked={true}
                         // {...props}

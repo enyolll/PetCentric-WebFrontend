@@ -239,9 +239,12 @@ export default function Groomer({
 
     var formData = new FormData();
     formData.append("groomer_name", dataState.groomer_name);
-    formData.append("photo", dataState.photo);
-    formData.append("certificate", dataState.certificate);
     formData.append("partner_id", dataState.partner_id);
+    
+    if(typeof dataState.certificate !== 'string')
+      formData.append("certificate", dataState.certificate);
+    if(typeof dataState.photo !== 'string')
+      formData.append("photo", dataState.photo);
 
     const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/groomer/${dataState.id}`,{
         method: 'POST',
