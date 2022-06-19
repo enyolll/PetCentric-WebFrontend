@@ -50,8 +50,9 @@ export default function Table({
         <table className="items-center w-full bg-transparent border-collapse">
             <thead>
                 <tr>
-                {columns.map(column => (
+                {columns.map((column, index) => (
                     <th
+                        key={index}
                         className={
                         "px-6 align-middle border border-solid py-3 text-xs uppercase border-l-0 border-r-0 whitespace-nowrap font-semibold text-left bg-blueGray-50 text-blueGray-500 border-blueGray-100 cursor-pointer  " +
                         (color === "light"
@@ -97,12 +98,12 @@ export default function Table({
                         <tr key={index} className="py-2">
                             {columns.map((column, indexColumn) => 
                                 column.name === 'no' ? (
-                                    <th className="border-t-0 px-6 align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-4 text-left flex items-center">
+                                    <th key={indexColumn} className="border-t-0 px-6 align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-4 text-left flex items-center">
                                         {/* {item[column.name]} */}
                                         {(eval('item.' + column.name))}
                                     </th>
                                 ):(
-                                    <td 
+                                    <td key={indexColumn} 
                                         className="border-t-0 px-6 align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-4"
                                         style={((indexColumn + 1) === columns.length) ? {paddingRight:'9rem'} : {}}
                                     >

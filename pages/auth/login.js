@@ -7,6 +7,7 @@ import {setCookie} from 'nookies'
 import Auth from "layouts/Auth.js";
 import Router from "next/router";
 import Button from "components/Atoms/Button";
+import InputPasswordGroups from "components/Input/InputPasswordGroup";
 
 export default function Login() {
 
@@ -133,7 +134,7 @@ export default function Login() {
                     />
                   </div> */}
 
-                  <div className="relative w-full mb-3">
+                  {/* <div className="relative w-full mb-3">
                     <label
                       className="block uppercase text-blueGray-600 text-xs font-bold mb-2"
                       htmlFor="grid-password"
@@ -147,7 +148,15 @@ export default function Login() {
                       className="border-0 px-3 py-3 placeholder-blueGray-300 text-blueGray-600 bg-white rounded text-sm shadow focus:outline-none focus:ring w-full ease-linear transition-all duration-150"
                       placeholder="Password"
                     />
-                  </div>
+                  </div> */}
+                  
+                  <InputPasswordGroups
+                      name="password"
+                      label="Password"
+                      // type="password"
+                      // defaultValue={dataState.password}
+                      onChange={handleChangeField}
+                  />
                   <div>
                     <label className="inline-flex items-center cursor-pointer">
                       <input

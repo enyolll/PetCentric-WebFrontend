@@ -12,6 +12,7 @@ import CheckboxGroup from 'components/Input/CheckboxGroup'
 import { data } from "autoprefixer";
 import UserContext from "contexts/UserContext";
 import swal from 'sweetalert'
+import InputPasswordGroups from "components/Input/InputPasswordGroup";
 
 export async function getServerSideProps(ctx) {
   const cookies = nookies.get(ctx)
@@ -149,7 +150,7 @@ const columnsTable = [
   {name: 'no', text: 'No.'},
   {name: 'username', text: 'Username'},
   {name: 'email', text: 'Email'},
-  {name: 'partner.partner_name', text: 'Partner', render: item => item.partner?.partner_name},
+  {name: 'partner?.partner_name', text: 'Partner', render: item => item.partner?.partner_name},
   // {name: 'roles.name', text: 'Role', render: item => item.roles?.map(role => role.name).join('<br/>')},
   {name: 'created_at', text: 'Created At', render: item => (new Date(item.created_at)).toLocaleDateString()},
 ]
@@ -175,6 +176,7 @@ export default function User({
   });
   const [error, setError] = useState('')
   const [isLoading, setIsLoading] = useState(false);
+  // const [isPasswordShow, setIsPasswordShow] = useState(false);
 
   useEffect(() => {
     updateUsersData()
@@ -442,7 +444,7 @@ export default function User({
         <form onSubmit={handleSubmitCreate} className="">
             <InputGroups
                 name="username"
-                label="Username"
+                label="Username *"
                 placeholder="Username"
                 onChange={handleChangeField}
                 required
@@ -455,18 +457,19 @@ export default function User({
                 // defaultValue={dataState.email}
                 placeholder="User Mail"
                 onChange={handleChangeField}
-                required
             />
-            <InputGroups
+            <InputPasswordGroups
+                minLength="6"
                 name="password"
-                label="Password"
-                type="password"
+                label="Password *"
+                // type={isPasswordShow ? "text" : "password"}
                 // defaultValue={dataState.email}
                 onChange={handleChangeField}
+                required
             />
             {!(user?.partner?.id) && 
               <SelectGroup
-                label="Partner"
+                label="Partner *"
                 name="partner_id"
                 options={partnerOptions}
                 defaultValue={partnerOptions.find(partner => partner.value === dataState?.partner_id)}
@@ -493,8 +496,9 @@ export default function User({
             /> */}
             <CheckboxGroup
               data={permissionOptions}
-              label="Permission"
+              label="Privilege *"
               name="permissions"
+              values={dataState.permissions}
               // defaultValues={dataState.permissions}
               onChange={e => {
                 // console.log(e.target.checked, e.target.value)
@@ -512,6 +516,15 @@ export default function User({
                 setDataState({
                   ...dataState,
                   permissions: newPermissions
+                })
+              }}
+              onCheckAll={(e) => {
+                console.log(e.target.checked)
+                setDataState({
+                  ...dataState,
+                  permissions : (e.target.checked)
+                    ? permissionOptions.map(item => item.value)
+                    : []
                 })
               }}
             />
@@ -538,7 +551,7 @@ export default function User({
         <form onSubmit={handleSubmitEdit} className="">
             <InputGroups
                 name="username"
-                label="Username"
+                label="Username *"
                 placeholder="Username"
                 defaultValue={dataState.username}
                 onChange={handleChangeField}
@@ -552,18 +565,18 @@ export default function User({
                 defaultValue={dataState.email}
                 placeholder="User Mail"
                 onChange={handleChangeField}
-                required
             />    
-            <InputGroups
+            <InputPasswordGroups
+                minLength="6"
                 name="password"
                 label="Password"
-                type="password"
+                // type="password"
                 // defaultValue={dataState.password}
                 onChange={handleChangeField}
             />
             {!(user?.partner?.id) && 
               <SelectGroup
-                label="Partner"
+                label="Partner *"
                 name="partner_id"
                 options={partnerOptions}
                 defaultValue={partnerOptions.find(partner => partner.value === dataState?.partner_id)}
@@ -578,9 +591,10 @@ export default function User({
             {/* {dataState.permissions.length > 0 && */}
               <CheckboxGroup
                 data={permissionOptions}
-                label="Permission"
+                label="Privilege *"
                 name="permissions"
-                defaultValues={dataState.permissions}
+                // defaultValues={dataState.permissions}
+                values={dataState.permissions}
                 onChange={e => {
                   // console.log(e.target.checked, e.target.value)
                   let newPermissions = []
@@ -599,6 +613,15 @@ export default function User({
                     permissions: newPermissions
                   })
                   console.log(dataState)
+                }}
+                onCheckAll={(e) => {
+                  console.log(e.target.checked)
+                  setDataState({
+                    ...dataState,
+                    permissions : (e.target.checked)
+                      ? permissionOptions.map(item => item.value)
+                      : []
+                  })
                 }}
               />
             {/* } */}
