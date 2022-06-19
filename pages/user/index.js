@@ -393,7 +393,10 @@ export default function User({
                         onClick={() => {
                           setModalCreateIsOpen(true)
                           setDataState({
-                            ...dataState,
+                            username: '',
+                            email: '',
+                            password: '',
+                            partner_id: '',
                             permissions : []
                           })
                         }}
@@ -506,10 +509,10 @@ export default function User({
                 if(e.target.checked){
                   newPermissions = [
                     ...dataState.permissions,
-                    e.target.value
+                    Number(e.target.value)
                   ]
                 }else{
-                  newPermissions = [...dataState.permissions.filter(item => item !== e.target.value)]
+                  newPermissions = [...dataState.permissions.filter(item => item !== Number(e.target.value))]
                 }
 
                 // console.log(newPermissions)
