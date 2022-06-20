@@ -2,6 +2,7 @@ import React from "react";
 import { createPopper } from "@popperjs/core";
 import { parseCookies, destroyCookie } from "nookies";
 import Link from "next/link";
+import { Router } from "next/router";
 
 const UserDropdown = () => {
   // dropdown props
