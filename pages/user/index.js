@@ -572,7 +572,7 @@ export default function User({
             <InputPasswordGroups
                 minLength="6"
                 name="password"
-                label="Password"
+                label="Password *"
                 // type="password"
                 // defaultValue={dataState.password}
                 onChange={handleChangeField}
