@@ -13,8 +13,8 @@ export default function Login() {
 
   const [data, setData] = useState({
     username: '',
-    // email: '',
-    password: ''
+    password: '',
+    remember_me: '',
   })
 
   const [errors, setErrors] = useState('');
@@ -38,6 +38,7 @@ export default function Login() {
     const formData = new FormData();
     formData.append('username', data.username)
     formData.append('password', data.password)
+    formData.append('remember_me', data.remember_me)
 
     await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/login`, {
       method: 'POST',
@@ -162,9 +163,15 @@ export default function Login() {
                       <input
                         id="customCheckLogin"
                         name="remember_me"
-                        onChange={handleChangeField}
+                        // onChange={handleChangeField}
                         type="checkbox"
                         className="form-checkbox border-0 rounded text-blueGray-700 ml-1 w-5 h-5 ease-linear transition-all duration-150"
+                        onChange={e => {
+                          setData({
+                            ...data,
+                            remember_me: e.target.checked ? '1' : '0',
+                          })
+                        }}
                       />
                       <span className="ml-2 text-sm font-semibold text-blueGray-600">
                         Remember me

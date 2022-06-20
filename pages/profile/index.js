@@ -3,7 +3,7 @@ import Button from "components/Atoms/Button";
 import InputGroups from "components/Input/InputGroup";
 import Admin from "layouts/Admin";
 import Link from "next/link";
-import { parseCookies } from "nookies";
+import { destroyCookie, parseCookies } from "nookies";
 import router from "next/router";
 import InputPasswordGroups from "components/Input/InputPasswordGroup";
 import UserContext from "contexts/UserContext";
@@ -54,7 +54,11 @@ export default function Profile() {
         .then(res => res.json())
         .then(res => {
             if(res.code === 200){
-              console.log('success')
+              console.log('success')     
+              destroyCookie(null, 'token', {
+                path: '/'
+              })
+              window.location.href= "/auth/login"
             }else{
               setError(res.msg)
               if(res.code === 401){
