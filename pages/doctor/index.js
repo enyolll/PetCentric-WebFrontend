@@ -91,7 +91,7 @@ const columnsTable = [
       <img src={item.photo} alt={item.doctor_name} className="h-12  mx-auto"/>
     </a>
   )},
-  {name: 'partner.partner_name', text: 'Partner', render: item => item.partner?.partner_name},
+  {name: 'partner?.partner_name', text: 'Partner', render: item => item.partner?.partner_name},
   {name: 'created_at', text: 'Created At', render: item => (new Date(item.created_at)).toLocaleDateString()},
 ]
 

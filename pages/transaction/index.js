@@ -143,14 +143,14 @@ const statusTransactionOptions = [
 
 const columnsTable = [
   {name: 'no', text: 'No.'},
-  {name: 'customer.fullname', text: 'Customer', render: item => item?.customer?.fullname},
-  {name: 'membership.title', text: 'Membership', render: item => item?.membership?.title},
+  {name: 'customer?.fullname', text: 'Customer', render: item => item?.customer?.fullname},
+  {name: 'membership?.title', text: 'Membership', render: item => item?.membership?.title},
   {name: 'trx_no', text: 'Transaction Number'},
   {name: 'type', text: 'Type'},
   {name: 'amount', text: 'Total Payment'},
   {name: 'transfer_at', text: 'Transafer At'},
   {name: 'status_transaction', text: 'Status Transaction'},
-  {name: 'partner.partner_name', text: 'Partner', render: item => item?.partner?.partner_name},
+  {name: 'partner?.partner_name', text: 'Partner', render: item => item?.partner?.partner_name},
   // {name: 'pet_category.type', text: 'Category'},
   {name: 'created_at', text: 'Created At', render: item => (new Date(item.created_at)).toLocaleDateString()},
 ]

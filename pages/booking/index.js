@@ -145,9 +145,9 @@ const statusTransactionOptions = [
 const columnsTable = [
   {name: 'no', text: 'No.'},
   {name: 'created_at', text: 'Date', render: item => (new Date(item.created_at)).toLocaleDateString()},
-  {name: 'customer.fullname', text: 'Customer', render: item => item?.customer?.fullname},
-  {name: 'partner_service_schedule.service.service_name', text: 'Service', render: item => item?.partner_service_schedule?.service?.service_name},
-  {name: 'transaction_details.transaction_detail_products.product.product_name', text: 'Product', render: item => item?.transaction_details?.flatMap(item => item.transaction_detail_products)?.flatMap(item => item.product.product_name)?.map(item2 => (
+  {name: 'customer?.fullname', text: 'Customer', render: item => item?.customer?.fullname},
+  {name: 'partner_service_schedule?.service?.service_name', text: 'Service', render: item => item?.partner_service_schedule?.service?.service_name},
+  {name: 'transaction_details?.transaction_detail_products?.product?.product_name', text: 'Product', render: item => item?.transaction_details?.flatMap(item => item.transaction_detail_products)?.flatMap(item => item.product.product_name)?.map(item2 => (
     <li>{item2}</li>
   ))},
   {name: 'id', text: 'Booking ID'},

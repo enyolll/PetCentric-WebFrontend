@@ -119,7 +119,7 @@ const columnsTable = [
   {name: 'no', text: 'No.'},
   {name: 'partner_name', text: 'Name'},
   {name: 'address', text: 'Address'},
-  {name: 'city.city_name', text: 'City', render: city => city.city_name },
+  {name: 'city?.city_name', text: 'City', render: city => city.city_name },
   {name: 'telp', text: 'Telpon'},
   {name: 'services', text: 'Service', render: row => row?.services?.map(service => (
     <li>{service.service_name}</li>

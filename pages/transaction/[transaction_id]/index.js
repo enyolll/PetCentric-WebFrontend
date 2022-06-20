@@ -65,7 +65,7 @@ const checkPermission = (userContext, permissionName) => {
 
 const columnsTable = [
   {name: 'no', text: 'No.'},
-  {name: 'pet.pet_name', text: 'Pet', render: item => item?.pet?.pet_name},
+  {name: 'pet?.pet_name', text: 'Pet', render: item => item?.pet?.pet_name},
   {name: 'address', text: 'Address'},
   {name: 'pet_condition', text: 'Pet Condition'},
   {name: 'created_at', text: 'Created At', render: item => (new Date(item.created_at)).toLocaleDateString()},

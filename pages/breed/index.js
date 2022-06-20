@@ -88,7 +88,7 @@ const checkPermission = (userContext, permissionName) => {
 const columnsTable = [
   {name: 'no', text: 'No.'},
   {name: 'breed_name', text: 'Name'},
-  {name: 'pet_category.type', text: 'Category'},
+  {name: 'pet_category?.type', text: 'Category'},
   {name: 'created_at', text: 'Created At', render: item => (new Date(item.created_at)).toLocaleDateString()},
 ]
 export default function Breed({

@@ -49,8 +49,8 @@ const columnsTable = [
       <img src={item.image} alt={item.pet_name} className="w-full"/>
     </a>
   )},
-  {name: 'pet_health.health_status', text: 'Health Status', render: item => item.pet_health?.health_status},
-  {name: 'breed.breed_name', text: 'Breed', render: item => item.breed?.breed_name},
+  {name: 'pet_health?.health_status', text: 'Health Status', render: item => item.pet_health?.health_status},
+  {name: 'breed?.breed_name', text: 'Breed', render: item => item.breed?.breed_name},
   {name: 'created_at', text: 'Created At', render: item => (new Date(item.created_at)).toLocaleDateString()},
 ]
 export default function Pet({
