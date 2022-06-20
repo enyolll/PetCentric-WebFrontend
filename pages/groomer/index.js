@@ -407,7 +407,7 @@ export default function Groomer({
         <form onSubmit={handleSubmitCreate} className="">
         <InputGroups
                 name="groomer_name"
-                label="Name"
+                label="Name *"
                 placeholder="Groomer Name"
                 onChange={handleChangeField}
                 required
@@ -415,7 +415,7 @@ export default function Groomer({
             />
             <InputGroups
                 name="photo"
-                label="Photo"
+                label="Photo *"
                 type="file"
                 // defaultValue={dataState.photo}
                 placeholder="Groomer Photo"
@@ -437,7 +437,7 @@ export default function Groomer({
             )}
             <InputGroups
                 name="certificate"
-                label="Certificate"
+                label="Certificate *"
                 type="file"
                 // defaultValue={dataState.certificate}
                 placeholder="Groomer Certificate"
@@ -459,7 +459,7 @@ export default function Groomer({
             )}
             {!(user?.partner?.id) && 
               <SelectGroup
-                label="Partner"
+                label="Partner *"
                 name="partner_id"
                 options={partnerOptions}
                 onChange={option => {
@@ -493,7 +493,7 @@ export default function Groomer({
         <form onSubmit={handleSubmitEdit} className="">
             <InputGroups
                 name="groomer_name"
-                label="Name"
+                label="Name *"
                 defaultValue={dataState.groomer_name}
                 placeholder="Groomer Name"
                 onChange={handleChangeField}
@@ -546,7 +546,7 @@ export default function Groomer({
             )}
             {!(user?.partner?.id) && 
               <SelectGroup
-                label="Partner"
+                label="Partner *"
                 name="partner_id"
                 options={partnerOptions}
                 defaultValue={partnerOptions.find(partner => partner.value === dataState?.partner_id)}

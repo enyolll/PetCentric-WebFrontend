@@ -378,7 +378,7 @@ export default function Doctor({partnerOptions}) {
         <form onSubmit={handleSubmitCreate} className="">
             <InputGroups
                 name="doctor_name"
-                label="Name"
+                label="Name *"
                 placeholder="Doctor Name"
                 onChange={handleChangeField}
                 required
@@ -386,7 +386,7 @@ export default function Doctor({partnerOptions}) {
             />
             <InputGroups
                 name="photo"
-                label="Photo"
+                label="Photo *"
                 type="file"
                 // defaultValue={dataState.photo}
                 placeholder="Doctor Photo"
@@ -408,7 +408,7 @@ export default function Doctor({partnerOptions}) {
             )}
             {!(user?.partner?.id) && 
               <SelectGroup
-                label="Partner"
+                label="Partner *"
                 name="partner_id"
                 options={partnerOptions}
                 onChange={option => {
@@ -443,7 +443,7 @@ export default function Doctor({partnerOptions}) {
         <form onSubmit={handleSubmitEdit} className="">
             <InputGroups
                 name="doctor_name"
-                label="Name"
+                label="Name *"
                 defaultValue={dataState.doctor_name}
                 placeholder="Doctor Name"
                 onChange={handleChangeField}
@@ -474,7 +474,7 @@ export default function Doctor({partnerOptions}) {
             )}
             {!(user?.partner?.id)  &&
               <SelectGroup
-                label="Partner"
+                label="Partner *"
                 name="partner_id"
                 options={partnerOptions}
                 defaultValue={partnerOptions.find(partner => partner.value === dataState.partner_id)}
