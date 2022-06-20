@@ -93,7 +93,7 @@ export default function Pet({
                       (color === "light" ? "text-blueGray-700" : "text-white")
                     }
                   >
-                    Pet Data
+                    Customer Pet Data
                   </h3>
                   <div className="">
                     {/* <Button

@@ -109,7 +109,13 @@ export default function Customer({
                 rows={customers}
                 setRows={setCustomers}
                 onShowCallback={(item) => router.push(`/customer/${item.id}/pet`)}
-                // onEditCallback={(item) => openEditModal(item)}
+                otherRawAction={(item) => [
+                  <a
+                    href={`/customer/${item.id}/membership`}
+                    className="bg-lightBlue-600 text-white active:bg-blueGray-600 text-sm font-bold uppercase px-2 py-1 rounded shadow  mr-1 my-auto  ease-linear transition-all duration-150" 
+                  ><i className="fas fa-star"></i></a>
+                ]}
+                // onEditCallback={(item) => openEsditModal(item)}
                 // onDeleteCallback={(itemId) => handleDeleteConfirmation(itemId)}
               />
             </div>
