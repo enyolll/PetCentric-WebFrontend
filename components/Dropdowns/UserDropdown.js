@@ -36,7 +36,7 @@ const UserDropdown = () => {
       path: '/'
     })
 
-    Router.push('auth/login')
+    window.location.href= "/auth/login"
 
 
   }
