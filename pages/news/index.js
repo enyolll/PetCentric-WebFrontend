@@ -400,14 +400,14 @@ export default function News({
         <form onSubmit={handleSubmitCreate} className="">
           <InputGroups
                 name="title"
-                label="Title"
+                label="Title *"
                 placeholder="News Title"
                 onChange={handleChangeField}
                 required
                 autoFocus
             />
             <TextEditorGroup
-              label='Description'
+              label='Description *'
               name='description'
               placeholder='News Description'
               // handleChangeField={(e) => handleChangeField(e)}
@@ -438,7 +438,7 @@ export default function News({
             />
             <InputGroups
                 name="photo"
-                label="Photo"
+                label="Photo *"
                 type="file"
                 // defaultValue={dataState.photo}
                 placeholder="News Photo"
@@ -482,7 +482,7 @@ export default function News({
         <form onSubmit={handleSubmitEdit} className="">
             <InputGroups
                 name="title"
-                label="Title"
+                label="Title *"
                 defaultValue={dataState.title}
                 placeholder="News Title"
                 onChange={handleChangeField}
@@ -490,7 +490,7 @@ export default function News({
                 autoFocus
             />    
             <TextEditorGroup
-              label='Description'
+              label='Description *'
               name='description'
               placeholder='Membership Description'
               // handleChangeField={(e) => handleChangeField(e)}
@@ -505,7 +505,7 @@ export default function News({
             />     
             <InputGroups
                 name="start_date"
-                label="Start Date"
+                label="Start Date *"
                 type="datetime-local"
                 defaultValue={dataState.start_date}
                 onChange={handleChangeField}
@@ -513,7 +513,7 @@ export default function News({
             />
             <InputGroups
                 name="end_date"
-                label="End Date"
+                label="End Date *"
                 type="datetime-local"
                 defaultValue={dataState.end_date}
                 onChange={handleChangeField}
