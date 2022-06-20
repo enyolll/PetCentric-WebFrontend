@@ -13,6 +13,7 @@ export default function Table({
     onShowCallback,
     onEditCallback,
     onDeleteCallback,
+    otherRawAction,
     ...props
 }){
     const [search, setSearch] = useState('')
@@ -113,7 +114,7 @@ export default function Table({
                                     </td>
                                 )
                             )}
-                            {(onEditCallback !== undefined || onDeleteCallback !== undefined || onShowCallback !== undefined) && (
+                            {(onEditCallback !== undefined || onDeleteCallback !== undefined || onShowCallback !== undefined || otherRawAction !== undefined) && (
                                 <td className="w-32 absolute right-0 bg-blueGray-50 border-t-0  align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-2  text-right flex flex-row justify-between items-center bg-center">
                                     {/* <ActionDropdown
                                     // onShowAction={() => {}}
@@ -143,6 +144,7 @@ export default function Table({
                                         onClick={() => onDeleteCallback(item.id)}
                                         ><i className="fas fa-trash"></i></button>
                                     )}
+                                    {otherRawAction && otherRawAction(item)}
                                 </td>
                             )}
                         </tr>
