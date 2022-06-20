@@ -51,16 +51,22 @@ export default function Profile() {
                 authorization: 'Bearer ' + cookies.token,
             }
         })
+        .then(res => res.json())
         .then(res => {
-            if(res.status != 200)
-                setError(res.msg)
-            else if(res.status == 401){
-              // console.log('unnauthennnn')
-              router.push('/auth/login')
-            }else {
-                setIsLoading(false)
-                router.push('/profile')
+            if(res.code === 200){
+              console.log('success')
+            }else{
+              setError(res.msg)
+              if(res.code === 401){
+                router.push('/auth/login')
+              }
             }
+        })
+        .catch(err => {
+          console.log('catch', err)
+        })
+        .finally(() => {
+          setIsLoading(false)
         })
     }
 
