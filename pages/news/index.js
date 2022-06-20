@@ -421,15 +421,16 @@ export default function News({
             />
             <InputGroups
                 name="start_date"
-                label="Start Date"
+                label="Start Date *"
                 type="datetime-local"
                 // defaultValue={dataState.start_date}
                 placeholder="News Certificate"
                 onChange={handleChangeField}
+                required
             />
             <InputGroups
                 name="end_date"
-                label="End Date"
+                label="End Date *"
                 type="datetime-local"
                 // defaultValue={dataState.end_date}
                 placeholder="News Certificate"
