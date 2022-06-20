@@ -404,7 +404,7 @@ export default function Membership({ petCategoryOptions }) {
         <form onSubmit={handleSubmitCreate} className="">
           <InputGroups
               name="title"
-              label="Title"
+              label="Title *"
               placeholder="Membership Title"
               onChange={handleChangeField}
               required
@@ -423,7 +423,7 @@ export default function Membership({ petCategoryOptions }) {
             }}
           />
           <InputNumberFormatGroups
-            label="Price"
+            label="Price *"
             name="price"
             thousandSeparator={true}
             prefix="Rp. "
@@ -440,7 +440,7 @@ export default function Membership({ petCategoryOptions }) {
           <InputGroups
               name="day"
               type="number"
-              label="Day"
+              label="Day *"
               placeholder="Membership Day"
               onChange={handleChangeField}
               required
@@ -448,13 +448,13 @@ export default function Membership({ petCategoryOptions }) {
           <InputGroups
               name="point"
               type="number"
-              label="Point"
+              label="Point *"
               placeholder="Membership Point"
               onChange={handleChangeField}
               required
           />
           <SelectGroup
-            label="Category"
+            label="Category *"
             name="pet_category_id"
             options={petCategoryOptions}
             onChange={option => {
@@ -467,7 +467,7 @@ export default function Membership({ petCategoryOptions }) {
           <InputGroups
               name="weight_category"
               type="text"
-              label="Weight Category"
+              label="Weight Category *"
               placeholder="Membership Weight Category"
               onChange={handleChangeField}
               required
@@ -518,7 +518,7 @@ export default function Membership({ petCategoryOptions }) {
         <form onSubmit={handleSubmitEdit} className="">
           <InputGroups
               name="title"
-              label="Title"
+              label="Title *"
               placeholder="Membership Title"
               onChange={handleChangeField}
               defaultValue={dataState.title}
@@ -539,7 +539,7 @@ export default function Membership({ petCategoryOptions }) {
             }}
           />
           <InputNumberFormatGroups
-            label="Price"
+            label="Price *"
             name="price"
             thousandSeparator={true}
             prefix="Rp. "
@@ -556,7 +556,7 @@ export default function Membership({ petCategoryOptions }) {
           <InputGroups
               name="day"
               type="number"
-              label="Day"
+              label="Day *"
               placeholder="Membership Day"
               defaultValue={dataState.day}
               onChange={handleChangeField}
@@ -565,14 +565,14 @@ export default function Membership({ petCategoryOptions }) {
           <InputGroups
               name="point"
               type="number"
-              label="Point"
+              label="Point *"
               placeholder="Membership Point"
               defaultValue={dataState.point}
               onChange={handleChangeField}
               required
           />
           <SelectGroup
-            label="Category"
+            label="Category *"
             name="pet_category_id"
             options={petCategoryOptions}
             defaultValue={petCategoryOptions.find(petCategory => petCategory.value === dataState.pet_category_id)}
@@ -586,7 +586,7 @@ export default function Membership({ petCategoryOptions }) {
           <InputGroups
               name="weight_category"
               type="text"
-              label="Weight Category"
+              label="Weight Category *"
               placeholder="Membership Weight Category"
               defaultValue={dataState.weight_category}
               onChange={handleChangeField}

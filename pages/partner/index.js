@@ -458,7 +458,7 @@ export default function Partner({
         <form onSubmit={handleSubmitCreate} className="">
             <InputGroups
                 name="partner_name"
-                label="Name"
+                label="Name *"
                 placeholder="Partner Name"
                 onChange={handleChangeField}
                 required
@@ -466,14 +466,14 @@ export default function Partner({
             />
             <InputGroups
                 name="address"
-                label="Address"
+                label="Address *"
                 placeholder="Partner Address"
                 onChange={handleChangeField}
                 required
             />
             <InputGroups
                 name="telp"
-                label="Phone Number"
+                label="Phone Number *"
                 placeholder="Partner Phone Number"
                 onChange={handleChangeField}
                 required
@@ -485,7 +485,7 @@ export default function Partner({
               handleDragMarker={handleDragMarker} 
             />
             <SelectGroup
-              label="City"
+              label="City *"
               name="city_id"
               options={cityOptions}
               onChange={option => {
@@ -497,7 +497,7 @@ export default function Partner({
             />
             <SelectGroup
               isMulti={true}
-              label="Service"
+              label="Service *"
               name="service"
               options={serviceOptions}
               onChange={option => {
@@ -530,7 +530,7 @@ export default function Partner({
         <form onSubmit={handleSubmitEdit} className="">
             <InputGroups
                 name="partner_name"
-                label="Name"
+                label="Name *"
                 defaultValue={dataState.partner_name}
                 placeholder="Partner Name"
                 onChange={handleChangeField}
@@ -539,7 +539,7 @@ export default function Partner({
             />
             <InputGroups
                 name="address"
-                label="Address"
+                label="Address *"
                 defaultValue={dataState.address}
                 placeholder="Partner Address"
                 onChange={handleChangeField}
@@ -547,7 +547,7 @@ export default function Partner({
             />
             <InputGroups
                 name="telp"
-                label="Phone Number"
+                label="Phone Number *"
                 placeholder="Partner Phone Number"
                 defaultValue={dataState.telp}
                 onChange={handleChangeField}
@@ -560,7 +560,7 @@ export default function Partner({
               handleDragMarker={handleDragMarker} 
             />
             <SelectGroup
-              label="City"
+              label="City *"
               name="city_id"
               options={cityOptions}
               defaultValue={cityOptions.find(city => city.value === dataState?.city_id)}
@@ -573,7 +573,7 @@ export default function Partner({
             />
             <SelectGroup
               isMulti={true}
-              label="Service"
+              label="Service *"
               name="service"
               options={serviceOptions}
               // defaultValue={partner.services.map(item => ({value:item.id, label:item.service_name}))}

@@ -172,7 +172,7 @@ export default function PartnerCreate({cityOptions, serviceOptions, ...props}) {
               <form onSubmit={handleSubmit} className="p-4 ">
                   <InputGroups
                       name="partner_name"
-                      label="Name"
+                      label="Name *"
                       placeholder="Partner Name"
                       onChange={handleChangeField}
                       required
@@ -180,20 +180,20 @@ export default function PartnerCreate({cityOptions, serviceOptions, ...props}) {
                   />
                   <InputGroups
                       name="address"
-                      label="Address"
+                      label="Address *"
                       placeholder="Partner Address"
                       onChange={handleChangeField}
                       required
                   />
                   <InputGroups
                       name="telp"
-                      label="Phone Number"
+                      label="Phone Number *"
                       placeholder="Partner Phone Number"
                       onChange={handleChangeField}
                       required
                   />
                   <SelectGroup
-                    label="City"
+                    label="City *"
                     name="city_id"
                     options={cityOptions}
                     onChange={option => {

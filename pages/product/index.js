@@ -404,7 +404,7 @@ export default function Product({
         <form onSubmit={handleSubmitCreate} className="">
           <InputGroups
               name="product_name"
-              label="Name"
+              label="Name *"
               placeholder="Product Name"
               onChange={handleChangeField}
               required
@@ -412,7 +412,7 @@ export default function Product({
           />
           <InputGroups
               name="description"
-              label="Description"
+              label="Description *"
               placeholder="Product Description"
               onChange={handleChangeField}
               required
@@ -420,7 +420,7 @@ export default function Product({
           <InputGroups
               name="quantity"
               type="number"
-              label="Quantity"
+              label="Quantity *"
               placeholder="Product Quantity"
               onChange={handleChangeField}
               required
@@ -428,13 +428,13 @@ export default function Product({
           <InputGroups
               name="price"
               type="number"
-              label="Price"
+              label="Price *"
               placeholder="Product Price"
               onChange={handleChangeField}
               required
           />
           <SelectGroup
-            label="Category"
+            label="Category *"
             name="product_category_id"
             options={productCategoryOptions}
             onChange={option => {
@@ -481,7 +481,7 @@ export default function Product({
         <form onSubmit={handleSubmitEdit} className="">
           <InputGroups
               name="product_name"
-              label="Name"
+              label="Name *"
               placeholder="Product Name"
               onChange={handleChangeField}
               defaultValue={dataState.product_name}
@@ -490,7 +490,7 @@ export default function Product({
           />
           <InputGroups
               name="description"
-              label="Description"
+              label="Description *"
               placeholder="Product Description"
               onChange={handleChangeField}
               defaultValue={dataState.description}
@@ -499,7 +499,7 @@ export default function Product({
           <InputGroups
               name="quantity"
               type="number"
-              label="Quantity"
+              label="Quantity *"
               placeholder="Product Quantity"
               defaultValue={dataState.quantity}
               onChange={handleChangeField}
@@ -508,14 +508,14 @@ export default function Product({
           <InputGroups
               name="price"
               type="number"
-              label="Price"
+              label="Price *"
               placeholder="Product Price"
               defaultValue={dataState.price}
               onChange={handleChangeField}
               required
           />
           <SelectGroup
-            label="Category"
+            label="Category *"
             name="product_category_id"
             options={productCategoryOptions}
             defaultValue={productCategoryOptions.find(petCategory => petCategory.value === dataState.product_category_id)}
