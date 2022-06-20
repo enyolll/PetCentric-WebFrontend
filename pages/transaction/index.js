@@ -154,6 +154,22 @@ const columnsTable = [
   // {name: 'pet_category.type', text: 'Category'},
   {name: 'created_at', text: 'Created At', render: item => (new Date(item.created_at)).toLocaleDateString()},
 ]
+
+function download(filename, text) {
+  var pom = document.createElement('a');
+  pom.setAttribute('href', 'data:text/csv;charset=utf-8,' + encodeURIComponent(text));
+  pom.setAttribute('download', filename);
+
+  if (document.createEvent) {
+      var event = document.createEvent('MouseEvents');
+      event.initEvent('click', true, true);
+      pom.dispatchEvent(event);
+  }
+  else {
+      pom.click();
+  }
+}
+
 export default function Transaction({
   partnerOptions,
   serviceOptions,
@@ -254,6 +270,46 @@ export default function Transaction({
     })  
   }
 
+  
+  const handleExport = async (e) => {
+    e.preventDefault()
+    
+    setIsLoading(true)
+    setError('')
+
+    const cookies = parseCookies()
+    // console.log(cookies)
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/export_transaction`,{
+        method: 'GET',
+        headers: {
+            accept: 'text/csv',
+            authorization: 'Bearer ' + cookies.token,
+        },
+    })
+    // .then(this.checkStatus.bind(this))
+    .then((response) => response.text())
+    .then((responseText) => download(`transaction.csv`, responseText))
+    .catch((error) => {
+        console.error(error)
+    })
+    // .then(response => response.blob())
+    // .then(blob => saveAs(blob, 'test.csv'))
+    // .then(res => res.json())
+    // .then(res => {
+    //     if(res.code === 200){
+    //       console.log('success')
+    //     }else{
+    //       setError(res.msg)
+    //       if(res.code === 401){
+    //         router.push('/auth/login')
+    //       }
+    //     }
+    // })
+    .finally(() => {
+      setIsLoading(false)
+    })
+  }
+
 
   return (
     <>
@@ -276,15 +332,16 @@ export default function Transaction({
                   >
                     Transaction Data
                   </h3>
-                  {/* <div className="">
-                    {checkPermission(user, 'create transaction') && 
+                  <div className="">
+                    {/* {checkPermission(user, 'export transaction') &&  */}
                       <Button
-                        onClick={() => setModalCreateIsOpen(true)}
+                        onClick={handleExport}
+                        disabled={isLoading}
                         >
-                        Create
+                        Export
                       </Button>
-                    }
-                  </div> */}
+                    {/* } */}
+                  </div>
                 </div>
               </div>
             </div>
