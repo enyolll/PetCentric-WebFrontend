@@ -401,7 +401,7 @@ export default function Product({
         <div className="text-center text-red-500">
           {error && (<span>{error}</span>)}
           </div>
-        <form onSubmit={handleSubmitCreate} className="">
+        <form autoComplete="off" onSubmit={handleSubmitCreate} className="">
           <InputGroups
               name="product_name"
               label="Name *"
@@ -478,7 +478,7 @@ export default function Product({
         <div className="text-center text-red-500">
           {error && (<span>{error}</span>)}
           </div>
-        <form onSubmit={handleSubmitEdit} className="">
+        <form autoComplete="off" onSubmit={handleSubmitEdit} className="">
           <InputGroups
               name="product_name"
               label="Name *"
