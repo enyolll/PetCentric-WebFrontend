@@ -188,6 +188,8 @@ export default function Transaction({
       status_transaction: '',
       filter_name: '',
       filter_value: '',
+      service: '',
+      partner: '',
   });
   const [error, setError] = useState('')
   const [isLoading, setIsLoading] = useState(false);
@@ -278,8 +280,9 @@ export default function Transaction({
     setError('')
 
     const cookies = parseCookies()
+
     // console.log(cookies)
-    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/export_transaction`,{
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/export_transaction?start=${dataState.start}&end=${dataState.end}&service=${dataState.service}&partner=${dataState.partner}`, {
         method: 'GET',
         headers: {
             accept: 'text/csv',
@@ -360,8 +363,9 @@ export default function Transaction({
                         setDataState({
                           ...dataState,
                           // partner: option.value
-                        filter_value: option?.value ?? '',
-                        filter_name: option?.value ? 'service_id' : ''
+                          filter_value: option?.value ?? '',
+                          filter_name: option?.value ? 'service_id' : '',
+                          service: option?.value ?? ''
                         })
                       }} 
                       isClearable={true}
@@ -379,7 +383,8 @@ export default function Transaction({
                         ...dataState,
                         // service: option.value
                         filter_value: option?.value ?? '',
-                        filter_name: option?.value ? 'service_id' : ''
+                        filter_name: option?.value ? 'service_id' : '',
+                        service: option?.value ?? ''
                       })
                     }} 
                     isClearable={true}
