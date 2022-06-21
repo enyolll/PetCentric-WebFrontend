@@ -530,7 +530,7 @@ export default function Schedule({
                                                     >{item.day}</li>
                                                 ))}
                                             </ul>
-                                            <form onSubmit={handleUpdateSchedule} className="flex justify-content-between w-full ">
+                                            <form autoComplete="off" onSubmit={handleUpdateSchedule} className="flex justify-content-between w-full ">
                                                 <div className="flex-auto px-2">
                                                     <InputGroups
                                                         label="Open"
@@ -595,7 +595,7 @@ export default function Schedule({
                                                             </div>
                                                         ))}
                                                         {checkPermission(user, 'create quota') && 
-                                                            <form onSubmit={hanldeCreateQuota} className="inline-flex border-b-2 mx-4 py-4 sm:p-0 self-center">
+                                                            <form autoComplete="off" onSubmit={hanldeCreateQuota} className="inline-flex border-b-2 mx-4 py-4 sm:p-0 self-center">
                                                                 <div className="w-full">
                                                                     <div className="mb-4">
                                                                         <label htmlFor="quota[1]" className="block text-sm font-medium text-gray-700">

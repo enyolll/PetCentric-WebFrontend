@@ -404,7 +404,7 @@ export default function Groomer({
         <div className="text-center text-red-500">
           {error && (<span>{error}</span>)}
           </div>
-        <form onSubmit={handleSubmitCreate} className="">
+        <form autoComplete="off" onSubmit={handleSubmitCreate} className="">
         <InputGroups
                 name="groomer_name"
                 label="Name *"
@@ -490,7 +490,7 @@ export default function Groomer({
         <div className="text-center text-red-500">
           {error && (<span>{error}</span>)}
           </div>
-        <form onSubmit={handleSubmitEdit} className="">
+        <form autoComplete="off" onSubmit={handleSubmitEdit} className="">
             <InputGroups
                 name="groomer_name"
                 label="Name *"

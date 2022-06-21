@@ -372,7 +372,7 @@ export default function Booking({
         <div className="text-center text-red-500">
           {error && (<span>{error}</span>)}
           </div>
-        <form onSubmit={handleSubmitEdit} className="">
+        <form autoComplete="off" onSubmit={handleSubmitEdit} className="">
             <SelectGroup
               label="Status Transaction *"
               name="status_transaction"
