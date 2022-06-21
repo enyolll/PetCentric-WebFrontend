@@ -91,7 +91,7 @@ export default function PrivilegeCreate() {
               <div className="text-center text-red-500 my-4">
                 {error && (<span>{error}</span>)}
                 </div>
-              <form onSubmit={handleSubmit} className="p-4 ">
+              <form autoComplete="off" onSubmit={handleSubmit} className="p-4 ">
                   <InputGroups
                       name="name"
                       label="Name"
