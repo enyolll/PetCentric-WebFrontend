@@ -422,7 +422,7 @@ export default function Schedule({
               </div>
             </div>
           </div>
-          <div className="block w-full overflow-x-auto">
+          <div className="relative w-full">
             <div>
                 {/* <div className="sm:hidden">
                     <label htmlFor="days" className="sr-only">

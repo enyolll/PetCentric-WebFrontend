@@ -287,12 +287,12 @@ export default function Booking({
                 </div>
               </div>
             </div>
-            <div className="block w-full overflow-x-auto">
+            <div className="relative w-full">
 
               <hr class="py-2"/>
-              <div className="flex space-x-2 w-full  ">
+              <div className="flex flex-wrap space-x-2 w-full  ">
               {user?.partner?.partner_name === undefined && 
-                  <div className="w-full px-4">
+                  <div className="w-full sm:w-6/12 md:w-6/12 lg:w-4/12 px-4">
                     <SelectGroup
                       label="Partner"
                       name="partner"
@@ -310,7 +310,7 @@ export default function Booking({
                     />
                   </div>
                 }
-                {/* <div className="w-full px-4">
+                {/* <div className="w-full sm:w-6/12 md:w-6/12 lg:w-4/12 px-4">
                   <SelectGroup
                     label="Service"
                     name="service"
@@ -326,7 +326,7 @@ export default function Booking({
                     }} 
                   />
                 </div> */}
-                <div className="w-full px-4">
+                <div className="w-full sm:w-6/12 md:w-6/12 lg:w-4/12 px-4">
                   <InputGroups
                       name="start"
                       type="date"
@@ -335,7 +335,7 @@ export default function Booking({
                       value={dataState.start}
                   />
                 </div>
-                <div className="w-full px-4">
+                <div className="w-full sm:w-6/12 md:w-6/12 lg:w-4/12 px-4">
                   <InputGroups
                       name="end"
                       type="date"

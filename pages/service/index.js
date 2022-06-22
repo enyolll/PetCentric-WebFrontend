@@ -271,7 +271,7 @@ export default function Service() {
                 </div>
               </div>
             </div>
-            <div className="block w-full overflow-x-auto">
+            <div className="relative w-full">
 
               <hr />
               {/* Projects table */}
