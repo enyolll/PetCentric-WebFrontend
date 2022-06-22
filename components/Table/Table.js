@@ -1,5 +1,5 @@
 import { parse } from 'postcss';
-import {useState} from 'react'
+import {useEffect, useState} from 'react'
 
 const color = 'light'
 
@@ -10,6 +10,7 @@ export default function Table({
     }],
     rows,
     setRows,
+    pagination = 15,
     onShowCallback,
     onEditCallback,
     onDeleteCallback,
@@ -21,6 +22,10 @@ export default function Table({
         column : null,
         asc: true,
     });
+    const [currentPage, setCurrentPage] = useState(1);
+    // const [numberPagination, setNumberPagination] = useState(
+    //     [...(new Array(pagination))].map((item, index) => (index+1))
+    // )
 
     const sortTable = (column) => {
         const sorted = rows.sort((a,b) => 
@@ -35,6 +40,14 @@ export default function Table({
         })
     }
 
+    const filteredRows = rows
+        .filter(item => columns.some(column => {
+            {/* const condition = item[column.name]?.toString().toLowerCase().includes(search) */}
+            const condition = eval('item.' + column.name)?.toString().toLowerCase().includes(search)
+            return (condition === undefined) ? false : condition
+        }))
+
+    const numberPagination = Math.ceil(filteredRows.length / pagination)
 
     return <>
     
@@ -89,12 +102,11 @@ export default function Table({
                         <td colSpan={columns.length} className="text-center text-gray-500 py-5 italic">No Data</td>
                     </tr>
                     ) : ( 
-                    rows
-                        .filter(item => columns.some(column => {
-                            {/* const condition = item[column.name]?.toString().toLowerCase().includes(search) */}
-                            const condition = eval('item.' + column.name)?.toString().toLowerCase().includes(search)
-                            return (condition === undefined) ? false : condition
-                        }))
+                    filteredRows
+                        .slice(
+                            0 + (currentPage -1) * pagination,
+                            pagination + (currentPage -1) * pagination,
+                        )
                         .map((item, index) => (
                         <>
                             <tr key={index} className="py-2">
@@ -155,6 +167,25 @@ export default function Table({
                     )}
                 </tbody>
             </table>
+        </div>
+        <div className="flex-inline w-full text-right my-6 select-none">
+            <span 
+                className="p-2 bg-blueGray-100 cursor-pointer  hover:bg-blueGray-700 focus:bg-blueGray-700"
+                onClick={() => currentPage > 1 ? setCurrentPage(--currentPage) : null}
+            >{'<'}</span>
+            {[...(new Array(numberPagination))].map((item, index) => (index+1)).map((item, index) => (
+                <span 
+                    className={[
+                        "p-2 bg-blueGray-100 cursor-pointer ",
+                        (item === currentPage && "bg-blueGray-700 text-white"),
+                    ].join(' ')}
+                    onClick={() => setCurrentPage(item)}
+                >{item}</span>
+            ))}
+            <span 
+                className="p-2 bg-blueGray-100 cursor-pointer  hover:bg-blueGray-700 focus:bg-blueGray-700"
+                onClick={() => currentPage < numberPagination ? setCurrentPage(++currentPage) : null}
+            >{'>'}</span>
         </div>
     </>
 }
