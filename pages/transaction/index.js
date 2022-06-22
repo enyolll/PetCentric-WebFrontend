@@ -147,7 +147,7 @@ const columnsTable = [
   {name: 'membership?.title', text: 'Membership', render: item => item?.membership?.title},
   {name: 'trx_no', text: 'Transaction Number'},
   {name: 'type', text: 'Type'},
-  {name: 'amount', text: 'Total Payment'},
+  {name: 'amount', text: 'Total Payment', render: item => (new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", minimumFractionDigits:0 }).format(item.amount)) },
   {name: 'transfer_at', text: 'Transafer At'},
   {name: 'status_transaction', text: 'Status Transaction'},
   {name: 'partner?.partner_name', text: 'Partner', render: item => item?.partner?.partner_name},

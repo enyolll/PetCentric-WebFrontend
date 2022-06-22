@@ -151,7 +151,7 @@ const columnsTable = [
     <li>{item2}</li>
   ))},
   {name: 'id', text: 'Booking ID'},
-  {name: 'amount', text: 'Total Payment'},
+  {name: 'amount', text: 'Total Payment', render: item => (new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", minimumFractionDigits:0 }).format(item.amount)) },
 ]
 export default function Booking({
   partnerOptions,
