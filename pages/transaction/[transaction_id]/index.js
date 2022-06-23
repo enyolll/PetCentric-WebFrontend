@@ -144,7 +144,7 @@ export default function TransactionDetail({
                 </div>
               </div>
             </div>
-            <div className="block w-full overflow-x-auto">
+            <div className="relative w-full">
 
               <hr />
               <Table

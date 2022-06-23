@@ -151,7 +151,7 @@ const columnsTable = [
     <li>{item2}</li>
   ))},
   {name: 'id', text: 'Booking ID'},
-  {name: 'amount', text: 'Total Payment'},
+  {name: 'amount', text: 'Total Payment', render: item => (new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", minimumFractionDigits:0 }).format(item.amount)) },
 ]
 export default function Booking({
   partnerOptions,
@@ -215,7 +215,7 @@ export default function Booking({
     console.log(dataState)
   }
   
-  const handleSubmitEdit = async e  => {
+  const handleSubmitEdit = async (e, statusTransaction = null)  => {
     e.preventDefault()
     
     setIsLoading(true)
@@ -225,7 +225,7 @@ export default function Booking({
     // console.log(cookies)
 
     var formData = new FormData();
-    formData.append("status_transaction", dataState.status_transaction);
+    formData.append("status_transaction", statusTransaction || dataState.status_transaction);
 
     const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/transaction/${dataState.id}`,{
         method: 'POST',
@@ -287,12 +287,12 @@ export default function Booking({
                 </div>
               </div>
             </div>
-            <div className="block w-full overflow-x-auto">
+            <div className="relative w-full">
 
               <hr class="py-2"/>
-              <div className="flex space-x-2 w-full  ">
+              <div className="flex flex-wrap space-x-2 w-full  ">
               {user?.partner?.partner_name === undefined && 
-                  <div className="w-full px-4">
+                  <div className="w-full sm:w-6/12 md:w-6/12 lg:w-4/12 px-4">
                     <SelectGroup
                       label="Partner"
                       name="partner"
@@ -310,7 +310,7 @@ export default function Booking({
                     />
                   </div>
                 }
-                {/* <div className="w-full px-4">
+                {/* <div className="w-full sm:w-6/12 md:w-6/12 lg:w-4/12 px-4">
                   <SelectGroup
                     label="Service"
                     name="service"
@@ -326,7 +326,7 @@ export default function Booking({
                     }} 
                   />
                 </div> */}
-                <div className="w-full px-4">
+                <div className="w-full sm:w-6/12 md:w-6/12 lg:w-4/12 px-4">
                   <InputGroups
                       name="start"
                       type="date"
@@ -335,7 +335,7 @@ export default function Booking({
                       value={dataState.start}
                   />
                 </div>
-                <div className="w-full px-4">
+                <div className="w-full sm:w-6/12 md:w-6/12 lg:w-4/12 px-4">
                   <InputGroups
                       name="end"
                       type="date"
@@ -372,8 +372,8 @@ export default function Booking({
         <div className="text-center text-red-500">
           {error && (<span>{error}</span>)}
           </div>
-        <form autoComplete="off" onSubmit={handleSubmitEdit} className="">
-            <SelectGroup
+        <form autoComplete="off" onSubmit={handleSubmitEdit} className="inline-flex flex-wrap md:flex-nowrap space-x-4 w-full">
+            {/* <SelectGroup
               label="Status Transaction *"
               name="status_transaction"
               options={statusTransactionOptions}
@@ -391,7 +391,49 @@ export default function Booking({
             <Button 
               type="submit"
               disabled={isLoading || dataState.status_transaction === 'Complete'}  
-            >Submit</Button>
+            >Submit</Button> */}
+            <button
+              disabled={isLoading || dataState.status_transaction === 'Complete' || dataState.status_transaction === 'Failed'}
+              className={[
+                'w-full md:w-6/12 bg-blueGray-800 text-white active:bg-blueGray-600 text-sm font-bold uppercase m-2 px-6 py-3 rounded shadow hover:shadow-lg outline-none focus:outline-none ease-linear transition-all duration-150',
+                (isLoading || dataState.status_transaction === 'Complete' || dataState.status_transaction === 'Failed')
+                  ? 'cursor-not-allowed' : '',
+                (dataState.status_transaction !== 'Pending' && dataState.status_transaction === 'Failed')
+                  ? 'opacity-50 ' : ''
+              ].join(' ')}
+              type="submit"
+              onClick={(e) => {
+                setDataState({
+                  ...dataState,
+                  status_transaction: 'Complete'
+                })
+                handleSubmitEdit(e, 'Complete')
+                console.log(dataState.status_transaction)
+              }}
+            >
+              Complete
+            </button>
+            <button
+              disabled={isLoading || dataState.status_transaction === 'Complete' || dataState.status_transaction === 'Failed'}
+              className={[
+                'w-full md:w-6/12 bg-orange-500 text-white active:bg-blueGray-600 text-sm font-bold uppercase m-2 px-6 py-3 rounded shadow hover:shadow-lg outline-none focus:outline-none ease-linear transition-all duration-150',
+                (isLoading || dataState.status_transaction === 'Complete' || dataState.status_transaction === 'Failed')
+                  ? 'cursor-not-allowed' : '',
+                (dataState.status_transaction !== 'Pending' && dataState.status_transaction === 'Complete')
+                  ? 'opacity-50 ' : ''
+              ].join(' ')}
+              type="submit"
+              onClick={(e) => {
+                setDataState({
+                  ...dataState,
+                  status_transaction: 'Failed'
+                })
+                handleSubmitEdit(e, 'Failed')
+                console.log(dataState.status_transaction)
+              }}
+              >
+              Failed
+            </button>
 
         </form>
       </RegularModal>
