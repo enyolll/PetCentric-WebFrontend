@@ -349,14 +349,14 @@ export default function ProductCategory({
         <form autoComplete="off" onSubmit={handleSubmitCreate} className="">
             <InputGroups
                 name="category"
-                label="Name"
+                label="Name *"
                 placeholder="Product Category Name"
                 onChange={handleChangeField}
                 required
                 autoFocus
             />
             <SelectGroup
-              label="Service"
+              label="Service *"
               name="service"
               options={serviceOptions}
               onChange={option => {
@@ -388,7 +388,7 @@ export default function ProductCategory({
         <form autoComplete="off" onSubmit={handleSubmitEdit} className="">
             <InputGroups
                 name="category"
-                label="Name"
+                label="Name *"
                 defaultValue={dataState.category}
                 placeholder="Product Category Name"
                 onChange={handleChangeField}
@@ -396,7 +396,7 @@ export default function ProductCategory({
                 autoFocus
             />
             <SelectGroup
-              label="Service"
+              label="Service *"
               name="service"
               options={serviceOptions}
               defaultValue={serviceOptions.find(service => service.value === dataState?.service_id)}
