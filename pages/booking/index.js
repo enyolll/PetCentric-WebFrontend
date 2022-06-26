@@ -144,13 +144,14 @@ const statusTransactionOptions = [
 
 const columnsTable = [
   {name: 'no', text: 'No.'},
-  {name: 'created_at', text: 'Date', render: item => (new Date(item.created_at)).toLocaleDateString()},
+  {name: 'id', text: 'Booking ID'},
+  {name: 'created_at', text: 'Date Time', render: item => (new Date(item.created_at)).toLocaleString()},
+  {name: 'partner?.partner_name', text: 'Partner', render: item => item?.partner?.partner_name},
   {name: 'customer?.fullname', text: 'Customer', render: item => item?.customer?.fullname},
   {name: 'partner_service_schedule?.service?.service_name', text: 'Service', render: item => item?.partner_service_schedule?.service?.service_name},
-  {name: 'transaction_details?.transaction_detail_products?.product?.product_name', text: 'Product', render: item => item?.transaction_details?.flatMap(item => item.transaction_detail_products)?.flatMap(item => item.product.product_name)?.map(item2 => (
-    <li>{item2}</li>
-  ))},
-  {name: 'id', text: 'Booking ID'},
+  // {name: 'transaction_details?.transaction_detail_products?.product?.product_name', text: 'Product', render: item => item?.transaction_details?.flatMap(item => item.transaction_detail_products)?.flatMap(item => item.product.product_name)?.map(item2 => (
+  //   <li>{item2}</li>
+  // ))},
   {name: 'amount', text: 'Total Payment', render: item => (new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", minimumFractionDigits:0 }).format(item.amount)) },
 ]
 export default function Booking({
@@ -353,7 +354,7 @@ export default function Booking({
                     ? (item) =>  openEditModal(item) 
                     : undefined
                   }
-                onShowCallback={(item) => router.push(`/transaction/${item.id}`)}
+                onShowCallback={(item) => router.push(`/booking/${item.id}`)}
               />
             </div>
           </div>

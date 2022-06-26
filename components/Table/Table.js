@@ -1,5 +1,6 @@
 import { parse } from 'postcss';
 import {useEffect, useState} from 'react'
+import { renderToString } from 'react-dom/server'
 
 const color = 'light'
 
@@ -30,8 +31,8 @@ export default function Table({
     const sortTable = (column) => {
         const sorted = rows.sort((a,b) => 
             (sort.asc)
-                ? eval('a.' + column).toString().toLowerCase() > eval('a.' + column).toString().toLowerCase() ? 1 : -1
-                : eval('a.' + column).toString().toLowerCase() < eval('a.' + column).toString().toLowerCase() ? 1 : -1 
+                ? eval('a.' + column)?.toString().toLowerCase() > eval('a.' + column)?.toString().toLowerCase() ? 1 : -1
+                : eval('a.' + column)?.toString().toLowerCase() < eval('a.' + column)?.toString().toLowerCase() ? 1 : -1 
         )
         setRows(sorted)
         setSort({
@@ -43,7 +44,9 @@ export default function Table({
     const filteredRows = rows
         .filter(item => columns.some(column => {
             {/* const condition = item[column.name]?.toString().toLowerCase().includes(search) */}
-            const condition = eval('item.' + column.name)?.toString().toLowerCase().includes(search)
+            const condition = (column?.render !== undefined) 
+                ? renderToString(column.render(item))?.toString().toLowerCase().includes(search)
+                : eval('item.' + column.name)?.toString().toLowerCase().includes(search)
             return (condition === undefined) ? false : condition
         }))
 
