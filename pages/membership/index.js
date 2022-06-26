@@ -378,7 +378,7 @@ export default function Membership({ petCategoryOptions }) {
                 rows={memberships}
                 setRows={setMemberships}
                 onEditCallback={checkPermission(user, 'edit memberships') 
-                    ? (item) =>  openEditModal(item) 
+                    ? (item) =>  router.push(`/membership/${item.id}/edit`)//openEditModal(item) 
                     : undefined
                   }
                 onDeleteCallback={checkPermission(user, 'delete memberships')

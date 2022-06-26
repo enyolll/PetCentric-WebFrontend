@@ -374,7 +374,7 @@ export default function News({
                 rows={newses}
                 setRows={setNewses}
                 onEditCallback={checkPermission(user, 'edit news') 
-                    ? (item) =>  openEditModal(item) 
+                    ? (item) =>  router.push(`/news/${item.id}/edit`)//openEditModal(item) 
                     : undefined
                   }
                 onDeleteCallback={checkPermission(user, 'delete news')

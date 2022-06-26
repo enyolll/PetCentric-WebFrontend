@@ -7,6 +7,8 @@ import nookies, { parseCookies } from "nookies";
 import router from "next/router";
 import Select from 'react-select'
 import SelectGroup from "components/Input/SelectGroup";
+import TextEditorGroup from "components/Input/TextEditorGroup";
+import InputNumberFormatGroups from "components/Input/InputNumberFormatGroup";
 // import AsyncSelect from 'react-select/async'
 
 
@@ -79,15 +81,31 @@ export default function MembershipCreate({membership, petCategoryOptions, ...pro
     const color="light"
 
     const [data, setData] = useState({
-      title: '',
-      description: '',
-      price: 0,
-      day: 0,
-      pet_category_id: '',
-      weight_category: '',
+      id: membership?.id || '',
+      title: membership?.title || '',
+      description: membership?.description || '',
+      price: membership?.price || '',
+      day: membership?.day || '',
+      point: membership?.point || '',
+      pet_category_id: membership?.pet_category_id || '',
+      weight_category: membership?.weight_category || '',
+      image: membership?.image || '',
     });
     const [error, setError] = useState('')
     const [isLoading, setIsLoading] = useState(false);
+    const [ImagePreview, setImagePreview] = useState();
+    
+    useEffect(() => {
+      
+      if(typeof data.image === 'object'){
+        const objectUrl = window.URL.createObjectURL(data.image)
+        // create the preview
+        setImagePreview(objectUrl)
+        // free memory when ever this component is unmounted
+        return () => window.URL.revokeObjectURL(objectUrl)
+      }
+  
+    }, [data])
 
     const handleChangeField = e => {
         setData({
@@ -110,8 +128,11 @@ export default function MembershipCreate({membership, petCategoryOptions, ...pro
         formData.append("description", data.description);
         formData.append("price", data.price);
         formData.append("day", data.day);
+        formData.append("point", data.point);
         formData.append("pet_category_id", data.pet_category_id);
         formData.append("weight_category", data.weight_category);
+        if(typeof data.image !== 'string')
+          formData.append("image", data.image);
 
         const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/membership/${membership.id}`,{
             method: 'POST',
@@ -121,16 +142,20 @@ export default function MembershipCreate({membership, petCategoryOptions, ...pro
                 authorization: 'Bearer ' + cookies.token,
             }
         })
+        .then(res => res.json())
         .then(res => {
-            if(res.status != 200)
-                setError(res.msg)
-            else if(res.status == 401){
-              // console.log('unnauthennnn')
-              router.push('/auth/login')
-            }else {
-                setIsLoading(false)
-                router.push('/membership')
+            if(res.code === 200){
+              console.log('success')
+              router.push('/membership')
+            }else{
+              setError(res.msg)
+              if(res.code === 401){
+                router.push('/auth/login')
+              }
             }
+        })
+        .finally(() => {
+          setIsLoading(false)
         })
     }
 
@@ -152,7 +177,7 @@ export default function MembershipCreate({membership, petCategoryOptions, ...pro
                       (color === "light" ? "text-blueGray-700" : "text-white")
                     }
                   >
-                    Create Membership Data
+                    Edit Membership Data
                   </h3>
                   <div className="">
                     <Link href="/membership">
@@ -171,62 +196,104 @@ export default function MembershipCreate({membership, petCategoryOptions, ...pro
                 {error && (<span>{error}</span>)}
                 </div>
               <form autoComplete="off" onSubmit={handleSubmit} className="p-4 ">
-              <InputGroups
-                      name="title"
-                      label="Title"
-                      placeholder="Membership Title"
-                      onChange={handleChangeField}
-                      defaultValue={membership.title}
-                      required
-                      autoFocus
-                  />
-                  <InputGroups
-                      name="description"
-                      label="Description"
-                      placeholder="Membership Description"
-                      onChange={handleChangeField}
-                      defaultValue={membership.description}
-                      required
-                  />
-                  <InputGroups
-                      name="price"
-                      type="number"
-                      label="Price"
-                      placeholder="Membership Price"
-                      defaultValue={membership.price}
-                      onChange={handleChangeField}
-                      required
-                  />
-                  <InputGroups
-                      name="day"
-                      type="number"
-                      label="Day"
-                      placeholder="Membership Day"
-                      defaultValue={membership.day}
-                      onChange={handleChangeField}
-                      required
-                  />
-                  <SelectGroup
-                    label="Category"
-                    name="pet_category_id"
-                    options={petCategoryOptions}
-                    defaultValue={petCategoryOptions.find(petCategory => petCategory.value === membership.pet_category_id)}
-                    onChange={option => {
+                <InputGroups
+                    name="title"
+                    label="Title *"
+                    placeholder="Membership Title"
+                    onChange={handleChangeField}
+                    defaultValue={data.title}
+                    required
+                    autoFocus
+                />
+                <TextEditorGroup
+                  label='Description'
+                  name='description'
+                  placeholder='Membership Description'
+                  // handleChangeField={(e) => handleChangeField(e)}
+                  defaultValue={data.description}
+                  onChange={value => {
+                    setData({
+                      ...data,
+                      description: value
+                    })
+                  }}
+                />
+                <InputNumberFormatGroups
+                  label="Price *"
+                  name="price"
+                  thousandSeparator={true}
+                  prefix="Rp. "
+                  defaultValue={data.price}
+                  className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
+                  onValueChange={value => {
+                    setData({
+                      ...data,
+                      price: value.floatValue
+                    })
+                  }}
+                  required
+                />
+                <InputGroups
+                    name="day"
+                    type="number"
+                    label="Day *"
+                    placeholder="Membership Day"
+                    defaultValue={data.day}
+                    onChange={handleChangeField}
+                    required
+                />
+                <InputGroups
+                    name="point"
+                    type="number"
+                    label="Point *"
+                    placeholder="Membership Point"
+                    defaultValue={data.point}
+                    onChange={handleChangeField}
+                    required
+                />
+                <SelectGroup
+                  label="Category *"
+                  name="pet_category_id"
+                  options={petCategoryOptions}
+                  defaultValue={petCategoryOptions.find(petCategory => petCategory.value === data.pet_category_id)}
+                  onChange={option => {
+                    setData({
+                      ...data,
+                      pet_category_id: option.value
+                    })
+                  }} 
+                />
+                <InputGroups
+                    name="weight_category"
+                    type="text"
+                    label="Weight Category *"
+                    placeholder="Membership Weight Category"
+                    defaultValue={data.weight_category}
+                    onChange={handleChangeField}
+                    required
+                />
+                <InputGroups
+                    name="image"
+                    label="Image"
+                    type="file"
+                    // defaultValue={data.image}
+                    placeholder="Membership Image"
+                    onChange={(e) => {
                       setData({
                         ...data,
-                        pet_category_id: option.value
+                        image : e.target.files[0]
                       })
-                    }} 
-                  />
-                  <InputGroups
-                      name="weight_category"
-                      type="text"
-                      label="Weight Category"
-                      placeholder="Membership Weight Category"
-                      defaultValue={membership.weight_category}
-                      onChange={handleChangeField}
-                      required
-                  />
+                    }}
+                />
+                  {data.image && (
+                    <a target="_blank" rel="noreferrer" href={data.image}>
+                      {typeof data.image === 'object' ? (
+                        <img src={ImagePreview} className="h-24" alt={data.title}/>
+                      ):(
+                        <img src={data.image} className="h-24" alt={data.title}/>
+                      )}
+                    </a>
+                  )}
 
                   <Button 
                     type="submit"
