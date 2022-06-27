@@ -99,7 +99,7 @@ const columnsTable = [
       <img src={item.photo} alt={item.news_name} className="h-12 mx-auto"/>
     </a>
   )},
-  // {name: 'certificate', text: 'Certificate'},
+  {name: 'highlight', text: 'Highlight'},
   {name: 'created_at', text: 'Created At', render: item => (new Date(item.created_at)).toLocaleDateString()},
 ]
 export default function News({
@@ -266,6 +266,44 @@ export default function News({
     })
 }
 
+  const handleHighlight = async (e, item)  => {
+    e.preventDefault()
+    
+    setIsLoading(true)
+    setError('')
+
+    const cookies = parseCookies()
+    // console.log(cookies)
+
+    var formData = new FormData();
+    formData.append("highlight", Number(!item.highlight));
+
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/news/${item.id}`,{
+        method: 'POST',
+        body: formData,
+        headers: {
+            accept: 'application/json',
+            authorization: 'Bearer ' + cookies.token,
+        }
+    })
+    .then(res => res.json())
+    .then(res => {
+        if(res.code === 200){
+          updateNewsesData()
+          console.log('success')
+          setModalEditIsOpen(false)
+        }else{
+          setError(res.msg)
+          if(res.code === 401){
+            router.push('/auth/login')
+          }
+        }
+    })
+    .finally(() => {
+      setIsLoading(false)
+    })
+}
+
 
 
 
@@ -374,13 +412,22 @@ export default function News({
                 rows={newses}
                 setRows={setNewses}
                 onEditCallback={checkPermission(user, 'edit news') 
-                    ? (item) =>  openEditModal(item) 
+                    ? (item) =>  router.push(`/news/${item.id}/edit`)//openEditModal(item) 
                     : undefined
                   }
                 onDeleteCallback={checkPermission(user, 'delete news')
                     ? (itemId) => handleDeleteConfirmation(itemId)
                     : undefined
                   }
+                otherRawAction={checkPermission(user, 'edit news') 
+                  ? item => [
+                    <button
+                      onClick={e  => handleHighlight(e, item)}
+                      className={`${item.highlight ? 'bg-emerald-400' : 'bg-blueGray-400'} text-white active:bg-blueGray-600 text-sm font-bold uppercase px-2 py-1 rounded shadow  mr-1 my-auto  ease-linear transition-all duration-150`}
+                    ><i className="fas fa-lightbulb"></i></button>
+                  ]
+                  : undefined
+                }
               />
             </div>
           </div>

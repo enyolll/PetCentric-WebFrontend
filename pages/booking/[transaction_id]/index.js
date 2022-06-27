@@ -65,10 +65,75 @@ const checkPermission = (userContext, permissionName) => {
 
 const columnsTable = [
   {name: 'no', text: 'No.'},
-  {name: 'pet?.pet_name', text: 'Pet', render: item => item?.pet?.pet_name},
+  {
+    name: 'transaction_detail_products?.product?.product_category?.category', 
+    text: 'Category Product', 
+    render: item => item?.transaction_detail_products?.map(item2 => (
+      <li>
+        {item2?.product?.product_category?.category}
+      </li>
+      ))
+  },
+  {
+    name: 'transaction_detail_products?.product?.product_name', 
+    text: 'Product', 
+    render: item => item?.transaction_detail_products?.map(item2 => (
+      <li>
+        {item2?.product?.product_name}
+      </li>
+      ))
+  },
+  {
+    name: 'transaction_detail_products?.product?.price', 
+    text: 'Product Price', 
+    render: item => 
+      item?.transaction_detail_products?.map(item2 => (
+        <li>
+          {new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", minimumFractionDigits:0 }).format(item2?.product?.price)}
+        </li>
+      ))
+  },
   {name: 'address', text: 'Address'},
+  {
+    name: 'pet?.pet_name', 
+    text: 'Pet Name', 
+    render: item => item?.pet?.pet_name
+  },
+  {
+    name: 'pet?.breed?.pet_category?.type', 
+    text: 'Pet Type', 
+    render: item => item?.pet?.breed?.pet_category?.type
+  },
+  {
+    name: 'pet?.breed?.breed_name', 
+    text: 'Breed', 
+    render: item => item?.pet?.breed?.breed_name
+  },
+  {
+    name: 'pet?.weight', 
+    text: 'Weight', 
+    render: item => item?.pet?.weight
+  },
+  {
+    name: 'pet?.age', 
+    text: 'Age', 
+    render: item => item?.pet?.age
+  },
+  {
+    name: 'pet?.gender', 
+    text: 'Gender', 
+    render: item => item?.pet?.gender
+  },
+  {
+    name: 'pet?.healths?.health_status', 
+    text: 'Health Status', 
+    render: item => item?.pet?.healths?.map(item => (
+      <li>{item?.health_status}</li>
+    ))},
+  
   {name: 'pet_condition', text: 'Pet Condition'},
-  {name: 'created_at', text: 'Created At', render: item => (new Date(item.created_at)).toLocaleDateString()},
+
+  // {name: 'created_at', text: 'Created At', render: item => (new Date(item.created_at)).toLocaleDateString()},
 ]
 export default function BookingDetail({
     transactionId,
@@ -79,6 +144,7 @@ export default function BookingDetail({
   const user = useContext(UserContext)
 
   const [transactionDetails, setTransactionDetails] = useState([])
+  const [transactionType, setTransactionType] = useState('');
 
   const [dataState, setDataState] = useState({
       transaction_name: '',
@@ -94,6 +160,7 @@ export default function BookingDetail({
   const updateTransactionsData = () => {
     getTransactionsData(transactionId, (data) => {
       setTransactionDetails(data.transaction_details)
+      setTransactionType(data.type)
     });
   }
 
@@ -134,8 +201,14 @@ export default function BookingDetail({
             <div className="relative w-full">
 
               <hr />
+              <div className="w-full flex flex-wrap">
+                <strong></strong>
+              </div>
               <Table
-                columns={columnsTable}
+                columns={columnsTable.filter(item => (transactionType === 'booking_clinic')
+                  ? item.name !== 'address'
+                  : item.name !== 'pet_condition'
+                )}
                 rows={transactionDetails}
                 setRows={setTransactionDetails}
               />
