@@ -144,9 +144,9 @@ const statusTransactionOptions = [
 
 const columnsTable = [
   {name: 'no', text: 'No.'},
-  {name: 'booking_id', text: 'ID'},
-  {name: 'booking_date', text: 'Date', render: item => item?.booking_date},
-  {name: 'partner_quota?.time', text: 'Time', render: item => item?.partner_quota?.time},
+  {name: 'booking_id', text: 'Booking ID'},
+  {name: 'booking_date', text: 'Booking Date & Time', render: item => `${item?.booking_date} ${item.partner_quota?.time}`},
+  // {name: 'partner_quota?.time', text: 'Time', render: item => item?.partner_quota?.time},
   {name: 'partner?.partner_name', text: 'Partner', render: item => item?.partner?.partner_name},
   {name: 'customer?.fullname', text: 'Customer', render: item => item?.customer?.fullname},
   {name: 'partner_service_schedule?.service?.service_name', text: 'Service', render: item => item?.partner_service_schedule?.service?.service_name},
