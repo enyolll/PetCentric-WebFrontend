@@ -144,8 +144,9 @@ const statusTransactionOptions = [
 
 const columnsTable = [
   {name: 'no', text: 'No.'},
-  {name: 'id', text: 'Booking ID'},
-  {name: 'created_at', text: 'Date Time', render: item => (new Date(item.created_at)).toLocaleString()},
+  {name: 'booking_id', text: 'ID'},
+  {name: 'booking_date', text: 'Date', render: item => item?.booking_date},
+  {name: 'partner_quota?.time', text: 'Time', render: item => item?.partner_quota?.time},
   {name: 'partner?.partner_name', text: 'Partner', render: item => item?.partner?.partner_name},
   {name: 'customer?.fullname', text: 'Customer', render: item => item?.customer?.fullname},
   {name: 'partner_service_schedule?.service?.service_name', text: 'Service', render: item => item?.partner_service_schedule?.service?.service_name},
@@ -153,6 +154,7 @@ const columnsTable = [
   //   <li>{item2}</li>
   // ))},
   {name: 'amount', text: 'Total Payment', render: item => (new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", minimumFractionDigits:0 }).format(item.amount)) },
+  {name: 'status_transaction', text: 'Status'},
 ]
 export default function Booking({
   partnerOptions,
