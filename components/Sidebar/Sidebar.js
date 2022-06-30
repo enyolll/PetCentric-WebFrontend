@@ -183,6 +183,10 @@ export default function Sidebar() {
                 <MenuItem name="History Transaction" pathname="/transaction"/>
               }              
 
+              {checkPermission(user, 'read membership') && 
+                <MenuItem name="Booking Membership" pathname="/booking-membership"/>
+              }              
+
 
               {/* <li className="items-center">
                 <Link href="/admin/settings">
