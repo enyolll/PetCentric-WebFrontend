@@ -156,7 +156,7 @@ const columnsTable = [
   {name: '', text: 'Pet Age', render: item => item?.transaction_details?.map(item2 => item2.pet?.age).join(', ')},
   {name: 'membership?.description', text: 'Description', render: item => item?.membership?.description?.replace(/<[^>]+>/g,' ')?.replace(/\s+/g, ' ')?.replace(/[^a-zA-Z0-9 ]/g, '')?.substr(0,30) + '...'},
 ]
-export default function BookingMembership({
+export default function TransactionMembership({
   partnerOptions,
   serviceOptions,
   ...props
@@ -276,7 +276,7 @@ export default function BookingMembership({
                       (color === "light" ? "text-blueGray-700" : "text-white")
                     }
                   >
-                    Booking Membership Data
+                    Transaction Membership Data
                   </h3>
                   {/* <div className="">
                     {checkPermission(user, 'create transaction') && 
@@ -369,7 +369,7 @@ export default function BookingMembership({
       <RegularModal
         isOpen={modalEditIsOpen}
         setIsOpen={setModalEditIsOpen}
-        title="Edit Booking Membership "
+        title="Edit Transaction Membership "
       >
         {/* form */}
         <div className="text-center text-red-500">
@@ -444,4 +444,4 @@ export default function BookingMembership({
   );
 }
 
-BookingMembership.layout = Admin;
+TransactionMembership.layout = Admin;
