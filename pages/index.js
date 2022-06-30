@@ -19,9 +19,9 @@ import Link from "next/link";
 import Table from "components/Table/Table";
 
 
-const getDashboardData = async (callback) => {
+const getDashboardData = async (search, callback) => {
   const cookies = parseCookies()
-  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/dashboard`, {
+  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/dashboard?search=${search}`, {
     method: 'GET',
     headers: {
       accept: 'application/json',
@@ -64,12 +64,13 @@ export default function Dashboard() {
   const user = useContext(UserContext);
 
   const [dashboardData, setDashboardData] = useState()
+  const [searchMembership, setSearchMembership] = useState('')
 
   useEffect(() => {
-    getDashboardData((item) => {
+    getDashboardData(searchMembership, (item) => {
       setDashboardData(item)
     })
-  }, []);
+  }, [searchMembership]);
 
   const isSuperAdmin = user?.roles?.find(item => item.name === "Super Admin")
 
@@ -201,6 +202,18 @@ export default function Dashboard() {
                         </h3>
                       </div>
                       <div className="relative w-full px-4 max-w-full flex-grow flex-1 text-right">
+                        <div className="flex justify-end m-3">
+                            <input 
+                                type="text" 
+                                name="search" 
+                                id="search" 
+                                placeholder="Search Membership Number"
+                                className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
+                                onChange={(e) => setSearchMembership(e.target.value)}
+                            />
+                        </div>
+                      </div>
+                      <div className="relative w-full px-4 max-w-full flex-grow flex-1 text-right">
                         <Link href='/membership'>
                           <button
                             className="bg-indigo-500 text-white active:bg-indigo-600 text-xs font-bold uppercase px-3 py-1 rounded outline-none focus:outline-none mr-1 mb-1 ease-linear transition-all duration-150"
@@ -324,7 +337,7 @@ export default function Dashboard() {
                                 {item?.transaction_details?.map(item2 => item2?.pet?.pet_name).join(', ')}
                               </td>
                               <td className="border-t-0 px-6 align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-4">
-                                {item?.booking_date} {item?.partner_quota?.time}
+                                {item?.partner_quota?.time}
                               </td>
                             </tr>
                           ))
