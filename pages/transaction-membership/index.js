@@ -352,10 +352,10 @@ export default function TransactionMembership({
                 columns={columnsTable}
                 rows={transactions}
                 setRows={setTransactions}
-                // onEditCallback={checkPermission(user, 'edit transaction')  
-                //     ? (item) =>  openEditModal(item) 
-                //     : undefined
-                //   }
+                onEditCallback={checkPermission(user, 'edit transaction')  
+                    ? (item) =>  openEditModal(item) 
+                    : undefined
+                  }
                 // onShowCallback={(item) => router.push(`/booking/${item.id}`)}
               />
             </div>
