@@ -25,7 +25,16 @@ export async function middleware(req, next) {
         }
     }else{
         if(token !== undefined){
-            return NextResponse.redirect(url.origin)
+            const resUser = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/profile`, {
+                method: 'GET',
+                headers: {
+                accept: 'application/json',
+                authorization: 'Bearer ' + token,
+                }
+                
+            })
+            .catch(err => console.error(err))
+            if(resUser.status !== 401) return NextResponse.redirect(url.origin)
         }
     }
 }
