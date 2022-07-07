@@ -160,6 +160,11 @@ export default function Groomer({
     updateGroomersData()
   }, []);
 
+  useEffect(() => {
+    if(modalCreateIsOpen || modalEditIsOpen)
+      setError('')
+  }, [modalCreateIsOpen, modalEditIsOpen])
+
   const updateGroomersData = () => {
     getGroomersData((data) => {
       setGroomers(data)
@@ -216,6 +221,7 @@ export default function Groomer({
             console.log('success')
             setModalCreateIsOpen(false)
           }else{
+            document?.querySelector('div[type=modal]')?.scrollIntoView({behavior: "smooth"})// window.scroll(0,0)
             setError(res.msg)
             if(res.code === 401){
               router.push('/auth/login')
@@ -261,6 +267,7 @@ export default function Groomer({
           console.log('success')
           setModalEditIsOpen(false)
         }else{
+          document?.querySelector('div[type=modal]')?.scrollIntoView({behavior: "smooth"})// window.scroll(0,0)
           setError(res.msg)
           if(res.code === 401){
             router.push('/auth/login')

@@ -13,6 +13,7 @@ import { data } from "autoprefixer";
 import UserContext from "contexts/UserContext";
 import swal from 'sweetalert'
 import InputPasswordGroups from "components/Input/InputPasswordGroup";
+import { useRef } from "react";
 
 export async function getServerSideProps(ctx) {
   const cookies = nookies.get(ctx)
@@ -167,6 +168,11 @@ export default function User({
   const [modalCreateIsOpen, setModalCreateIsOpen] = useState(false);
   const [modalEditIsOpen, setModalEditIsOpen] = useState(false);
 
+  useEffect(() => {
+    if(modalCreateIsOpen || modalEditIsOpen)
+      setError('')
+  }, [modalCreateIsOpen, modalEditIsOpen])
+
   const [dataState, setDataState] = useState({
       username: '',
       email: '',
@@ -249,6 +255,7 @@ export default function User({
             console.log('success')
             setModalCreateIsOpen(false)
           }else{
+            document.querySelector('div[type=modal]').scrollIntoView({behavior: "smooth"})// window.scroll(0,0)
             setError(res.msg)
             if(res.code === 401){
               router.push('/auth/login')
@@ -294,6 +301,7 @@ export default function User({
           console.log('success')
           setModalEditIsOpen(false)
         }else{
+          document.querySelector('div[type=modal]').scrollIntoView({behavior: "smooth"})// window.scroll(0,0)
           setError(res.msg)
           if(res.code === 401){
             router.push('/auth/login')

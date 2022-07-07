@@ -131,6 +131,11 @@ export default function Doctor({partnerOptions}) {
     updateServiceData()
   }, []);
 
+  useEffect(() => {
+    if(modalCreateIsOpen || modalEditIsOpen)
+      setError('')
+  }, [modalCreateIsOpen, modalEditIsOpen])
+
   const updateServiceData = () => {
     getCitiesData((data) => {
       setDoctors(data)
@@ -187,6 +192,7 @@ export default function Doctor({partnerOptions}) {
             console.log('success')
             setModalCreateIsOpen(false)
           }else{
+            document?.querySelector('div[type=modal]')?.scrollIntoView({behavior: "smooth"})// window.scroll(0,0)
             setError(res.msg)
             if(res.code === 401){
               router.push('/auth/login')
@@ -230,6 +236,7 @@ export default function Doctor({partnerOptions}) {
           console.log('success')
           setModalEditIsOpen(false)
         }else{
+          document?.querySelector('div[type=modal]')?.scrollIntoView({behavior: "smooth"})// window.scroll(0,0)
           setError(res.msg)
           if(res.code === 401){
             router.push('/auth/login')

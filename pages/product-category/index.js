@@ -113,6 +113,13 @@ export default function ProductCategory({
     updateServiceData()
   }, []);
 
+  
+  useEffect(() => {
+    if(modalCreateIsOpen || modalEditIsOpen)
+      setError('')
+  }, [modalCreateIsOpen, modalEditIsOpen])
+
+
   const updateServiceData = () => {
     getProductCategoriesData((data) => {
       setProductCategories(data)
@@ -165,6 +172,7 @@ export default function ProductCategory({
             console.log('success')
             setModalCreateIsOpen(false)
           }else{
+            document?.querySelector('div[type=modal]')?.scrollIntoView({behavior: "smooth"})// window.scroll(0,0)
             setError(res.msg)
             if(res.code === 401){
               router.push('/auth/login')
@@ -205,6 +213,7 @@ export default function ProductCategory({
           console.log('success')
           setModalEditIsOpen(false)
         }else{
+          document?.querySelector('div[type=modal]')?.scrollIntoView({behavior: "smooth"})// window.scroll(0,0)
           setError(res.msg)
           if(res.code === 401){
             router.push('/auth/login')
