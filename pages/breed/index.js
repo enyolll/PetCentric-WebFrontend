@@ -9,6 +9,7 @@ import SelectGroup from "components/Input/SelectGroup";
 import Table from "components/Table/Table";
 import UserContext from "contexts/UserContext";
 import swal from 'sweetalert'
+import FormatDateYMD from "Utils/Date/FormatDateYMD";
 
 
 export async function getServerSideProps(ctx) {
@@ -89,7 +90,7 @@ const columnsTable = [
   {name: 'no', text: 'No.'},
   {name: 'breed_name', text: 'Name'},
   {name: 'pet_category?.type', text: 'Category'},
-  {name: 'created_at', text: 'Created At', render: item => (new Date(item.created_at)).toLocaleDateString()},
+  {name: 'created_at', text: 'Created At', render: item => FormatDateYMD(item.created_at)},
 ]
 export default function Breed({
   petCategoryOptions,
@@ -113,6 +114,11 @@ export default function Breed({
   useEffect(() => {
     updateBreedsData()
   }, []);
+
+  useEffect(() => {
+    if(modalCreateIsOpen || modalEditIsOpen)
+      setError('')
+  }, [modalCreateIsOpen, modalEditIsOpen])
 
   const updateBreedsData = () => {
     getBreedsData((data) => {
@@ -166,6 +172,7 @@ export default function Breed({
             console.log('success')
             setModalCreateIsOpen(false)
           }else{
+            document?.querySelector('div[type=modal]')?.scrollIntoView({behavior: "smooth"})// window.scroll(0,0)
             setError(res.msg)
             if(res.code === 401){
               router.push('/auth/login')
@@ -206,6 +213,7 @@ export default function Breed({
           console.log('success')
           setModalEditIsOpen(false)
         }else{
+          document?.querySelector('div[type=modal]')?.scrollIntoView({behavior: "smooth"})// window.scroll(0,0)
           setError(res.msg)
           if(res.code === 401){
             router.push('/auth/login')

@@ -10,6 +10,7 @@ import Table from "components/Table/Table";
 import { textSpanIsEmpty } from "typescript";
 import UserContext from "contexts/UserContext";
 import swal from 'sweetalert'
+import FormatDateYMD from "Utils/Date/FormatDateYMD";
 
 
 export async function getServerSideProps(ctx) {
@@ -126,7 +127,7 @@ const columnsTable = [
   {name: 'price', text: 'Price'},
   {name: 'product_category?.category', text: 'Category', render: item => item.product_category?.category},
   {name: 'partner?.partner_name', text: 'Partner', render: item => item.partner?.partner_name},
-  {name: 'created_at', text: 'Created At', render: item => (new Date(item.created_at)).toLocaleDateString()},
+  {name: 'created_at', text: 'Created At', render: item => FormatDateYMD(item.created_at)},
 ]
 export default function Product({ 
   productCategoryOptions,
@@ -155,6 +156,13 @@ export default function Product({
   useEffect(() => {
     updateProductData()
   }, []);
+
+  
+  useEffect(() => {
+    if(modalCreateIsOpen || modalEditIsOpen)
+      setError('')
+  }, [modalCreateIsOpen, modalEditIsOpen])
+
 
   const updateProductData = () => {
     getProductsData((data) => {
@@ -216,6 +224,7 @@ export default function Product({
             console.log('success')
             setModalCreateIsOpen(false)
           }else{
+            document?.querySelector('div[type=modal]')?.scrollIntoView({behavior: "smooth"})// window.scroll(0,0)
             setError(res.msg)
             if(res.code === 401){
               router.push('/auth/login')
@@ -260,6 +269,7 @@ export default function Product({
           console.log('success')
           setModalEditIsOpen(false)
         }else{
+          document?.querySelector('div[type=modal]')?.scrollIntoView({behavior: "smooth"})// window.scroll(0,0)
           setError(res.msg)
           if(res.code === 401){
             router.push('/auth/login')

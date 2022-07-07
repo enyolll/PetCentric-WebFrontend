@@ -19,6 +19,7 @@ import InputNumberFormatGroups from "components/Input/InputNumberFormatGroup";
 // 	ssr: false,
 // 	loading: () => <p>Loading ...</p>,
 // })
+import FormatDateYMD from "Utils/Date/FormatDateYMD";
 
 export async function getServerSideProps(ctx) {
   const cookies = nookies.get(ctx)
@@ -103,7 +104,7 @@ const columnsTable = [
   {name: 'day', text: 'Day'},
   {name: 'pet_category?.type', text: 'Category'},
   {name: 'weight_category', text: 'Weight Category'},
-  {name: 'created_at', text: 'Created At', render: item => (new Date(item.created_at)).toLocaleDateString()},
+  {name: 'created_at', text: 'Created At', render: item => FormatDateYMD(item.created_at)},
 ]
 export default function Membership({ petCategoryOptions }) {
   const color = "light"
@@ -141,6 +142,11 @@ export default function Membership({ petCategoryOptions }) {
     }
 
   }, [dataState])
+
+  useEffect(() => {
+    if(modalCreateIsOpen || modalEditIsOpen)
+      setError('')
+  }, [modalCreateIsOpen, modalEditIsOpen])
 
   useEffect(() => {
     updateMembershipData()
@@ -210,6 +216,7 @@ export default function Membership({ petCategoryOptions }) {
             console.log('success')
             setModalCreateIsOpen(false)
           }else{
+            document?.querySelector('div[type=modal]')?.scrollIntoView({behavior: "smooth"})// window.scroll(0,0)
             setError(res.msg)
             if(res.code === 401){
               router.push('/auth/login')
@@ -257,6 +264,7 @@ export default function Membership({ petCategoryOptions }) {
           console.log('success')
           setModalEditIsOpen(false)
         }else{
+          document?.querySelector('div[type=modal]')?.scrollIntoView({behavior: "smooth"})// window.scroll(0,0)
           setError(res.msg)
           if(res.code === 401){
             router.push('/auth/login')

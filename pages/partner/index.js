@@ -9,6 +9,7 @@ import SelectGroup from "components/Input/SelectGroup";
 import Table from "components/Table/Table";
 import UserContext from "contexts/UserContext";
 import swal from 'sweetalert'
+import FormatDateYMD from "Utils/Date/FormatDateYMD";
 
 import {
     Gmaps,
@@ -124,7 +125,7 @@ const columnsTable = [
   {name: 'services', text: 'Service', render: row => row?.services?.map(service => (
     <li>{service.service_name}</li>
   ))},
-  {name: 'created_at', text: 'Created At', render: item => (new Date(item.created_at)).toLocaleDateString()},
+  {name: 'created_at', text: 'Created At', render: item => FormatDateYMD(item.created_at)},
 ]
 export default function Partner({
   cityOptions,
@@ -163,6 +164,11 @@ export default function Partner({
       lng: coords.lng
     })
   }, [coords]);
+
+  useEffect(() => {
+    if(modalCreateIsOpen || modalEditIsOpen)
+      setError('')
+  }, [modalCreateIsOpen, modalEditIsOpen])
 
   const updateServiceData = () => {
     getPartnersData((data) => {
@@ -266,6 +272,7 @@ export default function Partner({
             console.log('success')
             setModalCreateIsOpen(false)
           }else{
+            document?.querySelector('div[type=modal]')?.scrollIntoView({behavior: "smooth"})// window.scroll(0,0)
             setError(res.msg)
             if(res.code === 401){
               router.push('/auth/login')
@@ -313,6 +320,7 @@ export default function Partner({
           console.log('success')
           setModalEditIsOpen(false)
         }else{
+          document?.querySelector('div[type=modal]')?.scrollIntoView({behavior: "smooth"})// window.scroll(0,0)
           setError(res.msg)
           if(res.code === 401){
             router.push('/auth/login')

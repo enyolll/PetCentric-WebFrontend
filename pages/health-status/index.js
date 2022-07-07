@@ -9,6 +9,7 @@ import SelectGroup from "components/Input/SelectGroup";
 import Table from "components/Table/Table";
 import UserContext from "contexts/UserContext";
 import swal from 'sweetalert'
+import FormatDateYMD from "Utils/Date/FormatDateYMD";
 
 
 
@@ -53,7 +54,7 @@ const checkPermission = (userContext, permissionName) => {
 const columnsTable = [
   {name: 'no', text: 'No.'},
   {name: 'health_status', text: 'Name'},
-  {name: 'created_at', text: 'Created At', render: item => (new Date(item.created_at)).toLocaleDateString()},
+  {name: 'created_at', text: 'Created At', render: item => FormatDateYMD(item.created_at)},
 ]
 
 export default function HealthStatus() {
@@ -74,6 +75,11 @@ export default function HealthStatus() {
   useEffect(() => {
     updateServiceData()
   }, []);
+
+  useEffect(() => {
+    if(modalCreateIsOpen || modalEditIsOpen)
+      setError('')
+  }, [modalCreateIsOpen, modalEditIsOpen])
 
   const updateServiceData = () => {
     getCitiesData((data) => {
@@ -125,6 +131,7 @@ export default function HealthStatus() {
             console.log('success')
             setModalCreateIsOpen(false)
           }else{
+            document?.querySelector('div[type=modal]')?.scrollIntoView({behavior: "smooth"})// window.scroll(0,0)
             setError(res.msg)
             if(res.code === 401){
               router.push('/auth/login')
@@ -164,6 +171,7 @@ export default function HealthStatus() {
           console.log('success')
           setModalEditIsOpen(false)
         }else{
+          document?.querySelector('div[type=modal]')?.scrollIntoView({behavior: "smooth"})// window.scroll(0,0)
           setError(res.msg)
           if(res.code === 401){
             router.push('/auth/login')

@@ -13,6 +13,8 @@ import { data } from "autoprefixer";
 import UserContext from "contexts/UserContext";
 import swal from 'sweetalert'
 import InputPasswordGroups from "components/Input/InputPasswordGroup";
+import { useRef } from "react";
+import FormatDateYMD from "Utils/Date/FormatDateYMD";
 
 export async function getServerSideProps(ctx) {
   const cookies = nookies.get(ctx)
@@ -152,7 +154,7 @@ const columnsTable = [
   {name: 'email', text: 'Email'},
   {name: 'partner?.partner_name', text: 'Partner', render: item => item.partner?.partner_name},
   // {name: 'roles.name', text: 'Role', render: item => item.roles?.map(role => role.name).join('<br/>')},
-  {name: 'created_at', text: 'Created At', render: item => (new Date(item.created_at)).toLocaleDateString()},
+  {name: 'created_at', text: 'Created At', render: item => FormatDateYMD(item.created_at)},
 ]
 export default function User({
   partnerOptions,
@@ -166,6 +168,11 @@ export default function User({
   const [users, setUsers] = useState([])
   const [modalCreateIsOpen, setModalCreateIsOpen] = useState(false);
   const [modalEditIsOpen, setModalEditIsOpen] = useState(false);
+
+  useEffect(() => {
+    if(modalCreateIsOpen || modalEditIsOpen)
+      setError('')
+  }, [modalCreateIsOpen, modalEditIsOpen])
 
   const [dataState, setDataState] = useState({
       username: '',
@@ -249,6 +256,7 @@ export default function User({
             console.log('success')
             setModalCreateIsOpen(false)
           }else{
+            document.querySelector('div[type=modal]').scrollIntoView({behavior: "smooth"})// window.scroll(0,0)
             setError(res.msg)
             if(res.code === 401){
               router.push('/auth/login')
@@ -294,6 +302,7 @@ export default function User({
           console.log('success')
           setModalEditIsOpen(false)
         }else{
+          document.querySelector('div[type=modal]').scrollIntoView({behavior: "smooth"})// window.scroll(0,0)
           setError(res.msg)
           if(res.code === 401){
             router.push('/auth/login')

@@ -54,7 +54,7 @@ export default function Login() {
           // httpOnly: true,
           path: '/',
         })
-        Router.push('/');
+        // Router.push('/');
         window.location.pathname = '/' 
       }
     })

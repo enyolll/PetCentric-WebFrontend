@@ -9,6 +9,7 @@ import SelectGroup from "components/Input/SelectGroup";
 import Table from "components/Table/Table";
 import UserContext from "contexts/UserContext";
 import swal from 'sweetalert'
+import FormatDateYMD from "Utils/Date/FormatDateYMD";
 
 
 export async function getServerSideProps(ctx) {
@@ -92,7 +93,7 @@ const columnsTable = [
     </a>
   )},
   {name: 'partner?.partner_name', text: 'Partner', render: item => item.partner?.partner_name},
-  {name: 'created_at', text: 'Created At', render: item => (new Date(item.created_at)).toLocaleDateString()},
+  {name: 'created_at', text: 'Created At', render: item => FormatDateYMD(item.created_at)},
 ]
 
 export default function Doctor({partnerOptions}) {
@@ -130,6 +131,11 @@ export default function Doctor({partnerOptions}) {
   useEffect(() => {
     updateServiceData()
   }, []);
+
+  useEffect(() => {
+    if(modalCreateIsOpen || modalEditIsOpen)
+      setError('')
+  }, [modalCreateIsOpen, modalEditIsOpen])
 
   const updateServiceData = () => {
     getCitiesData((data) => {
@@ -187,6 +193,7 @@ export default function Doctor({partnerOptions}) {
             console.log('success')
             setModalCreateIsOpen(false)
           }else{
+            document?.querySelector('div[type=modal]')?.scrollIntoView({behavior: "smooth"})// window.scroll(0,0)
             setError(res.msg)
             if(res.code === 401){
               router.push('/auth/login')
@@ -230,6 +237,7 @@ export default function Doctor({partnerOptions}) {
           console.log('success')
           setModalEditIsOpen(false)
         }else{
+          document?.querySelector('div[type=modal]')?.scrollIntoView({behavior: "smooth"})// window.scroll(0,0)
           setError(res.msg)
           if(res.code === 401){
             router.push('/auth/login')

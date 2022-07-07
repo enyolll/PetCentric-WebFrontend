@@ -3,6 +3,7 @@ import Admin from "layouts/Admin.js";
 import { parseCookies } from "nookies";
 import router, { useRouter } from "next/router";
 import Table from "components/Table/Table";
+import FormatDateYMD from "Utils/Date/FormatDateYMD";
 
 
 const getPetsData = async (customerId, callback) => {
@@ -51,7 +52,7 @@ const columnsTable = [
   )},
   {name: 'pet_health?.health_status', text: 'Health Status', render: item => item.pet_health?.health_status},
   {name: 'breed?.breed_name', text: 'Breed', render: item => item.breed?.breed_name},
-  {name: 'created_at', text: 'Created At', render: item => (new Date(item.created_at)).toLocaleDateString()},
+  {name: 'created_at', text: 'Created At', render: item => FormatDateYMD(item.created_at)},
 ]
 export default function Pet({
   ...props

@@ -10,7 +10,6 @@ import Table from "components/Table/Table";
 import UserContext from "contexts/UserContext";
 import swal from 'sweetalert'
 
-
 export async function getServerSideProps(ctx) {
     const { transaction_id } = ctx.query 
     const cookies = nookies.get(ctx)
@@ -133,7 +132,7 @@ const columnsTable = [
   
   {name: 'pet_condition', text: 'Pet Condition'},
 
-  // {name: 'created_at', text: 'Created At', render: item => (new Date(item.created_at)).toLocaleDateString()},
+  // {name: 'created_at', text: 'Created At', render: item => FormatDateYMD(item.created_at)},
 ]
 export default function BookingDetail({
     transactionId,

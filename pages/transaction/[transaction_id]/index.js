@@ -9,6 +9,7 @@ import SelectGroup from "components/Input/SelectGroup";
 import Table from "components/Table/Table";
 import UserContext from "contexts/UserContext";
 import swal from 'sweetalert'
+import FormatDateYMD from "Utils/Date/FormatDateYMD";
 
 
 export async function getServerSideProps(ctx) {
@@ -68,7 +69,7 @@ const columnsTable = [
   {name: 'pet?.pet_name', text: 'Pet', render: item => item?.pet?.pet_name},
   {name: 'address', text: 'Address'},
   {name: 'pet_condition', text: 'Pet Condition'},
-  {name: 'created_at', text: 'Created At', render: item => (new Date(item.created_at)).toLocaleDateString()},
+  {name: 'created_at', text: 'Created At', render: item => FormatDateYMD(item.created_at)},
 ]
 export default function TransactionDetail({
     transactionId,

@@ -9,6 +9,8 @@ import SelectGroup from "components/Input/SelectGroup";
 import Table from "components/Table/Table";
 import UserContext from "contexts/UserContext";
 import swal from 'sweetalert'
+import { Switch } from "@headlessui/react";
+import FormatDateYMD from "Utils/Date/FormatDateYMD";
 
 
 export async function getServerSideProps(ctx) {
@@ -88,6 +90,7 @@ const getTransactionsData = async (
   end = '',
   filterName = '',
   filterValue = '',
+  isMembershipType = false,
   callback
 ) => {
   if(!!start && !!!end)
@@ -95,7 +98,7 @@ const getTransactionsData = async (
   if(!!end && !!!start)
     start = now;
   const cookies = parseCookies()
-  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/transaction?start=${start}&end=${end}&collumn_search=${filterName}&search=${filterValue}`, {
+  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/transaction?start=${start}&end=${end}&collumn_search=${filterName}&search=${filterValue}&type=${isMembershipType ? 'membership' : ''}`, {
     method: 'GET',
     headers: {
       accept: 'application/json',
@@ -152,7 +155,7 @@ const columnsTable = [
   {name: 'status_transaction', text: 'Status Transaction'},
   {name: 'partner?.partner_name', text: 'Partner', render: item => item?.partner?.partner_name},
   // {name: 'pet_category.type', text: 'Category'},
-  {name: 'created_at', text: 'Created At', render: item => (new Date(item.created_at)).toLocaleDateString()},
+  {name: 'created_at', text: 'Created At', render: item => FormatDateYMD(item.created_at)},
 ]
 
 function download(filename, text) {
@@ -191,6 +194,7 @@ export default function Transaction({
       service: '',
       partner: '',
   });
+  const [isMembershipType, setisMembershipType] = useState(false)
   const [error, setError] = useState('')
   const [isLoading, setIsLoading] = useState(false);
 
@@ -200,7 +204,8 @@ export default function Transaction({
 
   useEffect(() => {
     updateTransactionsData()
-  }, [dataState]);
+  }, [dataState, isMembershipType]);
+
 
   const updateTransactionsData = () => {
     getTransactionsData(
@@ -208,6 +213,7 @@ export default function Transaction({
       dataState.end, 
       dataState.filter_name, 
       dataState.filter_value, 
+      isMembershipType,
       (data) => {
         setTransactions(data)
       }
@@ -282,7 +288,7 @@ export default function Transaction({
     const cookies = parseCookies()
 
     // console.log(cookies)
-    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/export_transaction?start=${dataState.start}&end=${dataState.end}&service=${dataState.service}&partner=${dataState.partner}`, {
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/export_transaction?start=${dataState.start}&end=${dataState.end}&service=${dataState.service?.value ?? ''}&partner=${dataState.partner?.value ?? ''}&type=${isMembershipType ? 'membership' : ''}`, {
         method: 'GET',
         headers: {
             accept: 'text/csv',
@@ -335,14 +341,50 @@ export default function Transaction({
                   >
                     Transaction Data
                   </h3>
-                  <div className="">
+                  <div className="inline-flex justify-between items-center">
+                      <div className="w-full inline-flex px-4">
+                        {/* <InputGroups
+                            name="is_membership"
+                            type="checkbox"
+                            label="Membership"
+                            onChange={(e) => {
+                              if(e.target.checked)
+                                setisMembershipType(true)
+                              else
+                                setisMembershipType(false)
+                            } }
+                            value={isMembershipType}
+                        /> */}
+                        <div className="mb-4 inline-flex w-full items-center">
+                          <label htmlFor='is_membership' className="m-1 block text-sm font-medium text-gray-700">
+                            Membership
+                          </label>
+                          <div className="m-1 min-w-1">
+                            <input
+                              type='checkbox'
+                              name='is_membership'
+                              id='is_membership'
+                              className={`shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md `}
+                              onChange={(e) => {
+                                if(e.target.checked)
+                                  setisMembershipType(true)
+                                else
+                                  setisMembershipType(false)
+                              } }
+                              value={isMembershipType}
+                            />
+                          </div>
+                        </div>
+                      </div>
                     {/* {checkPermission(user, 'export transaction') &&  */}
-                      <Button
-                        onClick={handleExport}
-                        disabled={isLoading}
-                        >
-                        Export
-                      </Button>
+                      <div className="w-full">
+                        <Button
+                          onClick={handleExport}
+                          disabled={isLoading}
+                          >
+                          Export
+                        </Button>
+                      </div>
                     {/* } */}
                   </div>
                 </div>
@@ -359,13 +401,15 @@ export default function Transaction({
                       name="partner"
                       options={partnerOptions}
                       // defaultValue={partnerOptions.find(option => option.value === dataState.partner)}
+                      value={dataState.partner}
                       onChange={option => {
                         setDataState({
                           ...dataState,
                           // partner: option.value
                           filter_value: option?.value ?? '',
-                          filter_name: option?.value ? 'service_id' : '',
-                          service: option?.value ?? ''
+                          filter_name: option?.value ? 'partner_id' : '',
+                          partner: option,
+                          service: '',
                         })
                       }} 
                       isClearable={true}
@@ -378,13 +422,15 @@ export default function Transaction({
                     name="service"
                     options={serviceOptions}
                     // defaultValue={serviceOptions.find(option => option.value === dataState.service)}
+                    value={dataState.service}
                     onChange={option => {
                       setDataState({
                         ...dataState,
                         // service: option.value
                         filter_value: option?.value ?? '',
                         filter_name: option?.value ? 'service_id' : '',
-                        service: option?.value ?? ''
+                        service: option,
+                        partner: '',
                       })
                     }} 
                     isClearable={true}

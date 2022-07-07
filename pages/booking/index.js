@@ -306,7 +306,7 @@ export default function Booking({
                           ...dataState,
                           // partner: option.value
                           filter_value: option?.value ?? '',
-                          filter_name: option?.value ? 'service_id' : ''
+                          filter_name: option?.value ? 'partner_id' : ''
                         })
                       }} 
                       isClearable={true}

@@ -9,6 +9,7 @@ import SelectGroup from "components/Input/SelectGroup";
 import Table from "components/Table/Table";
 import UserContext from "contexts/UserContext";
 import swal from 'sweetalert'
+import FormatDateYMD from "Utils/Date/FormatDateYMD";
 
 
 
@@ -52,7 +53,7 @@ const checkPermission = (userContext, permissionName) => {
 const columnsTable = [
   {name: 'no', text: 'No.'},
   {name: 'city_name', text: 'Name'},
-  {name: 'created_at', text: 'Created At', render: item => (new Date(item.created_at)).toLocaleDateString()},
+  {name: 'created_at', text: 'Created At', render: item => FormatDateYMD(item.created_at)},
 ]
 export default function City() {
   const color = "light"
@@ -72,6 +73,11 @@ export default function City() {
   useEffect(() => {
     updateServiceData()
   }, []);
+
+  useEffect(() => {
+    if(modalCreateIsOpen || modalEditIsOpen)
+      setError('')
+  }, [modalCreateIsOpen, modalEditIsOpen])
 
   const updateServiceData = () => {
     getCitiesData((data) => {
@@ -123,7 +129,8 @@ export default function City() {
             console.log('success')
             setModalCreateIsOpen(false)
           }else{
-            setError(res.msg)
+            document?.querySelector('div[type=modal]')?.scrollIntoView({behavior: "smooth"})// window.scroll(0,0)
+            setError(res.msg)           
             if(res.code === 401){
               router.push('/auth/login')
             }
@@ -162,7 +169,8 @@ export default function City() {
           console.log('success')
           setModalEditIsOpen(false)
         }else{
-          setError(res.msg)
+          document?.querySelector('div[type=modal]')?.scrollIntoView({behavior: "smooth"})// window.scroll(0,0)
+          setError(res.msg)         
           if(res.code === 401){
             router.push('/auth/login')
           }
