@@ -10,6 +10,7 @@ import Table from "components/Table/Table";
 import UserContext from "contexts/UserContext";
 import swal from 'sweetalert'
 import { Switch } from "@headlessui/react";
+import FormatDateYMD from "utils/date/formatYMD";
 
 
 export async function getServerSideProps(ctx) {
@@ -154,7 +155,7 @@ const columnsTable = [
   {name: 'status_transaction', text: 'Status Transaction'},
   {name: 'partner?.partner_name', text: 'Partner', render: item => item?.partner?.partner_name},
   // {name: 'pet_category.type', text: 'Category'},
-  {name: 'created_at', text: 'Created At', render: item => (new Date(item.created_at)).toLocaleDateString()},
+  {name: 'created_at', text: 'Created At', render: item => FormatDateYMD(item.created_at)},
 ]
 
 function download(filename, text) {

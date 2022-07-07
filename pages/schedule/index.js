@@ -9,6 +9,7 @@ import SelectGroup from "components/Input/SelectGroup";
 import Table from "components/Table/Table";
 import UserContext from "contexts/UserContext";
 import swal from 'sweetalert'
+import FormatDateYMD from "utils/date/formatYMD";
 
 
 export async function getServerSideProps(ctx) {
@@ -116,7 +117,7 @@ const columnsTable = [
   {name: 'schedule_date', text: 'Date'},
   {name: 'open', text: 'Open'},
   {name: 'close', text: 'Close'},
-  {name: 'created_at', text: 'Created At', render: item => (new Date(item.created_at)).toLocaleDateString()},
+  {name: 'created_at', text: 'Created At', render: item => FormatDateYMD(item.created_at)},
 ]
 
 export default function Schedule({

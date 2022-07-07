@@ -5,6 +5,7 @@ import { parseCookies } from "nookies";
 import router from "next/router";
 import Table from "components/Table/Table";
 import UserContext from "contexts/UserContext";
+import FormatDateYMD from "utils/date/formatYMD";
 
 
 
@@ -48,7 +49,7 @@ const checkPermission = (userContext, permissionName) => {
 const columnsTable = [
   {name: 'no', text: 'No.'},
   {name: 'name', text: 'Name'},
-  // {name: 'created_at', text: 'Created At', render: item => (new Date(item.created_at)).toLocaleDateString()},
+  // {name: 'created_at', text: 'Created At', render: item => FormatDateYMD(item.created_at)},
 ]
 export default function Role() {
   const color = "light"

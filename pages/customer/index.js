@@ -4,6 +4,7 @@ import { parseCookies } from "nookies";
 import router from "next/router";
 import Table from "components/Table/Table";
 import swal from 'sweetalert'
+import FormatDateYMD from "utils/date/formatYMD";
 
 
 const getCustomersData = async (callback) => {
@@ -46,7 +47,7 @@ const columnsTable = [
   {name: 'phone', text: 'Phone'},
   {name: 'address', text: 'Address'},
   {name: 'fullname', text: 'Full Name'},
-  {name: 'created_at', text: 'Created At', render: item => (new Date(item.created_at)).toLocaleDateString()},
+  {name: 'created_at', text: 'Created At', render: item => FormatDateYMD(item.created_at)},
 ]
 export default function Customer({
   ...props

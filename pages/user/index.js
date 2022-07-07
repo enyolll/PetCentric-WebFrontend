@@ -14,6 +14,7 @@ import UserContext from "contexts/UserContext";
 import swal from 'sweetalert'
 import InputPasswordGroups from "components/Input/InputPasswordGroup";
 import { useRef } from "react";
+import FormatDateYMD from "utils/date/formatYMD";
 
 export async function getServerSideProps(ctx) {
   const cookies = nookies.get(ctx)
@@ -153,7 +154,7 @@ const columnsTable = [
   {name: 'email', text: 'Email'},
   {name: 'partner?.partner_name', text: 'Partner', render: item => item.partner?.partner_name},
   // {name: 'roles.name', text: 'Role', render: item => item.roles?.map(role => role.name).join('<br/>')},
-  {name: 'created_at', text: 'Created At', render: item => (new Date(item.created_at)).toLocaleDateString()},
+  {name: 'created_at', text: 'Created At', render: item => FormatDateYMD(item.created_at)},
 ]
 export default function User({
   partnerOptions,

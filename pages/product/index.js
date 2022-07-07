@@ -10,6 +10,7 @@ import Table from "components/Table/Table";
 import { textSpanIsEmpty } from "typescript";
 import UserContext from "contexts/UserContext";
 import swal from 'sweetalert'
+import FormatDateYMD from "utils/date/formatYMD";
 
 
 export async function getServerSideProps(ctx) {
@@ -126,7 +127,7 @@ const columnsTable = [
   {name: 'price', text: 'Price'},
   {name: 'product_category?.category', text: 'Category', render: item => item.product_category?.category},
   {name: 'partner?.partner_name', text: 'Partner', render: item => item.partner?.partner_name},
-  {name: 'created_at', text: 'Created At', render: item => (new Date(item.created_at)).toLocaleDateString()},
+  {name: 'created_at', text: 'Created At', render: item => FormatDateYMD(item.created_at)},
 ]
 export default function Product({ 
   productCategoryOptions,

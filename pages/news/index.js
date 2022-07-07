@@ -10,6 +10,7 @@ import Table from "components/Table/Table";
 import TextEditorGroup from "components/Input/TextEditorGroup";
 import UserContext from "contexts/UserContext";
 import swal from 'sweetalert'
+import FormatDateYMD from "utils/date/formatYMD";
 
 export async function getServerSideProps(ctx) {
   const cookies = nookies.get(ctx)
@@ -100,7 +101,7 @@ const columnsTable = [
     </a>
   )},
   {name: 'highlight', text: 'Highlight'},
-  {name: 'created_at', text: 'Created At', render: item => (new Date(item.created_at)).toLocaleDateString()},
+  {name: 'created_at', text: 'Created At', render: item => FormatDateYMD(item.created_at)},
 ]
 export default function News({
   partnerOptions,

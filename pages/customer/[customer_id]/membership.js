@@ -3,6 +3,7 @@ import Admin from "layouts/Admin.js";
 import { parseCookies } from "nookies";
 import router, { useRouter } from "next/router";
 import Table from "components/Table/Table";
+import FormatDateYMD from "utils/date/formatYMD";
 
 
 const getMembershipsData = async (customerId, callback) => {
@@ -46,7 +47,7 @@ const columnsTable = [
   {name: 'pet?.pet_name', text: 'Pet'},
   {name: 'expired_at', text: 'Expired At'},
   {name: 'status_text', text: 'status'},
-  {name: 'created_at', text: 'Created At', render: item => (new Date(item.created_at)).toLocaleDateString()},
+  {name: 'created_at', text: 'Created At', render: item => FormatDateYMD(item.created_at)},
 ]
 export default function Membership({
   ...props

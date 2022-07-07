@@ -19,6 +19,7 @@ import InputNumberFormatGroups from "components/Input/InputNumberFormatGroup";
 // 	ssr: false,
 // 	loading: () => <p>Loading ...</p>,
 // })
+import FormatDateYMD from "utils/date/formatYMD";
 
 export async function getServerSideProps(ctx) {
   const cookies = nookies.get(ctx)
@@ -103,7 +104,7 @@ const columnsTable = [
   {name: 'day', text: 'Day'},
   {name: 'pet_category?.type', text: 'Category'},
   {name: 'weight_category', text: 'Weight Category'},
-  {name: 'created_at', text: 'Created At', render: item => (new Date(item.created_at)).toLocaleDateString()},
+  {name: 'created_at', text: 'Created At', render: item => FormatDateYMD(item.created_at)},
 ]
 export default function Membership({ petCategoryOptions }) {
   const color = "light"
