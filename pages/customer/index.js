@@ -4,7 +4,7 @@ import { parseCookies } from "nookies";
 import router from "next/router";
 import Table from "components/Table/Table";
 import swal from 'sweetalert'
-import FormatDateYMD from "utils/date/formatYMD";
+import FormatDateYMD from "utils/date/FormatYMD";
 
 
 const getCustomersData = async (callback) => {

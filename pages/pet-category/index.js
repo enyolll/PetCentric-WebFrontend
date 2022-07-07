@@ -9,7 +9,7 @@ import SelectGroup from "components/Input/SelectGroup";
 import Table from "components/Table/Table";
 import UserContext from "contexts/UserContext";
 import swal from 'sweetalert'
-import FormatDateYMD from "utils/date/formatYMD";
+import FormatDateYMD from "utils/date/FormatYMD";
 
 
 

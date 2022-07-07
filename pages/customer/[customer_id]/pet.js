@@ -3,7 +3,7 @@ import Admin from "layouts/Admin.js";
 import { parseCookies } from "nookies";
 import router, { useRouter } from "next/router";
 import Table from "components/Table/Table";
-import FormatDateYMD from "utils/date/formatYMD";
+import FormatDateYMD from "utils/date/FormatYMD";
 
 
 const getPetsData = async (customerId, callback) => {
