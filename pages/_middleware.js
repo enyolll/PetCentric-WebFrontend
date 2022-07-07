@@ -23,6 +23,9 @@ export async function middleware(req, next) {
             const user = await resUser.json()
             // console.log('user', user)
         }
-
+    }else{
+        if(token !== undefined){
+            return NextResponse.redirect(url.origin)
+        }
     }
 }
