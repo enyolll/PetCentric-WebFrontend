@@ -19,7 +19,7 @@ import InputNumberFormatGroups from "components/Input/InputNumberFormatGroup";
 // 	ssr: false,
 // 	loading: () => <p>Loading ...</p>,
 // })
-import FormatDateYMD from "utils/date/FormatYMD";
+import FormatDateYMD from "Utils/Date/FormatDateYMD";
 
 export async function getServerSideProps(ctx) {
   const cookies = nookies.get(ctx)

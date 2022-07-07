@@ -14,7 +14,7 @@ import UserContext from "contexts/UserContext";
 import swal from 'sweetalert'
 import InputPasswordGroups from "components/Input/InputPasswordGroup";
 import { useRef } from "react";
-import FormatDateYMD from "utils/date/FormatYMD";
+import FormatDateYMD from "Utils/Date/FormatDateYMD";
 
 export async function getServerSideProps(ctx) {
   const cookies = nookies.get(ctx)

@@ -10,7 +10,7 @@ import Table from "components/Table/Table";
 import TextEditorGroup from "components/Input/TextEditorGroup";
 import UserContext from "contexts/UserContext";
 import swal from 'sweetalert'
-import FormatDateYMD from "utils/date/FormatYMD";
+import FormatDateYMD from "Utils/Date/FormatDateYMD";
 
 export async function getServerSideProps(ctx) {
   const cookies = nookies.get(ctx)

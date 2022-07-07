@@ -5,7 +5,7 @@ import { parseCookies } from "nookies";
 import router from "next/router";
 import Table from "components/Table/Table";
 import UserContext from "contexts/UserContext";
-import FormatDateYMD from "utils/date/FormatYMD";
+import FormatDateYMD from "Utils/Date/FormatDateYMD";
 
 
 

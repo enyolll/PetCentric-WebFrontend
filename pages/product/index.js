@@ -10,7 +10,7 @@ import Table from "components/Table/Table";
 import { textSpanIsEmpty } from "typescript";
 import UserContext from "contexts/UserContext";
 import swal from 'sweetalert'
-import FormatDateYMD from "utils/date/FormatYMD";
+import FormatDateYMD from "Utils/Date/FormatDateYMD";
 
 
 export async function getServerSideProps(ctx) {
