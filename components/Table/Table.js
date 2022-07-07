@@ -4,6 +4,10 @@ import { renderToString } from 'react-dom/server'
 
 const color = 'light'
 
+const getIndex = (obj,i) => !!obj[i] ? obj[i] : ''
+const getNestedDottedObject = (dotted, obj) => dotted.split('.').reduce(getIndex,obj)
+// 'a'.split('.').reduce(getIndex, a)
+
 export default function Table({
     columns = [{
         name:'',
@@ -29,16 +33,60 @@ export default function Table({
     // )
 
     const sortTable = (column) => {
-        const sorted = rows.sort((a,b) => 
-            (sort.asc)
-                ? eval('a.' + column)?.toString().toLowerCase() > eval('a.' + column)?.toString().toLowerCase() ? 1 : -1
-                : eval('a.' + column)?.toString().toLowerCase() < eval('a.' + column)?.toString().toLowerCase() ? 1 : -1 
-        )
+        let sorted = rows;
+        if(sort.asc){
+            // if(!!column?.render) 
+            //     sorted = rows.sort( (a,b) => (column.render(b) >= column.render(a)) ? 1 : -1 ) 
+            // else
+                sorted = rows.sort(  (a,b) => (typeof eval('b.' + column.name) === 'number' )
+                    ? (eval('b.' + column.name) >= eval('a.' + column.name) ? 1 : -1) 
+                    : ((eval('b.' + column.name) ?? '')?.toLowerCase() >= (eval('a.' + column.name) ?? '')?.toLowerCase() ? 1 : -1 ) 
+                    
+                )
+                    
+        }else{
+            // if(!!column?.render) 
+            //     sorted = rows.sort( (a,b) => (column.render(a) < column.render(b)) ? 1 : -1 ) 
+            // else
+                sorted = rows.sort( (a,b) => (typeof eval('b.' + column.name) === 'number' )
+                    ? (eval('b.' + column.name) < eval('a.' + column.name) ? 1 : -1) 
+                    : ((eval('b.' + column.name) ?? '')?.toLowerCase() < (eval('a.' + column.name) ?? '')?.toLowerCase() ? 1 : -1 ) 
+                   
+                )   
+                    
+        }
+        // const sorted = rows.sort((a,b) => (getNestedDottedObject(column.name, b) < getNestedDottedObject(column.name, a)))
+        // console.log( getNestedDottedObject(column.name, sorted))
+        // const sorted = rows.sort((a,b) => {
+        //     if(sort.asc){
+        //         // if(!!column?.render) 
+        //         //     return ('' + b?.render).localeCompare(a?.render)
+        //         // else
+        //         //     return eval('b.' + column.name) > eval('a.' + column.name)
+        //             return getNestedDottedObject(column.name, b) > getNestedDottedObject(column.name, a)
+        //     }else{
+        //         // if(!!column?.render) 
+        //         //     return ('' + a?.render).localeCompare(b?.render)
+        //         // else
+        //         //     return eval('b.' + column.name) < eval('a.' + column.name)
+        //             return getNestedDottedObject(column.name, b) < getNestedDottedObject(column.name, a)
+        //     }
+        //     // (column?.render !== undefined) ? (
+        //     //     (sort.asc)
+        //     //         ? (eval('a.' + column?.name)?.toString().toLowerCase() > eval('a.' + column?.name)?.toString().toLowerCase() ? 1 : -1)
+        //     //         : (eval('a.' + column?.name)?.toString().toLowerCase() < eval('a.' + column?.name)?.toString().toLowerCase() ? 1 : -1 )
+        //     // ) : (
+        //     //     (sort.asc)
+        //     //         ? (column?.render?.toString().toLowerCase() > column?.render?.toString().toLowerCase() ? 1 : -1)
+        //     //         : (column?.render?.toString().toLowerCase() < column?.render?.toString().toLowerCase() ? 1 : -1 )
+        //     // )   
+        // })
         setRows(sorted)
         setSort({
-            column,
+            column: column.name,
             asc: !sort.asc
         })
+        setCurrentPage(1)
     }
 
     const filteredRows = rows
@@ -61,10 +109,13 @@ export default function Table({
                 id="search" 
                 placeholder="search"
                 className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-3/12 sm:text-sm border-gray-300 rounded-md"
-                onChange={(e) => setSearch(e.target.value)}
+                onChange={(e) => {
+                    setSearch(e.target.value)
+                    setCurrentPage(1)
+                }}
             />
         </div>
-        <div class="block overflow-x-scroll w-full">
+        <div className="block overflow-x-scroll w-full">
             <table className="table-auto w-full">
                 <thead>
                     <tr>
@@ -77,7 +128,7 @@ export default function Table({
                                 ? "bg-blueGray-50 text-blueGray-500 border-blueGray-100"
                                 : "bg-blueGray-600 text-blueGray-200 border-blueGray-500")
                             }
-                            onClick={() => sortTable(column.name)}
+                            onClick={() => sortTable(column)}
                         >
                             {`${column.text} `}
                             {sort.column === column.name && (sort.asc ? (
@@ -178,6 +229,7 @@ export default function Table({
             >{'<'}</span>
             {[...(new Array(numberPagination))].map((item, index) => (index+1)).map((item, index) => (
                 <span 
+                    key={index}
                     className={[
                         "p-2 bg-blueGray-100 cursor-pointer ",
                         (item === currentPage && "bg-blueGray-700 text-white"),

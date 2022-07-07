@@ -1,21 +1,14 @@
-import React, {useState, useEffect} from "react";
-
-// components
-
-
-// layout for page
-
+import {useState, useEffect, useContext} from "react";
 import Admin from "layouts/Admin.js";
-import Link from "next/link";
 import Button from "components/Atoms/Button";
-import ActionDropdown from "components/Table/ActionDropdown.js";
-import nookies, { parseCookies } from "nookies";
+import { parseCookies } from "nookies";
 import router from "next/router";
-import RegularModal from "components/Modal/RegularModal";
 import Table from "components/Table/Table";
+import UserContext from "contexts/UserContext";
 
 
-const getPrivilegesData = async (callback) => {
+
+const getPermissionsData = async (callback) => {
   const cookies = parseCookies()
   const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/permission`, {
     method: 'GET',
@@ -48,61 +41,36 @@ const getPrivilegesData = async (callback) => {
 }
 
 
+const checkPermission = (userContext, permissionName) => {
+  return (userContext?.roles[0]?.name === 'Super Admin' || userContext?.permissions.map(item => item.name).includes(permissionName))
+}
+
 
 const columnsTable = [
   {name: 'no', text: 'No.'},
-  {name: 'name', text: 'Name'},
-  {name: 'created_at', text: 'Created At', render: item => (new Date(item.created_at)).toLocaleDateString()},
+  {name: 'name', text: 'Name'},//, render : item => item.name},
+  // {name: 'created_at', text: 'Created At', render: item => (new Date(item.created_at)).toLocaleDateString()},
 ]
-export default function Privilege({...props}) {
+export default function Privilege() {
   const color = "light"
 
-  const [privileges, setPrivileges] = useState([]);
+  const user = useContext(UserContext)
+
+  const [permissions, setPermissions] = useState([])
 
   useEffect(() => {
-    updateServiceData()
+    updatePermissionData()
   }, []);
 
-  const updateServiceData = () => {
-    getPrivilegesData((data) => {
-      setPrivileges(data)
+  const updatePermissionData = () => {
+    getPermissionsData((data) => {
+      setPermissions(data)
     });
   }
 
 
-
-  const handleDelete = async(id)  => {
-    if(!window.confirm("Are you sure yo want to delete"))
-      return 0
-
-    const cookies = parseCookies()
-
-    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/permission/${id}`,{
-        method: 'DELETE',
-        headers: {
-            authorization: 'Bearer ' + cookies.token,
-        }
-    })
-    .then(res => {
-        if(res.status != 200)
-          console.error(res.msg) 
-        if(res.status == 401){
-          // console.log('unnauthennnn')
-          router.push('/auth/login')
-        }else {
-            router.push('/privilege')
-        }
-    })
-  }
-
   return (
     <>
-    
-      {/* <RegularModal
-        isOpen={true}
-        setIsOpen={setMpdalIsOpen}
-      ></RegularModal> */}
-
       <div className="flex flex-wrap mt-4">
         <div className="w-full mb-12 px-4">
           <div
@@ -122,48 +90,35 @@ export default function Privilege({...props}) {
                   >
                     Privilege Data
                   </h3>
-                  {/* <div className="">
-                    <Link href="/privilege/create">
+                  <div className="">
+                    {/* {checkPermission(user, 'create permission') && 
+                      <Button
+                        onClick={() => setModalCreateIsOpen(true)}
+                        >
+                        Create
+                      </Button>
+                    } */}
+                    {/* <Link href="/permission/create">
                       <Button>Create</Button>
-                    </Link>
-                  </div> */}
+                    </Link> */}
+                  </div>
                 </div>
               </div>
             </div>
             <div className="relative w-full">
-              {/* <hr />
-              <Table 
-                columns={[
-                  {
-                    field: 'id',
-                    use: 'ID',
-                  },
-                  {
-                    field: 'name',
-                    use: 'Name',
-                  },
-                  {
-                    field: 'created_at',
-                    use: 'Created At',
-                  },
-                ]} 
-                rows={data}
-                per_page={2}
-              /> */}
 
-                <hr />
+              <hr />
               {/* Projects table */}
               <Table
                 columns={columnsTable}
-                rows={privileges}
-                setRows={setPrivileges}
-                // onEditCallback={(item) => console.log(item)}
-                // onDeleteCallback={(itemId) => console.log(itemId)}
+                rows={permissions}
+                setRows={setPermissions}
               />
             </div>
           </div>
         </div>
       </div>
+
     </>
   );
 }

@@ -149,11 +149,11 @@ const columnsTable = [
   {name: 'customer_membership?.expired_at', text: 'Expired At'},
   {name: 'amount', text: 'Total Payment', render: item => (new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", minimumFractionDigits:0 }).format(item.amount)) },
   {name: 'customer?.fullname', text: 'Customer', render: item => item?.customer?.fullname},
-  {name: '', text: 'Pet Name', render: item => item?.transaction_details?.map(item2 => item2.pet?.pet_name).join(', ')},
-  {name: '', text: 'Pet Type', render: item => item?.transaction_details?.map(item2 => item2.pet?.breed?.pet_category?.type).join(', ')},
+  {name: `transaction_details?.map(item2 => item2.pet?.pet_name).join(', ')`, text: 'Pet Name', render: item => item?.transaction_details?.map(item2 => item2.pet?.pet_name).join(', ')},
+  {name: `transaction_details?.map(item2 => item2.pet?.breed?.pet_category?.type).join(', ')`, text: 'Pet Type', render: item => item?.transaction_details?.map(item2 => item2.pet?.breed?.pet_category?.type).join(', ')},
   // pet type
-  {name: '', text: 'Pet Weight', render: item => item?.transaction_details?.map(item2 => item2.pet?.weight).join(', ')},
-  {name: '', text: 'Pet Age', render: item => item?.transaction_details?.map(item2 => item2.pet?.age).join(', ')},
+  {name: `transaction_details?.map(item2 => item2.pet?.weight).join(', ')`, text: 'Pet Weight', render: item => item?.transaction_details?.map(item2 => item2.pet?.weight).join(', ')},
+  {name: `transaction_details?.map(item2 => item2.pet?.age).join(', ')`, text: 'Pet Age', render: item => item?.transaction_details?.map(item2 => item2.pet?.age).join(', ')},
   {name: 'membership?.description', text: 'Description', render: item => item?.membership?.description?.replace(/<[^>]+>/g,' ')?.replace(/\s+/g, ' ')?.replace(/[^a-zA-Z0-9 ]/g, '')?.substr(0,30) + '...'},
 ]
 export default function TransactionMembership({

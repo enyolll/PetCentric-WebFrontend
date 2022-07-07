@@ -1,24 +1,15 @@
-import React, {useState} from "react";
-// components
-
-
-// layout for page
-
+import {useState, useEffect, useContext} from "react";
 import Admin from "layouts/Admin.js";
-import Link from "next/link";
 import Button from "components/Atoms/Button";
-import ActionDropdown from "components/Table/ActionDropdown.js";
-import nookies, { parseCookies } from "nookies";
+import { parseCookies } from "nookies";
 import router from "next/router";
-import RegularModal from "components/Modal/RegularModal";
-import Table from 'react-tailwind-table'
+import Table from "components/Table/Table";
+import UserContext from "contexts/UserContext";
 
 
-export async function getServerSideProps(ctx) {
-  const cookies = nookies.get(ctx)
-  // console.log('cokies', cookies)
-  // console.log('cokies.token', 'bearer ' + cookies.token)
 
+const getRolesData = async (callback) => {
+  const cookies = parseCookies()
   const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/role`, {
     method: 'GET',
     headers: {
@@ -28,87 +19,57 @@ export async function getServerSideProps(ctx) {
     
   })
   .then(res => {
-    console.log(res.status)
-    if(res.status != 200){  
+    if(res.status === 200){
+      return res.json()
+    }else{  
       console.log('not 200')
-      // if(res.status === 401){
-      //   // console.log('unnauthennnn')
-      //   router.push('/auth/login')
-      //   // return 1
-      // }else{
-      //   throw Error
-      // }
+      if(res.status === 401){
+        router.push('/auth/login')
+      }else{
+        router.push('/500')
+      }
     }
-    return res.json()
   })
   .catch(err => console.error(err))
-  
-  // console.log(res.data)
+  .then(res => {
+    const addedIndex = res.data.map((item, index) => ({
+      ...item,
+      no: index + 1,
+    }))
+    callback(addedIndex)
+  })
+}
 
-  if(res?.data){
-      return {
-        props: {data: res?.data || []},
-      }
-  }else{
-    return {
-      redirect: {
-        destination:'/500',
-        permanent:false
-      }
-    }
+const checkPermission = (userContext, permissionName) => {
+  return (userContext?.roles[0]?.name === 'Super Admin' || userContext?.permissions.map(item => item.name).includes(permissionName))
+}
+
+
+const columnsTable = [
+  {name: 'no', text: 'No.'},
+  {name: 'name', text: 'Name'},
+  // {name: 'created_at', text: 'Created At', render: item => (new Date(item.created_at)).toLocaleDateString()},
+]
+export default function Role() {
+  const color = "light"
+
+  const user = useContext(UserContext)
+
+  const [roles, setRoles] = useState([])
+
+  useEffect(() => {
+    updateRoleData()
+  }, []);
+
+  const updateRoleData = () => {
+    getRolesData((data) => {
+      setRoles(data)
+    });
   }
 
 
-}
-
-export default function Role({data}) {
-  const color = "light"
-
-  const [modalIsOpen, setMpdalIsOpen] = useState(false);
-  const [search, setSearch] = useState('');
-  // const fakeData = async () => {
-  //   const data = await fetch('https://raw.githubusercontent.com/rsuite/rsuite/main/docs/public/data/users.json')
-  //     .then(res => res.json())
-    
-  //   return data
-  // }
-
-  // console.log(data)
-
-
-
-  const handleDelete = async(id)  => {
-    if(!window.confirm("Are you sure yo want to delete"))
-      return 0
-      
-    const cookies = parseCookies()
-
-    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/role/${id}`,{
-        method: 'DELETE',
-        headers: {
-            authorization: 'Bearer ' + cookies.token,
-        }
-    })
-    .then(res => {
-        if(res.status != 200)
-          console.error(res.msg) 
-        if(res.status == 401){
-          // console.log('unnauthennnn')
-          router.push('/auth/login')
-        }else {
-            router.push('/role')
-        }
-    })
-}
-
   return (
     <>
-    
-      {/* <RegularModal
-        isOpen={true}
-        setIsOpen={setMpdalIsOpen}
-      ></RegularModal> */}
-
       <div className="flex flex-wrap mt-4">
         <div className="w-full mb-12 px-4">
           <div
@@ -128,135 +89,35 @@ export default function Role({data}) {
                   >
                     Role Data
                   </h3>
-                  {/* <div className="">
-                    <Link href="/role/create">
+                  <div className="">
+                    {/* {checkPermission(user, 'create role') && 
+                      <Button
+                        onClick={() => setModalCreateIsOpen(true)}
+                        >
+                        Create
+                      </Button>
+                    } */}
+                    {/* <Link href="/role/create">
                       <Button>Create</Button>
-                    </Link>
-                  </div> */}
+                    </Link> */}
+                  </div>
                 </div>
               </div>
             </div>
             <div className="relative w-full">
-              {/* <hr />
-              <Table 
-                columns={[
-                  {
-                    field: 'id',
-                    use: 'ID',
-                  },
-                  {
-                    field: 'name',
-                    use: 'Name',
-                  },
-                  {
-                    field: 'created_at',
-                    use: 'Created At',
-                  },
-                ]} 
-                rows={data}
-                per_page={2}
-              /> */}
 
-                <hr />
+              <hr />
               {/* Projects table */}
-              <div className="flex justify-end m-3">
-                <input 
-                  type="text" 
-                  name="search" 
-                  id="search" 
-                  placeholder="search"
-                  className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-3/12 sm:text-sm border-gray-300 rounded-md"
-                  onChange={(e) => setSearch(e.target.value)}
-                />
-              </div>
-              <table className="items-center w-full bg-transparent border-collapse">
-                <thead>
-                  <tr>
-                    <th
-                      className={
-                        "px-6 align-middle border border-solid py-3 text-xs uppercase border-l-0 border-r-0 whitespace-nowrap font-semibold text-left bg-blueGray-50 text-blueGray-500 border-blueGray-100 " +
-                        (color === "light"
-                          ? "bg-blueGray-50 text-blueGray-500 border-blueGray-100"
-                          : "bg-blueGray-600 text-blueGray-200 border-blueGray-500")
-                      }
-                    >
-                      No.
-                    </th>
-                    <th
-                      className={
-                        "px-6 align-middle border border-solid py-3 text-xs uppercase border-l-0 border-r-0 whitespace-nowrap font-semibold text-left " +
-                        (color === "light"
-                          ? "bg-blueGray-50 text-blueGray-500 border-blueGray-100"
-                          : "bg-blueGray-600 text-blueGray-200 border-blueGray-500")
-                      }
-                    >
-                      Name
-                    </th>
-                    {/* <th
-                      className={
-                        "px-6 align-middle border border-solid py-3 text-xs uppercase border-l-0 border-r-0 whitespace-nowrap font-semibold text-left " +
-                        (color === "light"
-                          ? "bg-blueGray-50 text-blueGray-500 border-blueGray-100"
-                          : "bg-blueGray-600 text-blueGray-200 border-blueGray-500")
-                      }
-                    >
-                      Permissions
-                    </th> */}
-                    <th
-                      className={
-                        "px-6 align-middle border border-solid py-3 text-xs uppercase border-l-0 border-r-0 whitespace-nowrap font-semibold text-left " +
-                        (color === "light"
-                          ? "bg-blueGray-50 text-blueGray-500 border-blueGray-100"
-                          : "bg-blueGray-600 text-blueGray-200 border-blueGray-500")
-                      }
-                    ></th>
-                  </tr>
-                </thead>
-                <tbody>
-                  { data.length === 0 ? (
-                    <tr>
-                      <td colSpan={3} className="text-center text-gray-500 py-5 italic">No Data</td>
-                    </tr>
-                  ) : ( 
-                    data.filter(item => item.name.toLowerCase().includes(search.toLowerCase()))
-                      .map((item, index) => (
-                      <tr key={item.id}>
-                        <th className="border-t-0 px-6 align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-4 text-left flex items-center">
-                          {index+1}
-                        </th>
-                        <td className="border-t-0 px-6 align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-4">
-                          {item.name}
-                        </td>
-                        {/* <td className="border-t-0 px-6 align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-4">
-                          <ol className="list-decimal">
-                            {item.permissions && item.permissions.map((permission) => (
-                              <li 
-                                key={permission.id}
-                              >
-                                {permission.name}
-                              </li>
-                          ))}
-                          </ol>
-                        </td> */}
-                        <td className="border-t-0 px-6 align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-4 text-right">
-                          {/* <ActionDropdown
-                            // onShowAction={() => {}}
-                            onEditAction={() => {router.push({
-                                pathname: `/role/${item.id}/edit`,
-                                query: {...item}  
-                              })}}
-                            onDeleteAction={() => handleDelete(item.id)}
-                          /> */}
-                        </td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
+              <Table
+                columns={columnsTable}
+                rows={roles}
+                setRows={setRoles}
+              />
             </div>
           </div>
         </div>
       </div>
+
     </>
   );
 }
