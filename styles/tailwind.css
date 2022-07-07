@@ -2577,6 +2577,10 @@ select {
   min-width: 0px;
 }
 
+.min-w-1 {
+  min-width: 1rem;
+}
+
 .min-w-48 {
   min-width: 12rem;
 }
@@ -3820,6 +3824,16 @@ select {
 .transform-none {
   -webkit-transform: none;
           transform: none;
+}
+
+.translate-x-5 {
+  -webkit-transform: translateX(0px);
+  transform: translateX(0px);
+}
+
+.translate-x-5 {
+  -webkit-transform: translateX(1.25rem);
+  transform: translateX(1.25rem);
 }
 
 .rotate-90 {
