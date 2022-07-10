@@ -2291,6 +2291,11 @@ select {
   margin: -6rem;
 }
 
+.my-auto {
+  margin-top: auto;
+  margin-bottom: auto;
+}
+
 .my-0 {
   margin-top: 0px;
   margin-bottom: 0px;
