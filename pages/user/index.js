@@ -280,7 +280,8 @@ export default function User({
 
     var formData = new FormData();
     formData.append("username", dataState.username);
-    formData.append("password", dataState.password);
+    if(dataState.password)
+      formData.append("password", dataState.password);
     formData.append("partner_id", dataState.partner_id);
     dataState.permissions.forEach(item => {
       formData.append("permissions[]", item);
