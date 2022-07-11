@@ -204,8 +204,8 @@ export default function User({
       setDataState({
         id: user.id,
         username: user.username,
-        email: user.email,
-        password: user.password,
+        email: user.email ?? '',
+        password: user.password ?? '',
         partner_id: user?.partner?.id || user.partner_id,
         permissions: user.permissions?.map(permission => permission.id),
       })
