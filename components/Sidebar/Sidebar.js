@@ -113,16 +113,34 @@ export default function Sidebar() {
 
               <MenuItem name="Dashboard" pathname="/"/>
 
+              <li className="items-center">
+                <div className="inline-flex justify-between w-full cursor-pointer" onClick={() => setIsMenuOpen({...isMenuOpen, userManagement:!isMenuOpen.userManagement})} >
+                  <span className="text-xs uppercase py-3 font-bold block text-blueGray-700 ">User Management</span>
+                  {/* <span className="text-xs uppercase py-3 font-bold block text-blueGray-700 ">^</span> */}
+                  <svg sidebar-toggle-item="" className="w-6 h-6 my-auto" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"></path></svg>
+                </div>
+                <ul className={`${!isMenuOpen.userManagement && 'hidden'} ml-2 md:flex-col md:min-w-full flex flex-col list-none`}>
+                  {checkPermission(user, 'read user') && 
+                    <MenuItem name="User" pathname="/user"/>
+                  }              
+                  {checkPermission(user, 'read role') && 
+                    <MenuItem name="Role" pathname="/role"/>
+                  }    
+                  {checkPermission(user, 'read privilege') && 
+                    <MenuItem name="Privilege" pathname="/privilege"/>
+                  }   
+                  {checkPermission(user, 'read partner') && 
+                    <MenuItem name="Partner" pathname="/partner"/>
+                  }  
+                  {checkPermission(user, 'read customer') && 
+                    <MenuItem name="Customer" pathname="/customer"/>
+                  }      
+                </ul>
+              </li>
               
               {checkPermission(user, 'read news') && 
                 <MenuItem name="News" pathname="/news"/>
               }     
-              {checkPermission(user, 'read role') && 
-                <MenuItem name="Role" pathname="/role"/>
-              }    
-              {checkPermission(user, 'read privilege') && 
-                <MenuItem name="Privilege" pathname="/privilege"/>
-              }   
 
               <li className="items-center">
                 <div className="inline-flex justify-between w-full cursor-pointer" onClick={() => setIsMenuOpen({...isMenuOpen, partner:!isMenuOpen.partner})} >
@@ -193,25 +211,6 @@ export default function Sidebar() {
                   {checkPermission(user, 'read membership') && 
                     <MenuItem name="Membership" pathname="/transaction-membership"/>
                   }  
-                </ul>
-              </li>
-
-              <li className="items-center">
-                <div className="inline-flex justify-between w-full cursor-pointer" onClick={() => setIsMenuOpen({...isMenuOpen, userManagement:!isMenuOpen.userManagement})} >
-                  <span className="text-xs uppercase py-3 font-bold block text-blueGray-700 ">User Management</span>
-                  {/* <span className="text-xs uppercase py-3 font-bold block text-blueGray-700 ">^</span> */}
-                  <svg sidebar-toggle-item="" className="w-6 h-6 my-auto" fill="currentColor" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd"></path></svg>
-                </div>
-                <ul className={`${!isMenuOpen.userManagement && 'hidden'} ml-2 md:flex-col md:min-w-full flex flex-col list-none`}>
-                  {checkPermission(user, 'read user') && 
-                    <MenuItem name="User" pathname="/user"/>
-                  }              
-                  {checkPermission(user, 'read partner') && 
-                    <MenuItem name="Partner" pathname="/partner"/>
-                  }  
-                  {checkPermission(user, 'read customer') && 
-                    <MenuItem name="Customer" pathname="/customer"/>
-                  }      
                 </ul>
               </li>
 
