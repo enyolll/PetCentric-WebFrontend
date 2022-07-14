@@ -8,7 +8,7 @@ import React from "react";
 export default function PageChange(props) {
   return (
     <div>
-      <div className="fixed w-1 h-1 z-40" style={{ right:'40px', top: '10px' }}>
+      <div className="fixed w-1 h-1 z-40 inset-x-1/2" style={{ right:'50%', top: '10px' }}>
         <i className="fas fa-circle-notch animate-spin text-secondary  mx-auto text-3xl md:text-white "></i>
       </div>
       {/* <div

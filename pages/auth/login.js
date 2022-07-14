@@ -5,15 +5,16 @@ import {setCookie} from 'nookies'
 // layout for page
 
 import Auth from "layouts/Auth.js";
-import router from "next/router";
+import Router from "next/router";
 import Button from "components/Atoms/Button";
+import InputPasswordGroups from "components/Input/InputPasswordGroup";
 
 export default function Login() {
 
   const [data, setData] = useState({
     username: '',
-    // email: '',
-    password: ''
+    password: '',
+    remember_me: '',
   })
 
   const [errors, setErrors] = useState('');
@@ -37,6 +38,7 @@ export default function Login() {
     const formData = new FormData();
     formData.append('username', data.username)
     formData.append('password', data.password)
+    formData.append('remember_me', data.remember_me)
 
     await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/login`, {
       method: 'POST',
@@ -52,7 +54,8 @@ export default function Login() {
           // httpOnly: true,
           path: '/',
         })
-        router.push('/');
+        // Router.push('/');
+        window.location.pathname = '/' 
       }
     })
     // .catch(err => {
@@ -99,7 +102,7 @@ export default function Login() {
                 <div className="text-center text-red-500 my-4">
                 {errors && (<span>{errors}</span>)}
                 </div>
-                <form onSubmit={handleSubmit}>
+                <form autoComplete="off" onSubmit={handleSubmit}>
                   <div className="relative w-full mb-3">
                     <label
                       className="block uppercase text-blueGray-600 text-xs font-bold mb-2"
@@ -113,6 +116,8 @@ export default function Login() {
                       onChange={handleChangeField}
                       className="border-0 px-3 py-3 placeholder-blueGray-300 text-blueGray-600 bg-white rounded text-sm shadow focus:outline-none focus:ring w-full ease-linear transition-all duration-150"
                       placeholder="Username"
+                      autoComplete={false}
+                      autoFocus
                     />
                   </div>
 
@@ -132,7 +137,7 @@ export default function Login() {
                     />
                   </div> */}
 
-                  <div className="relative w-full mb-3">
+                  {/* <div className="relative w-full mb-3">
                     <label
                       className="block uppercase text-blueGray-600 text-xs font-bold mb-2"
                       htmlFor="grid-password"
@@ -146,15 +151,29 @@ export default function Login() {
                       className="border-0 px-3 py-3 placeholder-blueGray-300 text-blueGray-600 bg-white rounded text-sm shadow focus:outline-none focus:ring w-full ease-linear transition-all duration-150"
                       placeholder="Password"
                     />
-                  </div>
+                  </div> */}
+                  
+                  <InputPasswordGroups
+                      name="password"
+                      label="Password"
+                      // type="password"
+                      // defaultValue={dataState.password}
+                      onChange={handleChangeField}
+                  />
                   <div>
                     <label className="inline-flex items-center cursor-pointer">
                       <input
                         id="customCheckLogin"
                         name="remember_me"
-                        onChange={handleChangeField}
+                        // onChange={handleChangeField}
                         type="checkbox"
                         className="form-checkbox border-0 rounded text-blueGray-700 ml-1 w-5 h-5 ease-linear transition-all duration-150"
+                        onChange={e => {
+                          setData({
+                            ...data,
+                            remember_me: e.target.checked ? '1' : '0',
+                          })
+                        }}
                       />
                       <span className="ml-2 text-sm font-semibold text-blueGray-600">
                         Remember me

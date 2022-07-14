@@ -1,4 +1,4 @@
-import {useState, useEffect} from "react";
+import {useState, useEffect, useContext} from "react";
 import Admin from "layouts/Admin.js";
 import Button from "components/Atoms/Button";
 import nookies, { parseCookies } from "nookies";
@@ -8,7 +8,9 @@ import InputGroups from "components/Input/InputGroup";
 import SelectGroup from "components/Input/SelectGroup";
 import Table from "components/Table/Table";
 import TextEditorGroup from "components/Input/TextEditorGroup";
-
+import UserContext from "contexts/UserContext";
+import swal from 'sweetalert'
+import FormatDateYMD from "Utils/Date/FormatDateYMD";
 
 export async function getServerSideProps(ctx) {
   const cookies = nookies.get(ctx)
@@ -82,6 +84,10 @@ const getNewsesData = async (callback) => {
   })
 }
 
+const checkPermission = (userContext, permissionName) => {
+  return (userContext?.roles[0]?.name === 'Super Admin' || userContext?.permissions.map(item => item.name).includes(permissionName))
+}
+
 
 const columnsTable = [
   {name: 'no', text: 'No.'},
@@ -91,17 +97,19 @@ const columnsTable = [
   // {name: 'status', text: 'Status'},
   {name: 'photo', text: 'Photo', render: item => (
     <a target="_blank" rel="noreferrer" href={item.photo}>
-      <img src={item.photo} alt={item.news_name} className="w-full"/>
+      <img src={item.photo} alt={item.news_name} className="h-12 mx-auto"/>
     </a>
   )},
-  // {name: 'certificate', text: 'Certificate'},
-  {name: 'created_at', text: 'Created At', render: item => (new Date(item.created_at)).toLocaleDateString()},
+  {name: 'highlight', text: 'Highlight'},
+  {name: 'created_at', text: 'Created At', render: item => FormatDateYMD(item.created_at)},
 ]
 export default function News({
   partnerOptions,
   ...props
 }) {
   const color = "light"
+
+  const user = useContext(UserContext)
 
   const [newses, setNewses] = useState([])
   const [modalCreateIsOpen, setModalCreateIsOpen] = useState(false);
@@ -117,10 +125,29 @@ export default function News({
   });
   const [error, setError] = useState('')
   const [isLoading, setIsLoading] = useState(false);
+  
+  const [ImagePreview, setImagePreview] = useState();
+
+  useEffect(() => {
+    
+    if(typeof dataState.photo === 'object'){
+      const objectUrl = window.URL.createObjectURL(dataState.photo)
+      // create the preview
+      setImagePreview(objectUrl)
+      // free memory when ever this component is unmounted
+      return () => window.URL.revokeObjectURL(objectUrl)
+    }
+
+  }, [dataState])
 
   useEffect(() => {
     updateNewsesData()
   }, []);
+
+  useEffect(() => {
+    if(modalCreateIsOpen || modalEditIsOpen)
+      setError('')
+  }, [modalCreateIsOpen, modalEditIsOpen])
 
   const updateNewsesData = () => {
     getNewsesData((data) => {
@@ -188,6 +215,7 @@ export default function News({
             console.log('success')
             setModalCreateIsOpen(false)
           }else{
+            document?.querySelector('div[type=modal]')?.scrollIntoView({behavior: "smooth"})// window.scroll(0,0)
             setError(res.msg)
             if(res.code === 401){
               router.push('/auth/login')
@@ -234,6 +262,45 @@ export default function News({
           console.log('success')
           setModalEditIsOpen(false)
         }else{
+          document?.querySelector('div[type=modal]')?.scrollIntoView({behavior: "smooth"})// window.scroll(0,0)
+          setError(res.msg)
+          if(res.code === 401){
+            router.push('/auth/login')
+          }
+        }
+    })
+    .finally(() => {
+      setIsLoading(false)
+    })
+}
+
+  const handleHighlight = async (e, item)  => {
+    e.preventDefault()
+    
+    setIsLoading(true)
+    setError('')
+
+    const cookies = parseCookies()
+    // console.log(cookies)
+
+    var formData = new FormData();
+    formData.append("highlight", Number(!item.highlight));
+
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/news/${item.id}`,{
+        method: 'POST',
+        body: formData,
+        headers: {
+            accept: 'application/json',
+            authorization: 'Bearer ' + cookies.token,
+        }
+    })
+    .then(res => res.json())
+    .then(res => {
+        if(res.code === 200){
+          updateNewsesData()
+          console.log('success')
+          setModalEditIsOpen(false)
+        }else{
           setError(res.msg)
           if(res.code === 401){
             router.push('/auth/login')
@@ -247,10 +314,38 @@ export default function News({
 
 
 
+
+  const handleDeleteConfirmation = (id) => {
+    swal({
+      title: "Are you sure?",
+      text: "Once deleted, you will not be able to recover this data!",
+      icon: "warning",
+      buttons: true,
+      dangerMode: true,
+    })
+    .then(async (willDelete) => {
+      if (willDelete) {
+        try {
+          const deletedUser = await handleDelete(id)
+          // console.log(await deletedUser)
+          swal("Poof! Your data has been deleted!", {
+            icon: "success",
+          });
+        } catch (error) {
+          console.error(error)
+          swal("Oops! Something wrong with our server!", {
+            icon: "warning",
+          });
+        }
+      } else {
+        swal("Your data is safe!");
+      }
+    });
+
+  }
+
+
   const handleDelete = async(id)  => {
-    if(!window.confirm("Are you sure yo want to delete"))
-      return 0
-      
     const cookies = parseCookies()
 
     const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/news/${id}`,{
@@ -259,7 +354,12 @@ export default function News({
             authorization: 'Bearer ' + cookies.token,
         }
     })
-    .then(res => res.json())
+    .then(res => {
+      console.log(res.status)
+      if(res.status !== 200)
+        throw Error
+      return res.json()
+    })
     .then(res => {
         if(res.code === 200){
           updateNewsesData()
@@ -298,11 +398,13 @@ export default function News({
                     News Data
                   </h3>
                   <div className="">
-                    <Button
-                      onClick={() => setModalCreateIsOpen(true)}
-                      >
-                      Create
-                    </Button>
+                    {checkPermission(user, 'create news') && 
+                      <Button
+                        onClick={() => setModalCreateIsOpen(true)}
+                        >
+                        Create
+                      </Button>
+                    }
                     {/* <Link href="/news/create">
                       <Button>Create</Button>
                     </Link> */}
@@ -310,15 +412,30 @@ export default function News({
                 </div>
               </div>
             </div>
-            <div className="block w-full overflow-x-auto">
+            <div className="relative w-full">
 
               <hr />
               <Table
                 columns={columnsTable}
                 rows={newses}
                 setRows={setNewses}
-                onEditCallback={(item) => openEditModal(item)}
-                onDeleteCallback={(itemId) => handleDelete(itemId)}
+                onEditCallback={checkPermission(user, 'edit news') 
+                    ? (item) =>  router.push(`/news/${item.id}/edit`)//openEditModal(item) 
+                    : undefined
+                  }
+                onDeleteCallback={checkPermission(user, 'delete news')
+                    ? (itemId) => handleDeleteConfirmation(itemId)
+                    : undefined
+                  }
+                otherRawAction={checkPermission(user, 'edit news') 
+                  ? item => [
+                    <button
+                      onClick={e  => handleHighlight(e, item)}
+                      className={`${item.highlight ? 'bg-emerald-400' : 'bg-blueGray-400'} text-white active:bg-blueGray-600 text-sm font-bold uppercase px-2 py-1 rounded shadow  mr-1 my-auto  ease-linear transition-all duration-150`}
+                    ><i className="fas fa-lightbulb"></i></button>
+                  ]
+                  : undefined
+                }
               />
             </div>
           </div>
@@ -335,17 +452,17 @@ export default function News({
         <div className="text-center text-red-500">
           {error && (<span>{error}</span>)}
           </div>
-        <form onSubmit={handleSubmitCreate} className="">
+        <form autoComplete="off" onSubmit={handleSubmitCreate} className="">
           <InputGroups
                 name="title"
-                label="Title"
+                label="Title *"
                 placeholder="News Title"
                 onChange={handleChangeField}
                 required
                 autoFocus
             />
             <TextEditorGroup
-              label='Description'
+              label='Description *'
               name='description'
               placeholder='News Description'
               // handleChangeField={(e) => handleChangeField(e)}
@@ -359,15 +476,16 @@ export default function News({
             />
             <InputGroups
                 name="start_date"
-                label="Start Date"
+                label="Start Date *"
                 type="datetime-local"
                 // defaultValue={dataState.start_date}
                 placeholder="News Certificate"
                 onChange={handleChangeField}
+                required
             />
             <InputGroups
                 name="end_date"
-                label="End Date"
+                label="End Date *"
                 type="datetime-local"
                 // defaultValue={dataState.end_date}
                 placeholder="News Certificate"
@@ -376,7 +494,7 @@ export default function News({
             />
             <InputGroups
                 name="photo"
-                label="Photo"
+                label="Photo *"
                 type="file"
                 // defaultValue={dataState.photo}
                 placeholder="News Photo"
@@ -388,6 +506,16 @@ export default function News({
                 }}
                 required
             />
+            
+            {dataState.photo && (
+              <a target="_blank" rel="noreferrer" href={dataState.photo}>
+                {typeof dataState.photo === 'object' ? (
+                  <img src={ImagePreview} className="h-24" alt={dataState.news_name}/>
+                ):(
+                  <img src={dataState.photo} className="h-24" alt={dataState.news_name}/>
+                )}
+              </a>
+            )}
             <Button 
               type="submit"
               disabled={isLoading}  
@@ -407,10 +535,10 @@ export default function News({
         <div className="text-center text-red-500">
           {error && (<span>{error}</span>)}
           </div>
-        <form onSubmit={handleSubmitEdit} className="">
+        <form autoComplete="off" onSubmit={handleSubmitEdit} className="">
             <InputGroups
                 name="title"
-                label="Title"
+                label="Title *"
                 defaultValue={dataState.title}
                 placeholder="News Title"
                 onChange={handleChangeField}
@@ -418,7 +546,7 @@ export default function News({
                 autoFocus
             />    
             <TextEditorGroup
-              label='Description'
+              label='Description *'
               name='description'
               placeholder='Membership Description'
               // handleChangeField={(e) => handleChangeField(e)}
@@ -433,7 +561,7 @@ export default function News({
             />     
             <InputGroups
                 name="start_date"
-                label="Start Date"
+                label="Start Date *"
                 type="datetime-local"
                 defaultValue={dataState.start_date}
                 onChange={handleChangeField}
@@ -441,7 +569,7 @@ export default function News({
             />
             <InputGroups
                 name="end_date"
-                label="End Date"
+                label="End Date *"
                 type="datetime-local"
                 defaultValue={dataState.end_date}
                 onChange={handleChangeField}
@@ -462,7 +590,11 @@ export default function News({
             />
             {dataState.photo && (
               <a target="_blank" rel="noreferrer" href={dataState.photo}>
-                <img src={dataState.photo} className="h-24" alt={dataState.news_name}/>
+                {typeof dataState.photo === 'object' ? (
+                  <img src={ImagePreview} className="h-24" alt={dataState.news_name}/>
+                ):(
+                  <img src={dataState.photo} className="h-24" alt={dataState.news_name}/>
+                )}
               </a>
             )}
 

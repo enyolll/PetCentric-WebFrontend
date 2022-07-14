@@ -1,4 +1,4 @@
-import {useState, useEffect} from "react";
+import {useState, useEffect, useContext} from "react";
 import Admin from "layouts/Admin.js";
 import Button from "components/Atoms/Button";
 import nookies, { parseCookies } from "nookies";
@@ -7,6 +7,9 @@ import RegularModal from "components/Modal/RegularModal";
 import InputGroups from "components/Input/InputGroup";
 import SelectGroup from "components/Input/SelectGroup";
 import Table from "components/Table/Table";
+import UserContext from "contexts/UserContext";
+import swal from 'sweetalert'
+import FormatDateYMD from "Utils/Date/FormatDateYMD";
 
 
 export async function getServerSideProps(ctx) {
@@ -78,18 +81,24 @@ const getBreedsData = async (callback) => {
   })
 }
 
+const checkPermission = (userContext, permissionName) => {
+  return (userContext?.roles[0]?.name === 'Super Admin' || userContext?.permissions.map(item => item.name).includes(permissionName))
+}
+
 
 const columnsTable = [
   {name: 'no', text: 'No.'},
   {name: 'breed_name', text: 'Name'},
-  {name: 'pet_category.type', text: 'Category'},
-  {name: 'created_at', text: 'Created At', render: item => (new Date(item.created_at)).toLocaleDateString()},
+  {name: 'pet_category?.type', text: 'Category'},
+  {name: 'created_at', text: 'Created At', render: item => FormatDateYMD(item.created_at)},
 ]
 export default function Breed({
   petCategoryOptions,
   ...props
 }) {
   const color = "light"
+
+  const user = useContext(UserContext)
 
   const [breeds, setBreeds] = useState([])
   const [modalCreateIsOpen, setModalCreateIsOpen] = useState(false);
@@ -105,6 +114,11 @@ export default function Breed({
   useEffect(() => {
     updateBreedsData()
   }, []);
+
+  useEffect(() => {
+    if(modalCreateIsOpen || modalEditIsOpen)
+      setError('')
+  }, [modalCreateIsOpen, modalEditIsOpen])
 
   const updateBreedsData = () => {
     getBreedsData((data) => {
@@ -158,6 +172,7 @@ export default function Breed({
             console.log('success')
             setModalCreateIsOpen(false)
           }else{
+            document?.querySelector('div[type=modal]')?.scrollIntoView({behavior: "smooth"})// window.scroll(0,0)
             setError(res.msg)
             if(res.code === 401){
               router.push('/auth/login')
@@ -198,6 +213,7 @@ export default function Breed({
           console.log('success')
           setModalEditIsOpen(false)
         }else{
+          document?.querySelector('div[type=modal]')?.scrollIntoView({behavior: "smooth"})// window.scroll(0,0)
           setError(res.msg)
           if(res.code === 401){
             router.push('/auth/login')
@@ -211,9 +227,38 @@ export default function Breed({
 
 
 
+  const handleDeleteConfirmation = (id) => {
+    swal({
+      title: "Are you sure?",
+      text: "Once deleted, you will not be able to recover this data!",
+      icon: "warning",
+      buttons: true,
+      dangerMode: true,
+    })
+    .then(async (willDelete) => {
+      if (willDelete) {
+        try {
+          const deletedUser = await handleDelete(id)
+          // console.log(await deletedUser)
+          swal("Poof! Your data has been deleted!", {
+            icon: "success",
+          });
+        } catch (error) {
+          console.error(error)
+          swal("Oops! Something wrong with our server!", {
+            icon: "warning",
+          });
+        }
+      } else {
+        swal("Your data is safe!");
+      }
+    });
+
+  }
+
+
+
   const handleDelete = async(id)  => {
-    if(!window.confirm("Are you sure yo want to delete"))
-      return 0
 
     const cookies = parseCookies()
 
@@ -223,7 +268,12 @@ export default function Breed({
             authorization: 'Bearer ' + cookies.token,
         }
     })
-    .then(res => res.json())
+    .then(res => {
+      console.log(res.status)
+      if(res.status !== 200)
+        throw Error
+      return res.json()
+    })
     .then(res => {
         if(res.code === 200){
           updateBreedsData()
@@ -262,27 +312,35 @@ export default function Breed({
                     Breed Data
                   </h3>
                   <div className="">
-                    <Button
-                      onClick={() => setModalCreateIsOpen(true)}
-                      >
-                      Create
-                    </Button>
-                    {/* <Link href="/breed/create">
-                      <Button>Create</Button>
-                    </Link> */}
+                    {checkPermission(user, 'create breed') && 
+                      <Button
+                        onClick={() => setModalCreateIsOpen(true)}
+                        >
+                        Create
+                      </Button>
+                    }
+                      {/* <Link href="/breed/create">
+                        <Button>Create</Button>
+                      </Link> */}
                   </div>
                 </div>
               </div>
             </div>
-            <div className="block w-full overflow-x-auto">
+            <div className="relative w-full">
 
               <hr />
               <Table
                 columns={columnsTable}
                 rows={breeds}
                 setRows={setBreeds}
-                onEditCallback={(item) => openEditModal(item)}
-                onDeleteCallback={(itemId) => handleDelete(itemId)}
+                onEditCallback={checkPermission(user, 'edit breed') 
+                    ? (item) =>  openEditModal(item) 
+                    : undefined
+                  }
+                onDeleteCallback={checkPermission(user, 'delete breed')
+                    ? (itemId) => handleDeleteConfirmation(itemId)
+                    : undefined
+                  }
               />
             </div>
           </div>
@@ -299,7 +357,7 @@ export default function Breed({
         <div className="text-center text-red-500">
           {error && (<span>{error}</span>)}
           </div>
-        <form onSubmit={handleSubmitCreate} className="">
+        <form autoComplete="off" onSubmit={handleSubmitCreate} className="">
         <InputGroups
                 name="breed_name"
                 label="Name"
@@ -339,7 +397,7 @@ export default function Breed({
         <div className="text-center text-red-500">
           {error && (<span>{error}</span>)}
           </div>
-        <form onSubmit={handleSubmitEdit} className="">
+        <form autoComplete="off" onSubmit={handleSubmitEdit} className="">
             <InputGroups
                 name="breed_name"
                 label="Name"

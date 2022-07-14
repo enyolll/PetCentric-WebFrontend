@@ -1,4 +1,4 @@
-import {useState, useEffect} from "react";
+import {useState, useEffect, useContext} from "react";
 import Admin from "layouts/Admin.js";
 import Button from "components/Atoms/Button";
 import { parseCookies } from "nookies";
@@ -7,6 +7,9 @@ import RegularModal from "components/Modal/RegularModal";
 import InputGroups from "components/Input/InputGroup";
 import SelectGroup from "components/Input/SelectGroup";
 import Table from "components/Table/Table";
+import UserContext from "contexts/UserContext";
+import swal from 'sweetalert'
+import FormatDateYMD from "Utils/Date/FormatDateYMD";
 
 
 
@@ -43,15 +46,21 @@ const getCitiesData = async (callback) => {
 }
 
 
+const checkPermission = (userContext, permissionName) => {
+  return (userContext?.roles[0]?.name === 'Super Admin' || userContext?.permissions.map(item => item.name).includes(permissionName))
+}
+
 
 const columnsTable = [
   {name: 'no', text: 'No.'},
   {name: 'health_status', text: 'Name'},
-  {name: 'created_at', text: 'Created At', render: item => (new Date(item.created_at)).toLocaleDateString()},
+  {name: 'created_at', text: 'Created At', render: item => FormatDateYMD(item.created_at)},
 ]
 
 export default function HealthStatus() {
   const color = "light"
+
+  const user = useContext(UserContext)
 
   const [healthStatuses, setHealthStatuses] = useState([])
   const [modalCreateIsOpen, setModalCreateIsOpen] = useState(false);
@@ -66,6 +75,11 @@ export default function HealthStatus() {
   useEffect(() => {
     updateServiceData()
   }, []);
+
+  useEffect(() => {
+    if(modalCreateIsOpen || modalEditIsOpen)
+      setError('')
+  }, [modalCreateIsOpen, modalEditIsOpen])
 
   const updateServiceData = () => {
     getCitiesData((data) => {
@@ -117,6 +131,7 @@ export default function HealthStatus() {
             console.log('success')
             setModalCreateIsOpen(false)
           }else{
+            document?.querySelector('div[type=modal]')?.scrollIntoView({behavior: "smooth"})// window.scroll(0,0)
             setError(res.msg)
             if(res.code === 401){
               router.push('/auth/login')
@@ -156,6 +171,7 @@ export default function HealthStatus() {
           console.log('success')
           setModalEditIsOpen(false)
         }else{
+          document?.querySelector('div[type=modal]')?.scrollIntoView({behavior: "smooth"})// window.scroll(0,0)
           setError(res.msg)
           if(res.code === 401){
             router.push('/auth/login')
@@ -169,9 +185,38 @@ export default function HealthStatus() {
 
 
 
+  const handleDeleteConfirmation = (id) => {
+    swal({
+      title: "Are you sure?",
+      text: "Once deleted, you will not be able to recover this data!",
+      icon: "warning",
+      buttons: true,
+      dangerMode: true,
+    })
+    .then(async (willDelete) => {
+      if (willDelete) {
+        try {
+          const deletedUser = await handleDelete(id)
+          // console.log(await deletedUser)
+          swal("Poof! Your data has been deleted!", {
+            icon: "success",
+          });
+        } catch (error) {
+          console.error(error)
+          swal("Oops! Something wrong with our server!", {
+            icon: "warning",
+          });
+        }
+      } else {
+        swal("Your data is safe!");
+      }
+    });
+
+  }
+
+
+
   const handleDelete = async(id)  => {
-    if(!window.confirm("Are you sure yo want to delete"))
-      return 0
       
     const cookies = parseCookies()
 
@@ -181,7 +226,12 @@ export default function HealthStatus() {
             authorization: 'Bearer ' + cookies.token,
         }
     })
-    .then(res => res.json())
+    .then(res => {
+      console.log(res.status)
+      if(res.status !== 200)
+        throw Error
+      return res.json()
+    })
     .then(res => {
         if(res.code === 200){
           updateServiceData()
@@ -220,11 +270,13 @@ export default function HealthStatus() {
                     Health Status Data
                   </h3>
                   <div className="">
-                    <Button
-                      onClick={() => setModalCreateIsOpen(true)}
-                      >
-                      Create
-                    </Button>
+                    {checkPermission(user, 'create health status') && 
+                      <Button
+                        onClick={() => setModalCreateIsOpen(true)}
+                        >
+                        Create
+                      </Button>
+                    }
                     {/* <Link href="/pet_health/create">
                       <Button>Create</Button>
                     </Link> */}
@@ -232,7 +284,7 @@ export default function HealthStatus() {
                 </div>
               </div>
             </div>
-            <div className="block w-full overflow-x-auto">
+            <div className="relative w-full">
 
               <hr />
               {/* Projects table */}
@@ -240,8 +292,14 @@ export default function HealthStatus() {
                 columns={columnsTable}
                 rows={healthStatuses}
                 setRows={setHealthStatuses}
-                onEditCallback={(item) => openEditModal(item)}
-                onDeleteCallback={(itemId) => handleDelete(itemId)}
+                onEditCallback={checkPermission(user, 'edit health status') 
+                    ? (item) =>  openEditModal(item) 
+                    : undefined
+                  }
+                onDeleteCallback={checkPermission(user, 'delete health status')
+                    ? (itemId) => handleDeleteConfirmation(itemId)
+                    : undefined
+                  }
               />
             </div>
           </div>
@@ -258,7 +316,7 @@ export default function HealthStatus() {
         <div className="text-center text-red-500">
           {error && (<span>{error}</span>)}
           </div>
-        <form onSubmit={handleSubmitCreate} className="">
+        <form autoComplete="off" onSubmit={handleSubmitCreate} className="">
             <InputGroups
                 name="health_status"
                 label="Name"
@@ -287,7 +345,7 @@ export default function HealthStatus() {
         <div className="text-center text-red-500">
           {error && (<span>{error}</span>)}
           </div>
-        <form onSubmit={handleSubmitEdit} className="">
+        <form autoComplete="off" onSubmit={handleSubmitEdit} className="">
             <InputGroups
                 name="health_status"
                 label="Name"

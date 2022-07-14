@@ -120,7 +120,7 @@ export default function ServiceEdit({data}) {
                 </div>
               </div>
             </div>
-            <div className="block w-full overflow-x-auto">
+            <div className="relative w-full">
               <hr />
 
               {/* form */}
@@ -128,7 +128,7 @@ export default function ServiceEdit({data}) {
               <div className="text-center text-red-500 my-4">
                 {error && (<span>{error}</span>)}
                 </div>
-              <form onSubmit={handleSubmit} className="p-4 ">
+              <form autoComplete="off" onSubmit={handleSubmit} className="p-4 ">
                   <InputGroups
                       name="service_name"
                       label="Name"

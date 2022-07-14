@@ -1,4 +1,4 @@
-import {useState, useEffect} from "react";
+import {useState, useEffect, useContext} from "react";
 import Admin from "layouts/Admin.js";
 import Button from "components/Atoms/Button";
 import nookies, { parseCookies } from "nookies";
@@ -6,6 +6,9 @@ import router from "next/router";
 import RegularModal from "components/Modal/RegularModal";
 import InputGroups from "components/Input/InputGroup";
 import SelectGroup from "components/Input/SelectGroup";
+import UserContext from "contexts/UserContext";
+import swal from 'sweetalert'
+
 import Table from "components/Table/Table";
 import TextEditorGroup from "components/Input/TextEditorGroup";
 import NumberFormat from 'react-number-format';
@@ -16,6 +19,7 @@ import InputNumberFormatGroups from "components/Input/InputNumberFormatGroup";
 // 	ssr: false,
 // 	loading: () => <p>Loading ...</p>,
 // })
+import FormatDateYMD from "Utils/Date/FormatDateYMD";
 
 export async function getServerSideProps(ctx) {
   const cookies = nookies.get(ctx)
@@ -86,6 +90,12 @@ const getMembershipsData = async (callback) => {
   })
 }
 
+
+const checkPermission = (userContext, permissionName) => {
+  return (userContext?.roles[0]?.name === 'Super Admin' || userContext?.permissions.map(item => item.name).includes(permissionName))
+}
+
+
 const columnsTable = [
   {name: 'no', text: 'No.'},
   {name: 'title', text: 'Title'},
@@ -94,11 +104,13 @@ const columnsTable = [
   {name: 'day', text: 'Day'},
   {name: 'pet_category?.type', text: 'Category'},
   {name: 'weight_category', text: 'Weight Category'},
-  {name: 'created_at', text: 'Created At', render: item => (new Date(item.created_at)).toLocaleDateString()},
+  {name: 'created_at', text: 'Created At', render: item => FormatDateYMD(item.created_at)},
 ]
 export default function Membership({ petCategoryOptions }) {
   const color = "light"
 
+  const user = useContext(UserContext)
+  console.log('user', user)
   const [memberships, setMemberships] = useState([])
   const [modalCreateIsOpen, setModalCreateIsOpen] = useState(false);
   const [modalEditIsOpen, setModalEditIsOpen] = useState(false);
@@ -115,6 +127,26 @@ export default function Membership({ petCategoryOptions }) {
   });
   const [error, setError] = useState('')
   const [isLoading, setIsLoading] = useState(false);
+  
+  
+  const [ImagePreview, setImagePreview] = useState();
+
+  useEffect(() => {
+    
+    if(typeof dataState.image === 'object'){
+      const objectUrl = window.URL.createObjectURL(dataState.image)
+      // create the preview
+      setImagePreview(objectUrl)
+      // free memory when ever this component is unmounted
+      return () => window.URL.revokeObjectURL(objectUrl)
+    }
+
+  }, [dataState])
+
+  useEffect(() => {
+    if(modalCreateIsOpen || modalEditIsOpen)
+      setError('')
+  }, [modalCreateIsOpen, modalEditIsOpen])
 
   useEffect(() => {
     updateMembershipData()
@@ -184,6 +216,7 @@ export default function Membership({ petCategoryOptions }) {
             console.log('success')
             setModalCreateIsOpen(false)
           }else{
+            document?.querySelector('div[type=modal]')?.scrollIntoView({behavior: "smooth"})// window.scroll(0,0)
             setError(res.msg)
             if(res.code === 401){
               router.push('/auth/login')
@@ -231,6 +264,7 @@ export default function Membership({ petCategoryOptions }) {
           console.log('success')
           setModalEditIsOpen(false)
         }else{
+          document?.querySelector('div[type=modal]')?.scrollIntoView({behavior: "smooth"})// window.scroll(0,0)
           setError(res.msg)
           if(res.code === 401){
             router.push('/auth/login')
@@ -244,9 +278,38 @@ export default function Membership({ petCategoryOptions }) {
 
 
 
+
+  const handleDeleteConfirmation = (id) => {
+    swal({
+      title: "Are you sure?",
+      text: "Once deleted, you will not be able to recover this data!",
+      icon: "warning",
+      buttons: true,
+      dangerMode: true,
+    })
+    .then(async (willDelete) => {
+      if (willDelete) {
+        try {
+          const deletedUser = await handleDelete(id)
+          // console.log(await deletedUser)
+          swal("Poof! Your data has been deleted!", {
+            icon: "success",
+          });
+        } catch (error) {
+          console.error(error)
+          swal("Oops! Something wrong with our server!", {
+            icon: "warning",
+          });
+        }
+      } else {
+        swal("Your data is safe!");
+      }
+    });
+
+  }
+
+
   const handleDelete = async(id)  => {
-    if(!window.confirm("Are you sure yo want to delete"))
-      return 0
 
     const cookies = parseCookies()
 
@@ -256,7 +319,12 @@ export default function Membership({ petCategoryOptions }) {
             authorization: 'Bearer ' + cookies.token,
         }
     })
-    .then(res => res.json())
+    .then(res => {
+      console.log(res.status)
+      if(res.status !== 200)
+        throw Error
+      return res.json()
+    })
     .then(res => {
         if(res.code === 200){
           updateMembershipData()
@@ -295,11 +363,13 @@ export default function Membership({ petCategoryOptions }) {
                     Membership Data
                   </h3>
                   <div className="">
-                    <Button
-                      onClick={() => setModalCreateIsOpen(true)}
-                      >
-                      Create
-                    </Button>
+                    {checkPermission(user, 'create memberships') && 
+                      <Button
+                        onClick={() => setModalCreateIsOpen(true)}
+                        >
+                        Create
+                      </Button>
+                    }
                     {/* <Link href="/membership/create">
                       <Button>Create</Button>
                     </Link> */}
@@ -307,7 +377,7 @@ export default function Membership({ petCategoryOptions }) {
                 </div>
               </div>
             </div>
-            <div className="block w-full overflow-x-auto">
+            <div className="relative w-full">
 
               <hr />
               {/* Projects table */}
@@ -315,8 +385,14 @@ export default function Membership({ petCategoryOptions }) {
                 columns={columnsTable}
                 rows={memberships}
                 setRows={setMemberships}
-                onEditCallback={(item) => openEditModal(item)}
-                onDeleteCallback={(itemId) => handleDelete(itemId)}
+                onEditCallback={checkPermission(user, 'edit memberships') 
+                    ? (item) =>  router.push(`/membership/${item.id}/edit`)//openEditModal(item) 
+                    : undefined
+                  }
+                onDeleteCallback={checkPermission(user, 'delete memberships')
+                    ? (itemId) => handleDeleteConfirmation(itemId)
+                    : undefined
+                  }
               />
             </div>
           </div>
@@ -333,10 +409,10 @@ export default function Membership({ petCategoryOptions }) {
         <div className="text-center text-red-500">
           {error && (<span>{error}</span>)}
           </div>
-        <form onSubmit={handleSubmitCreate} className="">
+        <form autoComplete="off" onSubmit={handleSubmitCreate} className="">
           <InputGroups
               name="title"
-              label="Title"
+              label="Title *"
               placeholder="Membership Title"
               onChange={handleChangeField}
               required
@@ -355,7 +431,7 @@ export default function Membership({ petCategoryOptions }) {
             }}
           />
           <InputNumberFormatGroups
-            label="Price"
+            label="Price *"
             name="price"
             thousandSeparator={true}
             prefix="Rp. "
@@ -372,7 +448,7 @@ export default function Membership({ petCategoryOptions }) {
           <InputGroups
               name="day"
               type="number"
-              label="Day"
+              label="Day *"
               placeholder="Membership Day"
               onChange={handleChangeField}
               required
@@ -380,13 +456,13 @@ export default function Membership({ petCategoryOptions }) {
           <InputGroups
               name="point"
               type="number"
-              label="Point"
+              label="Point *"
               placeholder="Membership Point"
               onChange={handleChangeField}
               required
           />
           <SelectGroup
-            label="Category"
+            label="Category *"
             name="pet_category_id"
             options={petCategoryOptions}
             onChange={option => {
@@ -399,7 +475,7 @@ export default function Membership({ petCategoryOptions }) {
           <InputGroups
               name="weight_category"
               type="text"
-              label="Weight Category"
+              label="Weight Category *"
               placeholder="Membership Weight Category"
               onChange={handleChangeField}
               required
@@ -409,7 +485,7 @@ export default function Membership({ petCategoryOptions }) {
               name="image"
               label="Image"
               type="file"
-              // defaultValue={dataState.photo}
+              // defaultValue={dataState.image}
               placeholder="Membership Image"
               onChange={(e) => {
                 setDataState({
@@ -418,6 +494,15 @@ export default function Membership({ petCategoryOptions }) {
                 })
               }}
           />
+          {dataState.image && (
+              <a target="_blank" rel="noreferrer" href={dataState.image}>
+                {typeof dataState.image === 'object' ? (
+                  <img src={ImagePreview} className="h-24" alt={dataState.title}/>
+                ):(
+                  <img src={dataState.image} className="h-24" alt={dataState.title}/>
+                )}
+              </a>
+            )}
           
             <Button 
               type="submit"
@@ -438,10 +523,10 @@ export default function Membership({ petCategoryOptions }) {
         <div className="text-center text-red-500">
           {error && (<span>{error}</span>)}
           </div>
-        <form onSubmit={handleSubmitEdit} className="">
+        <form autoComplete="off" onSubmit={handleSubmitEdit} className="">
           <InputGroups
               name="title"
-              label="Title"
+              label="Title *"
               placeholder="Membership Title"
               onChange={handleChangeField}
               defaultValue={dataState.title}
@@ -462,7 +547,7 @@ export default function Membership({ petCategoryOptions }) {
             }}
           />
           <InputNumberFormatGroups
-            label="Price"
+            label="Price *"
             name="price"
             thousandSeparator={true}
             prefix="Rp. "
@@ -479,7 +564,7 @@ export default function Membership({ petCategoryOptions }) {
           <InputGroups
               name="day"
               type="number"
-              label="Day"
+              label="Day *"
               placeholder="Membership Day"
               defaultValue={dataState.day}
               onChange={handleChangeField}
@@ -488,14 +573,14 @@ export default function Membership({ petCategoryOptions }) {
           <InputGroups
               name="point"
               type="number"
-              label="Point"
+              label="Point *"
               placeholder="Membership Point"
               defaultValue={dataState.point}
               onChange={handleChangeField}
               required
           />
           <SelectGroup
-            label="Category"
+            label="Category *"
             name="pet_category_id"
             options={petCategoryOptions}
             defaultValue={petCategoryOptions.find(petCategory => petCategory.value === dataState.pet_category_id)}
@@ -509,7 +594,7 @@ export default function Membership({ petCategoryOptions }) {
           <InputGroups
               name="weight_category"
               type="text"
-              label="Weight Category"
+              label="Weight Category *"
               placeholder="Membership Weight Category"
               defaultValue={dataState.weight_category}
               onChange={handleChangeField}
@@ -519,7 +604,7 @@ export default function Membership({ petCategoryOptions }) {
               name="image"
               label="Image"
               type="file"
-              // defaultValue={dataState.photo}
+              // defaultValue={dataState.image}
               placeholder="Membership Image"
               onChange={(e) => {
                 setDataState({
@@ -528,11 +613,15 @@ export default function Membership({ petCategoryOptions }) {
                 })
               }}
           />
-          {dataState.image && (
-            <a target="_blank" rel="noreferrer" href={dataState.image}>
-              <img src={dataState.image} className="h-24 mb-2" alt={dataState.title}/>
-            </a>
-          )}
+            {dataState.image && (
+              <a target="_blank" rel="noreferrer" href={dataState.image}>
+                {typeof dataState.image === 'object' ? (
+                  <img src={ImagePreview} className="h-24" alt={dataState.title}/>
+                ):(
+                  <img src={dataState.image} className="h-24" alt={dataState.title}/>
+                )}
+              </a>
+            )}
 
             <Button 
               type="submit"

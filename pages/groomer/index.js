@@ -1,4 +1,4 @@
-import {useState, useEffect} from "react";
+import {useState, useEffect, useContext} from "react";
 import Admin from "layouts/Admin.js";
 import Button from "components/Atoms/Button";
 import nookies, { parseCookies } from "nookies";
@@ -7,6 +7,9 @@ import RegularModal from "components/Modal/RegularModal";
 import InputGroups from "components/Input/InputGroup";
 import SelectGroup from "components/Input/SelectGroup";
 import Table from "components/Table/Table";
+import UserContext from "contexts/UserContext";
+import swal from 'sweetalert'
+import FormatDateYMD from "Utils/Date/FormatDateYMD";
 
 
 export async function getServerSideProps(ctx) {
@@ -81,24 +84,30 @@ const getGroomersData = async (callback) => {
   })
 }
 
+const checkPermission = (userContext, permissionName) => {
+  return (userContext?.roles[0]?.name === 'Super Admin' || userContext?.permissions.map(item => item.name).includes(permissionName))
+}
+
 
 const columnsTable = [
   {name: 'no', text: 'No.'},
   {name: 'groomer_name', text: 'Name'},
-  // {name: 'partner.partner_name', text: 'Partner'},
+  // {name: 'partner.partner_name', text: 'Partner', render: item => item.partner?.partner_name},
   {name: 'photo', text: 'Photo', render: item => (
     <a target="_blank" rel="noreferrer" href={item.photo}>
-      <img src={item.photo} alt={item.groomer_name} className="w-full"/>
+      <img src={item.photo} alt={item.groomer_name} className="h-12  mx-auto"/>
     </a>
   )},
   // {name: 'certificate', text: 'Certificate'},
-  {name: 'created_at', text: 'Created At', render: item => (new Date(item.created_at)).toLocaleDateString()},
+  {name: 'created_at', text: 'Created At', render: item => FormatDateYMD(item.created_at)},
 ]
 export default function Groomer({
   partnerOptions,
   ...props
 }) {
   const color = "light"
+
+  const user = useContext(UserContext);
 
   const [groomers, setGroomers] = useState([])
   const [modalCreateIsOpen, setModalCreateIsOpen] = useState(false);
@@ -108,14 +117,54 @@ export default function Groomer({
       groomer_name: '',
       photo: '',
       certificate: '',
-      partner_id: '',
+      partner_id: user?.partner?.id || '',
   });
   const [error, setError] = useState('')
   const [isLoading, setIsLoading] = useState(false);
 
+  
+  const [ImagePreviewPhoto, setImagePreviewPhoto] = useState();
+  const [ImagePreviewCertificate, setImagePreviewCertificate] = useState();
+
+  useEffect(() => {
+    let objectUrls = []
+    if(typeof dataState.photo === 'object'){
+      const objectUrlPhoto = window.URL.createObjectURL(dataState.photo)
+      // create the preview
+      setImagePreviewPhoto(objectUrlPhoto)
+
+      objectUrls.push(objectUrlPhoto)
+    }
+    if(typeof dataState.certificate === 'object'){
+      const objectUrlCertificate = window.URL.createObjectURL(dataState.certificate)
+      // create the preview
+      setImagePreviewCertificate(objectUrlCertificate)
+      
+      
+      objectUrls.push(objectUrlCertificate)
+      // free memory when ever this component is unmounted
+      // return () => window.URL.revokeObjectURL(objectUrlCertificate)
+    }
+    
+    // free memory when ever this component is unmounted
+    if(objectUrls.length !== 0) {
+      return () => {
+        objectUrls.forEach(item => {
+          window.URL.revokeObjectURL(item)
+        })
+      }
+    }
+
+  }, [dataState])
+
   useEffect(() => {
     updateGroomersData()
   }, []);
+
+  useEffect(() => {
+    if(modalCreateIsOpen || modalEditIsOpen)
+      setError('')
+  }, [modalCreateIsOpen, modalEditIsOpen])
 
   const updateGroomersData = () => {
     getGroomersData((data) => {
@@ -173,6 +222,7 @@ export default function Groomer({
             console.log('success')
             setModalCreateIsOpen(false)
           }else{
+            document?.querySelector('div[type=modal]')?.scrollIntoView({behavior: "smooth"})// window.scroll(0,0)
             setError(res.msg)
             if(res.code === 401){
               router.push('/auth/login')
@@ -196,9 +246,12 @@ export default function Groomer({
 
     var formData = new FormData();
     formData.append("groomer_name", dataState.groomer_name);
-    formData.append("photo", dataState.photo);
-    formData.append("certificate", dataState.certificate);
     formData.append("partner_id", dataState.partner_id);
+    
+    if(typeof dataState.certificate !== 'string')
+      formData.append("certificate", dataState.certificate);
+    if(typeof dataState.photo !== 'string')
+      formData.append("photo", dataState.photo);
 
     const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/groomer/${dataState.id}`,{
         method: 'POST',
@@ -215,6 +268,7 @@ export default function Groomer({
           console.log('success')
           setModalEditIsOpen(false)
         }else{
+          document?.querySelector('div[type=modal]')?.scrollIntoView({behavior: "smooth"})// window.scroll(0,0)
           setError(res.msg)
           if(res.code === 401){
             router.push('/auth/login')
@@ -228,9 +282,38 @@ export default function Groomer({
 
 
 
+
+  const handleDeleteConfirmation = (id) => {
+    swal({
+      title: "Are you sure?",
+      text: "Once deleted, you will not be able to recover this data!",
+      icon: "warning",
+      buttons: true,
+      dangerMode: true,
+    })
+    .then(async (willDelete) => {
+      if (willDelete) {
+        try {
+          const deletedUser = await handleDelete(id)
+          // console.log(await deletedUser)
+          swal("Poof! Your data has been deleted!", {
+            icon: "success",
+          });
+        } catch (error) {
+          console.error(error)
+          swal("Oops! Something wrong with our server!", {
+            icon: "warning",
+          });
+        }
+      } else {
+        swal("Your data is safe!");
+      }
+    });
+
+  }
+
+
   const handleDelete = async(id)  => {
-    if(!window.confirm("Are you sure yo want to delete"))
-      return 0
 
     const cookies = parseCookies()
 
@@ -240,7 +323,12 @@ export default function Groomer({
             authorization: 'Bearer ' + cookies.token,
         }
     })
-    .then(res => res.json())
+    .then(res => {
+      console.log(res.status)
+      if(res.status !== 200)
+        throw Error
+      return res.json()
+    })
     .then(res => {
         if(res.code === 200){
           updateGroomersData()
@@ -279,11 +367,13 @@ export default function Groomer({
                     Groomer Data
                   </h3>
                   <div className="">
-                    <Button
-                      onClick={() => setModalCreateIsOpen(true)}
-                      >
-                      Create
-                    </Button>
+                    {checkPermission(user, 'create groomer') && 
+                      <Button
+                        onClick={() => setModalCreateIsOpen(true)}
+                        >
+                        Create
+                      </Button>
+                    }
                     {/* <Link href="/groomer/create">
                       <Button>Create</Button>
                     </Link> */}
@@ -291,15 +381,21 @@ export default function Groomer({
                 </div>
               </div>
             </div>
-            <div className="block w-full overflow-x-auto">
+            <div className="relative w-full">
 
               <hr />
               <Table
                 columns={columnsTable}
                 rows={groomers}
                 setRows={setGroomers}
-                onEditCallback={(item) => openEditModal(item)}
-                onDeleteCallback={(itemId) => handleDelete(itemId)}
+                onEditCallback={checkPermission(user, 'edit groomer') 
+                    ? (item) =>  openEditModal(item) 
+                    : undefined
+                  }
+                onDeleteCallback={checkPermission(user, 'delete groomer')
+                    ? (itemId) => handleDeleteConfirmation(itemId)
+                    : undefined
+                  }
               />
             </div>
           </div>
@@ -316,10 +412,10 @@ export default function Groomer({
         <div className="text-center text-red-500">
           {error && (<span>{error}</span>)}
           </div>
-        <form onSubmit={handleSubmitCreate} className="">
+        <form autoComplete="off" onSubmit={handleSubmitCreate} className="">
         <InputGroups
                 name="groomer_name"
-                label="Name"
+                label="Name *"
                 placeholder="Groomer Name"
                 onChange={handleChangeField}
                 required
@@ -327,7 +423,7 @@ export default function Groomer({
             />
             <InputGroups
                 name="photo"
-                label="Photo"
+                label="Photo *"
                 type="file"
                 // defaultValue={dataState.photo}
                 placeholder="Groomer Photo"
@@ -338,9 +434,18 @@ export default function Groomer({
                   })
                 }}
             />
+            {dataState.photo && (
+              <a target="_blank" rel="noreferrer" href={dataState.photo}>
+                {typeof dataState.photo === 'object' ? (
+                  <img src={ImagePreviewPhoto} className="h-24" alt={dataState.groomer_name}/>
+                ):(
+                  <img src={dataState.photo} className="h-24" alt={dataState.groomer_name}/>
+                )}
+              </a>
+            )}
             <InputGroups
                 name="certificate"
-                label="Certificate"
+                label="Certificate *"
                 type="file"
                 // defaultValue={dataState.certificate}
                 placeholder="Groomer Certificate"
@@ -351,17 +456,28 @@ export default function Groomer({
                   })
                 }}
             />
-            <SelectGroup
-              label="Partner"
-              name="partner_id"
-              options={partnerOptions}
-              onChange={option => {
-                setDataState({
-                  ...dataState,
-                  partner_id: option.value
-                })
-              }} 
-            />
+            {dataState.certificate && (
+              <a target="_blank" rel="noreferrer" href={dataState.certificate}>
+                {typeof dataState.certificate === 'object' ? (
+                  <img src={ImagePreviewCertificate} className="h-24" alt={dataState.groomer_name}/>
+                ):(
+                  <img src={dataState.certificate} className="h-24" alt={dataState.groomer_name}/>
+                )}
+              </a>
+            )}
+            {!(user?.partner?.id) && 
+              <SelectGroup
+                label="Partner *"
+                name="partner_id"
+                options={partnerOptions}
+                onChange={option => {
+                  setDataState({
+                    ...dataState,
+                    partner_id: option.value
+                  })
+                }} 
+              />
+            }
 
             <Button 
               type="submit"
@@ -382,10 +498,10 @@ export default function Groomer({
         <div className="text-center text-red-500">
           {error && (<span>{error}</span>)}
           </div>
-        <form onSubmit={handleSubmitEdit} className="">
+        <form autoComplete="off" onSubmit={handleSubmitEdit} className="">
             <InputGroups
                 name="groomer_name"
-                label="Name"
+                label="Name *"
                 defaultValue={dataState.groomer_name}
                 placeholder="Groomer Name"
                 onChange={handleChangeField}
@@ -407,7 +523,11 @@ export default function Groomer({
             />
             {dataState.photo && (
               <a target="_blank" rel="noreferrer" href={dataState.photo}>
-                <img src={dataState.photo} className="h-24" alt={dataState.groomer_name}/>
+                {typeof dataState.photo === 'object' ? (
+                  <img src={ImagePreviewPhoto} className="h-24" alt={dataState.groomer_name}/>
+                ):(
+                  <img src={dataState.photo} className="h-24" alt={dataState.groomer_name}/>
+                )}
               </a>
             )}
             <InputGroups
@@ -425,21 +545,27 @@ export default function Groomer({
             />   
             {dataState.certificate && (
               <a target="_blank" rel="noreferrer" href={dataState.certificate}>
-                <img src={dataState.certificate} className="h-24" alt={dataState.groomer_name}/>
+                {typeof dataState.certificate === 'object' ? (
+                  <img src={ImagePreviewCertificate} className="h-24" alt={dataState.groomer_name}/>
+                ):(
+                  <img src={dataState.certificate} className="h-24" alt={dataState.groomer_name}/>
+                )}
               </a>
             )}
-            <SelectGroup
-              label="Partner"
-              name="partner_id"
-              options={partnerOptions}
-              defaultValue={partnerOptions.find(partner => partner.value === dataState?.partner_id)}
-              onChange={option => {
-                setDataState({
-                  ...dataState,
-                  partner_id: option.value
-                })
-              }} 
-            />
+            {!(user?.partner?.id) && 
+              <SelectGroup
+                label="Partner *"
+                name="partner_id"
+                options={partnerOptions}
+                defaultValue={partnerOptions.find(partner => partner.value === dataState?.partner_id)}
+                onChange={option => {
+                  setDataState({
+                    ...dataState,
+                    partner_id: option.value
+                  })
+                }} 
+              />
+            }
 
             <Button 
               type="submit"

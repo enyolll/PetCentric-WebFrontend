@@ -1,5 +1,8 @@
 import React from "react";
 import { createPopper } from "@popperjs/core";
+import { parseCookies, destroyCookie } from "nookies";
+import Link from "next/link";
+import { Router } from "next/router";
 
 const UserDropdown = () => {
   // dropdown props
@@ -8,13 +11,36 @@ const UserDropdown = () => {
   const popoverDropdownRef = React.createRef();
   const openDropdownPopover = () => {
     createPopper(btnDropdownRef.current, popoverDropdownRef.current, {
-      placement: "bottom-start",
+      placement: "bottom-end",
     });
     setDropdownPopoverShow(true);
   };
   const closeDropdownPopover = () => {
     setDropdownPopoverShow(false);
   };
+
+  const handleLogout = (e) => {
+    e.preventDefault()
+
+    const cookies = parseCookies()
+
+    // fetch logout if exists
+
+    // clear token at cookies 
+    // setCookie(null, 'token', null, {
+    //   maxAge: 30 * 24 * 60 * 60,
+    //   httpOnly: true,
+    //   path: '/',
+    // })
+    destroyCookie(null, 'token', {
+      path: '/'
+    })
+
+    window.location.href= "/auth/login"
+
+
+  }
+
   return (
     <>
       <a
@@ -43,42 +69,25 @@ const UserDropdown = () => {
           "bg-white text-base z-50 float-left py-2 list-none text-left rounded shadow-lg min-w-48"
         }
       >
-        <a
-          href="#pablo"
-          className={
-            "text-sm py-2 px-4 font-normal block w-full whitespace-nowrap bg-transparent text-blueGray-700"
-          }
-          onClick={(e) => e.preventDefault()}
-        >
-          Action
-        </a>
-        <a
-          href="#pablo"
-          className={
-            "text-sm py-2 px-4 font-normal block w-full whitespace-nowrap bg-transparent text-blueGray-700"
-          }
-          onClick={(e) => e.preventDefault()}
-        >
-          Another action
-        </a>
-        <a
-          href="#pablo"
-          className={
-            "text-sm py-2 px-4 font-normal block w-full whitespace-nowrap bg-transparent text-blueGray-700"
-          }
-          onClick={(e) => e.preventDefault()}
-        >
-          Something else here
-        </a>
+        <Link href="/profile">
+          <a
+            href="/profile"
+            className={
+              "text-sm py-2 px-4 font-normal block w-full whitespace-nowrap bg-transparent text-blueGray-700"
+            }
+          >
+            Update Profile
+          </a>
+        </Link>
         <div className="h-0 my-2 border border-solid border-blueGray-100" />
         <a
           href="#pablo"
           className={
             "text-sm py-2 px-4 font-normal block w-full whitespace-nowrap bg-transparent text-blueGray-700"
           }
-          onClick={(e) => e.preventDefault()}
+          onClick={handleLogout}
         >
-          Seprated link
+          Logout
         </a>
       </div>
     </>

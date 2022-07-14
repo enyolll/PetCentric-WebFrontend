@@ -83,7 +83,7 @@ export default function PetCategoryCreate() {
                 </div>
               </div>
             </div>
-            <div className="block w-full overflow-x-auto">
+            <div className="relative w-full">
               <hr />
 
               {/* form */}
@@ -91,7 +91,7 @@ export default function PetCategoryCreate() {
               <div className="text-center text-red-500 my-4">
                 {error && (<span>{error}</span>)}
                 </div>
-              <form onSubmit={handleSubmit} className="p-4 ">
+              <form autoComplete="off" onSubmit={handleSubmit} className="p-4 ">
                   <InputGroups
                       name="type"
                       label="Type"

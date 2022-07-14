@@ -3,6 +3,8 @@ import Admin from "layouts/Admin.js";
 import { parseCookies } from "nookies";
 import router from "next/router";
 import Table from "components/Table/Table";
+import swal from 'sweetalert'
+import FormatDateYMD from "Utils/Date/FormatDateYMD";
 
 
 const getCustomersData = async (callback) => {
@@ -45,7 +47,7 @@ const columnsTable = [
   {name: 'phone', text: 'Phone'},
   {name: 'address', text: 'Address'},
   {name: 'fullname', text: 'Full Name'},
-  {name: 'created_at', text: 'Created At', render: item => (new Date(item.created_at)).toLocaleDateString()},
+  {name: 'created_at', text: 'Created At', render: item => FormatDateYMD(item.created_at)},
 ]
 export default function Customer({
   ...props
@@ -100,7 +102,7 @@ export default function Customer({
                 </div>
               </div>
             </div>
-            <div className="block w-full overflow-x-auto">
+            <div className="relative w-full">
 
               <hr />
               <Table
@@ -108,8 +110,14 @@ export default function Customer({
                 rows={customers}
                 setRows={setCustomers}
                 onShowCallback={(item) => router.push(`/customer/${item.id}/pet`)}
-                // onEditCallback={(item) => openEditModal(item)}
-                // onDeleteCallback={(itemId) => handleDelete(itemId)}
+                otherRawAction={(item) => [
+                  <a
+                    href={`/customer/${item.id}/membership`}
+                    className="bg-lightBlue-600 text-white active:bg-blueGray-600 text-sm font-bold uppercase px-2 py-1 rounded shadow  mr-1 my-auto  ease-linear transition-all duration-150" 
+                  ><i className="fas fa-star"></i></a>
+                ]}
+                // onEditCallback={(item) => openEsditModal(item)}
+                // onDeleteCallback={(itemId) => handleDeleteConfirmation(itemId)}
               />
             </div>
           </div>

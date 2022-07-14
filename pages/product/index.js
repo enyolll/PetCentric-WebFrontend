@@ -1,4 +1,4 @@
-import {useState, useEffect} from "react";
+import {useState, useEffect, useContext} from "react";
 import Admin from "layouts/Admin.js";
 import Button from "components/Atoms/Button";
 import nookies, { parseCookies } from "nookies";
@@ -8,6 +8,9 @@ import InputGroups from "components/Input/InputGroup";
 import SelectGroup from "components/Input/SelectGroup";
 import Table from "components/Table/Table";
 import { textSpanIsEmpty } from "typescript";
+import UserContext from "contexts/UserContext";
+import swal from 'sweetalert'
+import FormatDateYMD from "Utils/Date/FormatDateYMD";
 
 
 export async function getServerSideProps(ctx) {
@@ -111,6 +114,11 @@ const getProductsData = async (callback) => {
 }
 
 
+const checkPermission = (userContext, permissionName) => {
+  return (userContext?.roles[0]?.name === 'Super Admin' || userContext?.permissions.map(item => item.name).includes(permissionName))
+}
+
+
 const columnsTable = [
   {name: 'no', text: 'No.'},
   {name: 'product_name', text: 'Name'},
@@ -119,13 +127,15 @@ const columnsTable = [
   {name: 'price', text: 'Price'},
   {name: 'product_category?.category', text: 'Category', render: item => item.product_category?.category},
   {name: 'partner?.partner_name', text: 'Partner', render: item => item.partner?.partner_name},
-  {name: 'created_at', text: 'Created At', render: item => (new Date(item.created_at)).toLocaleDateString()},
+  {name: 'created_at', text: 'Created At', render: item => FormatDateYMD(item.created_at)},
 ]
 export default function Product({ 
   productCategoryOptions,
   partnerOptions,
 }) {
   const color = "light"
+
+  const user = useContext(UserContext);
 
   const [products, setProducts] = useState([])
   const [modalCreateIsOpen, setModalCreateIsOpen] = useState(false);
@@ -138,7 +148,7 @@ export default function Product({
     quantity: 0,
     price: 0,
     product_category_id: '',
-    partner_id: '',
+    partner_id: user?.partner?.id || '',
   });
   const [error, setError] = useState('')
   const [isLoading, setIsLoading] = useState(false);
@@ -146,6 +156,13 @@ export default function Product({
   useEffect(() => {
     updateProductData()
   }, []);
+
+  
+  useEffect(() => {
+    if(modalCreateIsOpen || modalEditIsOpen)
+      setError('')
+  }, [modalCreateIsOpen, modalEditIsOpen])
+
 
   const updateProductData = () => {
     getProductsData((data) => {
@@ -161,7 +178,7 @@ export default function Product({
       quantity: product.quantity,
       price: product.price,
       product_category_id: product.product_category?.id,
-      partner_id: product.partner?.id,
+      partner_id: user?.partner?.id || product.partner?.id,
     })
     // console.log(dataState);
     setModalEditIsOpen(true)
@@ -207,6 +224,7 @@ export default function Product({
             console.log('success')
             setModalCreateIsOpen(false)
           }else{
+            document?.querySelector('div[type=modal]')?.scrollIntoView({behavior: "smooth"})// window.scroll(0,0)
             setError(res.msg)
             if(res.code === 401){
               router.push('/auth/login')
@@ -251,6 +269,7 @@ export default function Product({
           console.log('success')
           setModalEditIsOpen(false)
         }else{
+          document?.querySelector('div[type=modal]')?.scrollIntoView({behavior: "smooth"})// window.scroll(0,0)
           setError(res.msg)
           if(res.code === 401){
             router.push('/auth/login')
@@ -263,11 +282,37 @@ export default function Product({
 }
 
 
+  const handleDeleteConfirmation = (id) => {
+    swal({
+      title: "Are you sure?",
+      text: "Once deleted, you will not be able to recover this data!",
+      icon: "warning",
+      buttons: true,
+      dangerMode: true,
+    })
+    .then(async (willDelete) => {
+      if (willDelete) {
+        try {
+          const deletedUser = await handleDelete(id)
+          // console.log(await deletedUser)
+          swal("Poof! Your data has been deleted!", {
+            icon: "success",
+          });
+        } catch (error) {
+          console.error(error)
+          swal("Oops! Something wrong with our server!", {
+            icon: "warning",
+          });
+        }
+      } else {
+        swal("Your data is safe!");
+      }
+    });
+
+  }
+
 
   const handleDelete = async(id)  => {
-    if(!window.confirm("Are you sure yo want to delete"))
-      return 0
-
     const cookies = parseCookies()
 
     const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/product/${id}`,{
@@ -276,7 +321,12 @@ export default function Product({
             authorization: 'Bearer ' + cookies.token,
         }
     })
-    .then(res => res.json())
+    .then(res => {
+      console.log(res.status)
+      if(res.status !== 200)
+        throw Error
+      return res.json()
+    })
     .then(res => {
         if(res.code === 200){
           updateProductData()
@@ -315,11 +365,13 @@ export default function Product({
                     Product Data
                   </h3>
                   <div className="">
-                    <Button
-                      onClick={() => setModalCreateIsOpen(true)}
-                      >
-                      Create
-                    </Button>
+                    {checkPermission(user, 'create product') && 
+                      <Button
+                        onClick={() => setModalCreateIsOpen(true)}
+                        >
+                        Create
+                      </Button>
+                    }
                     {/* <Link href="/product/create">
                       <Button>Create</Button>
                     </Link> */}
@@ -327,7 +379,7 @@ export default function Product({
                 </div>
               </div>
             </div>
-            <div className="block w-full overflow-x-auto">
+            <div className="relative w-full">
 
               <hr />
               {/* Projects table */}
@@ -335,8 +387,14 @@ export default function Product({
                 columns={columnsTable}
                 rows={products}
                 setRows={setProducts}
-                onEditCallback={(item) => openEditModal(item)}
-                onDeleteCallback={(itemId) => handleDelete(itemId)}
+                onEditCallback={checkPermission(user, 'edit product') 
+                    ? (item) =>  openEditModal(item) 
+                    : undefined
+                  }
+                onDeleteCallback={checkPermission(user, 'delete product')
+                    ? (itemId) => handleDeleteConfirmation(itemId)
+                    : undefined
+                  }
               />
             </div>
           </div>
@@ -353,10 +411,10 @@ export default function Product({
         <div className="text-center text-red-500">
           {error && (<span>{error}</span>)}
           </div>
-        <form onSubmit={handleSubmitCreate} className="">
+        <form autoComplete="off" onSubmit={handleSubmitCreate} className="">
           <InputGroups
               name="product_name"
-              label="Name"
+              label="Name *"
               placeholder="Product Name"
               onChange={handleChangeField}
               required
@@ -364,7 +422,7 @@ export default function Product({
           />
           <InputGroups
               name="description"
-              label="Description"
+              label="Description *"
               placeholder="Product Description"
               onChange={handleChangeField}
               required
@@ -372,7 +430,7 @@ export default function Product({
           <InputGroups
               name="quantity"
               type="number"
-              label="Quantity"
+              label="Quantity *"
               placeholder="Product Quantity"
               onChange={handleChangeField}
               required
@@ -380,13 +438,13 @@ export default function Product({
           <InputGroups
               name="price"
               type="number"
-              label="Price"
+              label="Price *"
               placeholder="Product Price"
               onChange={handleChangeField}
               required
           />
           <SelectGroup
-            label="Category"
+            label="Category *"
             name="product_category_id"
             options={productCategoryOptions}
             onChange={option => {
@@ -396,17 +454,20 @@ export default function Product({
               })
             }} 
           />
-          <SelectGroup
-            label="Partner"
-            name="partner_id"
-            options={partnerOptions}
-            onChange={option => {
-              setDataState({
-                ...dataState,
-                partner_id: option.value
-              })
-            }} 
-          />
+          {!(user?.partner?.id)  && 
+            <SelectGroup
+              label="Partner"
+              name="partner_id"
+              options={partnerOptions}
+              onChange={option => {
+                setDataState({
+                  ...dataState,
+                  partner_id: option.value
+                })
+              }} 
+            />
+          
+          }
 
             <Button 
               type="submit"
@@ -427,10 +488,10 @@ export default function Product({
         <div className="text-center text-red-500">
           {error && (<span>{error}</span>)}
           </div>
-        <form onSubmit={handleSubmitEdit} className="">
+        <form autoComplete="off" onSubmit={handleSubmitEdit} className="">
           <InputGroups
               name="product_name"
-              label="Name"
+              label="Name *"
               placeholder="Product Name"
               onChange={handleChangeField}
               defaultValue={dataState.product_name}
@@ -439,7 +500,7 @@ export default function Product({
           />
           <InputGroups
               name="description"
-              label="Description"
+              label="Description *"
               placeholder="Product Description"
               onChange={handleChangeField}
               defaultValue={dataState.description}
@@ -448,7 +509,7 @@ export default function Product({
           <InputGroups
               name="quantity"
               type="number"
-              label="Quantity"
+              label="Quantity *"
               placeholder="Product Quantity"
               defaultValue={dataState.quantity}
               onChange={handleChangeField}
@@ -457,14 +518,14 @@ export default function Product({
           <InputGroups
               name="price"
               type="number"
-              label="Price"
+              label="Price *"
               placeholder="Product Price"
               defaultValue={dataState.price}
               onChange={handleChangeField}
               required
           />
           <SelectGroup
-            label="Category"
+            label="Category *"
             name="product_category_id"
             options={productCategoryOptions}
             defaultValue={productCategoryOptions.find(petCategory => petCategory.value === dataState.product_category_id)}
@@ -475,18 +536,20 @@ export default function Product({
               })
             }} 
           />
-          <SelectGroup
-            label="Partner"
-            name="partner_id"
-            options={partnerOptions}
-            defaultValue={partnerOptions.find(partner => partner.value === dataState.partner_id)}
-            onChange={option => {
-              setDataState({
-                ...dataState,
-                partner_id: option.value
-              })
-            }} 
-          />
+          {!(user?.partner?.id)  &&
+            <SelectGroup
+              label="Partner"
+              name="partner_id"
+              options={partnerOptions}
+              defaultValue={partnerOptions.find(partner => partner.value === dataState.partner_id)}
+              onChange={option => {
+                setDataState({
+                  ...dataState,
+                  partner_id: option.value
+                })
+              }} 
+            />
+          }
 
             <Button 
               type="submit"

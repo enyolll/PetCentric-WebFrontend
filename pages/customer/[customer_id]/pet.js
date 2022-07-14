@@ -3,6 +3,7 @@ import Admin from "layouts/Admin.js";
 import { parseCookies } from "nookies";
 import router, { useRouter } from "next/router";
 import Table from "components/Table/Table";
+import FormatDateYMD from "Utils/Date/FormatDateYMD";
 
 
 const getPetsData = async (customerId, callback) => {
@@ -49,9 +50,9 @@ const columnsTable = [
       <img src={item.image} alt={item.pet_name} className="w-full"/>
     </a>
   )},
-  {name: 'pet_health.health_status', text: 'Health Status', render: item => item.pet_health?.health_status},
-  {name: 'breed.breed_name', text: 'Breed', render: item => item.breed?.breed_name},
-  {name: 'created_at', text: 'Created At', render: item => (new Date(item.created_at)).toLocaleDateString()},
+  {name: 'pet_health?.health_status', text: 'Health Status', render: item => item.pet_health?.health_status},
+  {name: 'breed?.breed_name', text: 'Breed', render: item => item.breed?.breed_name},
+  {name: 'created_at', text: 'Created At', render: item => FormatDateYMD(item.created_at)},
 ]
 export default function Pet({
   ...props
@@ -93,7 +94,7 @@ export default function Pet({
                       (color === "light" ? "text-blueGray-700" : "text-white")
                     }
                   >
-                    Pet Data
+                    Customer Pet Data
                   </h3>
                   <div className="">
                     {/* <Button
@@ -108,7 +109,7 @@ export default function Pet({
                 </div>
               </div>
             </div>
-            <div className="block w-full overflow-x-auto">
+            <div className="relative w-full">
 
               <hr />
               <Table
@@ -117,7 +118,7 @@ export default function Pet({
                 setRows={setPets}
                 // onShowCallback={(item) => console.log(item)}
                 // onEditCallback={(item) => openEditModal(item)}
-                // onDeleteCallback={(itemId) => handleDelete(itemId)}
+                // onDeleteCallback={(itemId) => handleDeleteConfirmation(itemId)}
               />
             </div>
           </div>
