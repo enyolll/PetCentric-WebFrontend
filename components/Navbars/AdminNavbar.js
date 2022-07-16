@@ -11,8 +11,8 @@ export default function Navbar() {
           {/* Brand */}
           <a
             className="text-white text-sm uppercase hidden sm:inline-block font-semibold"
-            href="#pablo"
-            onClick={(e) => e.preventDefault()}
+            href="/"
+            // onClick={(e) => e.preventDefault()}
           >
             Dashboard
           </a>
