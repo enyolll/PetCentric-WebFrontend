@@ -11,6 +11,7 @@ import UserContext from "contexts/UserContext";
 import swal from 'sweetalert'
 import { Switch } from "@headlessui/react";
 import FormatDateYMD from "Utils/Date/FormatDateYMD";
+import ButtonDropdown from "components/Dropdowns/ButtonDropdown";
 
 
 export async function getServerSideProps(ctx) {
@@ -68,11 +69,35 @@ export async function getServerSideProps(ctx) {
     value: service.id
   }))
 
+  const resTransType = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/transaction_type`, {
+    method: 'GET',
+    headers: {
+      accept: 'application/json',
+      authorization: 'Bearer ' + cookies.token,
+    }
+    
+  })
+  .then(res => {
+    if(res.status != 200){  
+      
+    }else if(res.status == 401){
+      router.push('/auth/login')
+    }
+    return res.json()
+  })
+  .catch(err => console.error(err))
+
+  const transTypeOptions = resTransType.data?.map(service => ({
+    label: service.type,
+    value: service.type
+  }))
+
 
   return {
     props: {
       partnerOptions: partnerOptions,
       serviceOptions: serviceOptions,
+      transTypeOptions: transTypeOptions,
     },
   }
 }
@@ -90,7 +115,7 @@ const getTransactionsData = async (
   end = '',
   filterName = '',
   filterValue = '',
-  isMembershipType = false,
+  transType = false,
   callback
 ) => {
   if(!!start && !!!end)
@@ -98,7 +123,7 @@ const getTransactionsData = async (
   if(!!end && !!!start)
     start = now;
   const cookies = parseCookies()
-  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/transaction?start=${start}&end=${end}&collumn_search=${filterName}&search=${filterValue}&type=${isMembershipType ? 'membership' : ''}`, {
+  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/transaction?start=${start}&end=${end}&collumn_search=${filterName}&search=${filterValue}`, {
     method: 'GET',
     headers: {
       accept: 'application/json',
@@ -176,6 +201,7 @@ function download(filename, text) {
 export default function Transaction({
   partnerOptions,
   serviceOptions,
+  transTypeOptions,
   ...props
 }) {
   const color = "light"
@@ -194,7 +220,7 @@ export default function Transaction({
       service: '',
       partner: '',
   });
-  const [isMembershipType, setisMembershipType] = useState(false)
+  const [transType, settransType] = useState('')
   const [error, setError] = useState('')
   const [isLoading, setIsLoading] = useState(false);
 
@@ -204,7 +230,7 @@ export default function Transaction({
 
   useEffect(() => {
     updateTransactionsData()
-  }, [dataState, isMembershipType]);
+  }, [dataState, transType]);
 
 
   const updateTransactionsData = () => {
@@ -213,7 +239,7 @@ export default function Transaction({
       dataState.end, 
       dataState.filter_name, 
       dataState.filter_value, 
-      isMembershipType,
+      transType,
       (data) => {
         setTransactions(data)
       }
@@ -279,8 +305,8 @@ export default function Transaction({
   }
 
   
-  const handleExport = async (e) => {
-    e.preventDefault()
+  const handleExport = async (transTypeParam = '') => {
+    // e.preventDefault()
     
     setIsLoading(true)
     setError('')
@@ -288,7 +314,7 @@ export default function Transaction({
     const cookies = parseCookies()
 
     // console.log(cookies)
-    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/export_transaction?start=${dataState.start}&end=${dataState.end}&service=${dataState.service?.value ?? ''}&partner=${dataState.partner?.value ?? ''}&type=${isMembershipType ? 'membership' : ''}`, {
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/export_transaction?start=${dataState.start}&end=${dataState.end}&service=${dataState.service?.value ?? ''}&partner=${dataState.partner?.value ?? ''}&type=${!!transTypeParam ? transTypeParam : ''}`, {
         method: 'GET',
         headers: {
             accept: 'text/csv',
@@ -349,13 +375,13 @@ export default function Transaction({
                             label="Membership"
                             onChange={(e) => {
                               if(e.target.checked)
-                                setisMembershipType(true)
+                                settransType(true)
                               else
-                                setisMembershipType(false)
+                                settransType(false)
                             } }
-                            value={isMembershipType}
+                            value={transType}
                         /> */}
-                        <div className="mb-4 inline-flex w-full items-center">
+                        {/* <div className="mb-4 inline-flex w-full items-center">
                           <label htmlFor='is_membership' className="m-1 block text-sm font-medium text-gray-700">
                             Membership
                           </label>
@@ -367,23 +393,32 @@ export default function Transaction({
                               className={`shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md `}
                               onChange={(e) => {
                                 if(e.target.checked)
-                                  setisMembershipType(true)
+                                  settransType(true)
                                 else
-                                  setisMembershipType(false)
+                                  settransType(false)
                               } }
-                              value={isMembershipType}
+                              value={transType}
                             />
                           </div>
-                        </div>
+                        </div> */}
                       </div>
                     {/* {checkPermission(user, 'export transaction') &&  */}
                       <div className="w-full">
-                        <Button
+                        {/* <Button
                           onClick={handleExport}
                           disabled={isLoading}
                           >
                           Export
-                        </Button>
+                        </Button> */}
+                        <ButtonDropdown
+                          buttontext="Export"
+                          // list={['Bembership', 'Booking']}
+                          list={transTypeOptions.map(item=>item.value)}
+                          onClick={value => {
+                            settransType(value)
+                            handleExport(value)
+                          }}
+                        />
                       </div>
                     {/* } */}
                   </div>

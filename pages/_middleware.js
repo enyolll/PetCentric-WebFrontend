@@ -5,7 +5,11 @@ export async function middleware(req, next) {
     const {token} = req.cookies
     // console.log(req.cookies.token)
 
-    if(url.pathname !== '/auth/login'){
+    const PUBLIC_FILE = /\.(.*)$/;
+    const isPublicFiles = PUBLIC_FILE.test(req.nextUrl.pathname);
+
+
+    if(url.pathname !== '/auth/login' && !isPublicFiles){
         url.pathname = '/auth/login'
         if(token === undefined){
             return NextResponse.redirect(url)
@@ -23,7 +27,7 @@ export async function middleware(req, next) {
             const user = await resUser.json()
             // console.log('user', user)
         }
-    }else{
+    }else if(!isPublicFiles){
         if(token !== undefined){
             const resUser = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/profile`, {
                 method: 'GET',
@@ -37,4 +41,6 @@ export async function middleware(req, next) {
             if(resUser.status !== 401) return NextResponse.redirect(url.origin)
         }
     }
+
+    return NextResponse.next()
 }

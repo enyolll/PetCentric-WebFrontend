@@ -6,6 +6,8 @@ import { useRouter } from "next/router";
 import UserDropdown from "components/Dropdowns/UserDropdown.js";
 import MenuItem from "./MenuItem";
 import UserContext from "contexts/UserContext";
+import Image from "next/image";
+import { useEffect } from "react";
 
 const checkPermission = (userContext, permissionName) => {
   return (
@@ -13,6 +15,50 @@ const checkPermission = (userContext, permissionName) => {
     userContext?.permissions.map((item) => item.name).includes(permissionName)
   );
 };
+
+// const menu = [
+//   {text : 'Dashboard', url : '/', permission : null,},
+//   {
+//     text : 'User Management', url : '#userManagement', permission : null,
+//     child : [
+//       {text : 'User', url : '/user', permission : 'read user'},  
+//       {text : 'Role', url : '/role', permission : 'read role'},  
+//       {text : 'Privilege', url : '/privilege', permission : 'read privilege'},  
+//       {text : 'Customer', url : '/customer', permission : 'read Customer'},  
+//     ]
+//   },
+//   {
+//     text : 'Partner', url : '#partner', permission : null,
+//     child : [
+//       {text : 'Partner', url : '/partner', permission : 'read partner'},  
+//       {text : 'Product', url : '/product', permission : 'read product'}, 
+//       {text : 'Groomer', url : '/groomer', permission : 'read groomer'}, 
+//       {text : 'Doctor', url : '/doctor', permission : 'read doctor'}, 
+//       {text : 'Schedule', url : '/schedule', permission : 'read schedule'}, 
+//     ]
+//   },
+//   {
+//     text : 'Master', url : '#master', permission : null,
+//     child : [
+//       {text : 'City', url : '/city', permission : 'read city'},  
+//       {text : 'Pet Category', url : '/pet-category', permission : 'read pet category'}, 
+//       {text : 'Service', url : '/service', permission : 'read service'}, 
+//       {text : 'Product category', url : '/product-category', permission : 'read product category'}, 
+//       {text : 'Membership', url : '/membership', permission : 'read memberships'}, 
+//       {text : 'Breed', url : '/breed', permission : 'read breed'}, 
+//       {text : 'Health Status', url : '/health-status', permission : 'read breed'}, 
+//     ]
+//   },
+//   {
+//     text : 'Transaction', url : '#transaction', permission : null,
+//     child : [
+//       {text : 'Booking', url : '/booking', permission : 'read booking'},  
+//       {text : 'History', url : '/transaction', permission : 'read history transaction'},  
+//       {text : 'Membership', url : '/transaction-membership', permission : 'transaction memberships'},  
+//     ]
+//   },
+
+// ]
 
 export default function Sidebar() {
   const [collapseShow, setCollapseShow] = React.useState("hidden");
@@ -26,6 +72,19 @@ export default function Sidebar() {
     transaction: false,
     userManagement: false,
   });
+  
+  useEffect(() => {
+    // window.location.hash = keys(isMenuOpen.find(item => item === true))[0]  
+      if([ '/user', '/role', '/privilege', '/customer',].includes(window.location.pathname)) 
+        setIsMenuOpen({...isMenuOpen, userManagement: true}); 
+      if([ '/partner', '/product', '/groomer', '/doctor', '/schedule'].includes(window.location.pathname)) 
+        setIsMenuOpen({...isMenuOpen, partner: true}); 
+      if(['/city', '/pet-category', '/service', '/product-category', '/membership', '/breed', '/health-status',].includes(window.location.pathname)) 
+        setIsMenuOpen({...isMenuOpen, master: true}); 
+      if(['/booking', '/transaction', '/transaction-membership'].includes(window.location.pathname)) 
+        setIsMenuOpen({...isMenuOpen, transaction: true}); 
+  }, [])
+  
   // const [userPermissions, setUserPermissions] = React.useState([]);
 
   // React.useEffect(() => {
@@ -46,13 +105,24 @@ export default function Sidebar() {
           </button>
           {/* Brand */}
           <Link href="/">
-            <a
+            {/* <a
               href="#pablo"
               className="md:block text-left md:pb-2 text-blueGray-600 mr-0 inline-block whitespace-nowrap text-sm uppercase font-bold p-4 px-0"
             >
               PET CENTRIC
-            </a>
+            </a> */}
+            <div className="relative md:w-full h-full" style={{ height:'30px' }}>
+              <Image
+                src="/img/logo.png"
+                // width="100%"
+                // height="100%"
+                layout="fill"
+                objectFit="contain"
+              />
+            </div>
           </Link>
+          
+          <hr className="my-4 md:min-w-full" />
           {/* User */}
           <ul className="md:hidden items-center flex flex-wrap list-none">
             <li className="inline-block relative">
@@ -74,12 +144,21 @@ export default function Sidebar() {
               <div className="flex flex-wrap">
                 <div className="w-6/12">
                   <Link href="/">
-                    <a
+                    {/* <a
                       href="#pablo"
                       className="md:block text-left md:pb-2 text-blueGray-600 mr-0 inline-block whitespace-nowrap text-sm uppercase font-bold p-4 px-0"
                     >
                       PET CENTRIC
-                    </a>
+                    </a> */}
+                    <div className="relative md:w-full h-full" style={{ height:'30px' }}>
+                      <Image
+                        src="/img/logo.png"
+                        // width="100%"
+                        // height="100%"
+                        layout="fill"
+                        objectFit="contain"
+                      />
+                    </div>
                   </Link>
                 </div>
                 <div className="w-6/12 flex justify-end">
@@ -94,7 +173,7 @@ export default function Sidebar() {
               </div>
             </div>
             {/* Form */}
-            <form className="mt-6 mb-4 md:hidden">
+            {/* <form className="mt-6 mb-4 md:hidden">
               <div className="mb-3 pt-0">
                 <input
                   type="text"
@@ -102,10 +181,10 @@ export default function Sidebar() {
                   className="border-0 px-3 py-2 h-12 border border-solid  border-blueGray-500 placeholder-blueGray-300 text-blueGray-600 bg-white rounded text-base leading-snug shadow-none outline-none focus:outline-none w-full font-normal"
                 />
               </div>
-            </form>
+            </form> */}
 
             {/* Divider */}
-            <hr className="my-4 md:min-w-full" />
+            {/* <hr className="my-4 md:min-w-full" /> */}
             {/* Heading */}
             {/* <h6 className="md:min-w-full text-blueGray-500 text-xs uppercase font-bold block pt-1 pb-4 no-underline">
               Admin Layout Pages
@@ -118,12 +197,13 @@ export default function Sidebar() {
               <li className="items-center">
                 <div
                   className="inline-flex justify-between w-full cursor-pointer"
-                  onClick={() =>
+                  onClick={() =>{
                     setIsMenuOpen({
                       ...isMenuOpen,
                       userManagement: !isMenuOpen.userManagement,
                     })
-                  }
+                    window.location.hash = 'userManagement'
+                  }}
                 >
                   <span className="text-xs uppercase py-3 font-bold block text-blueGray-700 ">
                     User Management
@@ -157,9 +237,6 @@ export default function Sidebar() {
                   {checkPermission(user, "read privilege") && (
                     <MenuItem name="Privilege" pathname="/privilege" />
                   )}
-                  {checkPermission(user, "read partner") && (
-                    <MenuItem name="Partner" pathname="/partner" />
-                  )}
                   {checkPermission(user, "read customer") && (
                     <MenuItem name="Customer" pathname="/customer" />
                   )}
@@ -169,12 +246,13 @@ export default function Sidebar() {
               <li className="items-center">
                 <div
                   className="inline-flex justify-between w-full cursor-pointer"
-                  onClick={() =>
+                  onClick={() =>{
                     setIsMenuOpen({
                       ...isMenuOpen,
                       partner: !isMenuOpen.partner,
                     })
-                  }
+                    window.location.hash = 'partner'
+                  }}
                 >
                   <span className="text-xs uppercase py-3 font-bold block text-blueGray-700 ">
                     Partner
@@ -199,6 +277,9 @@ export default function Sidebar() {
                     !isMenuOpen.partner && "hidden"
                   } ml-2 md:flex-col md:min-w-full flex flex-col list-none`}
                 >
+                  {checkPermission(user, "read partner") && (
+                    <MenuItem name="Partner" pathname="/partner" />
+                  )}
                   {checkPermission(user, "read product") && (
                     <MenuItem name="Product" pathname="/product" />
                   )}
@@ -217,9 +298,10 @@ export default function Sidebar() {
               <li className="items-center">
                 <div
                   className="inline-flex justify-between w-full cursor-pointer"
-                  onClick={() =>
+                  onClick={() =>{
                     setIsMenuOpen({ ...isMenuOpen, master: !isMenuOpen.master })
-                  }
+                    window.location.hash = 'master'
+                  }}
                 >
                   <span className="text-xs uppercase py-3 font-bold block text-blueGray-700 ">
                     Master
@@ -265,18 +347,23 @@ export default function Sidebar() {
                   {checkPermission(user, "read breed") && (
                     <MenuItem name="Breed" pathname="/breed" />
                   )}
+                      
+                  {checkPermission(user, 'read health status') && (
+                    <MenuItem name="Health Status" pathname="/health-status"/>
+                  )}              
                 </ul>
               </li>
 
               <li className="items-center">
                 <div
                   className="inline-flex justify-between w-full cursor-pointer"
-                  onClick={() =>
+                  onClick={() =>{
                     setIsMenuOpen({
                       ...isMenuOpen,
                       transaction: !isMenuOpen.transaction,
                     })
-                  }
+                    window.location.hash = 'transaction'
+                  }}
                 >
                   <span className="text-xs uppercase py-3 font-bold block text-blueGray-700 ">
                     Transaction
@@ -309,7 +396,7 @@ export default function Sidebar() {
                     <MenuItem name="History" pathname="/transaction" />
                   )}
 
-                  {checkPermission(user, "read membership") && (
+                  {checkPermission(user, "transaction memberships") && (
                     <MenuItem
                       name="Membership"
                       pathname="/transaction-membership"
