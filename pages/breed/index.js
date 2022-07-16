@@ -92,6 +92,11 @@ const columnsTable = [
   {name: 'pet_category?.type', text: 'Category'},
   {name: 'created_at', text: 'Created At', render: item => FormatDateYMD(item.created_at)},
 ]
+
+const initDataState = {
+  breed_name: '',
+  pet_category_id: '',
+}
 export default function Breed({
   petCategoryOptions,
   ...props
@@ -104,10 +109,7 @@ export default function Breed({
   const [modalCreateIsOpen, setModalCreateIsOpen] = useState(false);
   const [modalEditIsOpen, setModalEditIsOpen] = useState(false);
 
-  const [dataState, setDataState] = useState({
-      breed_name: '',
-      pet_category_id: '',
-  });
+  const [dataState, setDataState] = useState(initDataState);
   const [error, setError] = useState('')
   const [isLoading, setIsLoading] = useState(false);
 
@@ -118,6 +120,8 @@ export default function Breed({
   useEffect(() => {
     if(modalCreateIsOpen || modalEditIsOpen)
       setError('')
+    if(modalCreateIsOpen)
+      setDataState(initDataState)
   }, [modalCreateIsOpen, modalEditIsOpen])
 
   const updateBreedsData = () => {
@@ -376,6 +380,7 @@ export default function Breed({
                   pet_category_id: option.value
                 })
               }} 
+              required
             />
 
             <Button 
