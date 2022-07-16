@@ -352,7 +352,7 @@ export default function TransactionMembership({
                 columns={columnsTable}
                 rows={transactions}
                 setRows={setTransactions}
-                onEditCallback={checkPermission(user, 'edit transaction')  
+                onEditCallback={checkPermission(user, 'confirm transaction')  
                     ? (item) =>  openEditModal(item) 
                     : undefined
                   }
