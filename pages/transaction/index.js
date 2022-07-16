@@ -305,7 +305,7 @@ export default function Transaction({
   }
 
   
-  const handleExport = async () => {
+  const handleExport = async (transTypeParam = '') => {
     // e.preventDefault()
     
     setIsLoading(true)
@@ -314,7 +314,7 @@ export default function Transaction({
     const cookies = parseCookies()
 
     // console.log(cookies)
-    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/export_transaction?start=${dataState.start}&end=${dataState.end}&service=${dataState.service?.value ?? ''}&partner=${dataState.partner?.value ?? ''}&type=${!!transType ? transType : ''}`, {
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/export_transaction?start=${dataState.start}&end=${dataState.end}&service=${dataState.service?.value ?? ''}&partner=${dataState.partner?.value ?? ''}&type=${!!transTypeParam ? transTypeParam : ''}`, {
         method: 'GET',
         headers: {
             accept: 'text/csv',
@@ -416,7 +416,7 @@ export default function Transaction({
                           list={transTypeOptions.map(item=>item.value)}
                           onClick={value => {
                             settransType(value)
-                            handleExport()
+                            handleExport(value)
                           }}
                         />
                       </div>
