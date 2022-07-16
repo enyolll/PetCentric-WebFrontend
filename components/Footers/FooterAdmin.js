@@ -1,3 +1,4 @@
+import Image from "next/image";
 import React from "react";
 
 export default function FooterAdmin() {
@@ -21,12 +22,21 @@ export default function FooterAdmin() {
             <div className="w-full md:w-8/12 px-4">
               <ul className="flex flex-wrap list-none md:justify-end  justify-center">
                 <li>
-                  <a
+                  {/* <a
                     href="https://www.creative-tim.com?ref=nnjs-footer-admin"
                     className="text-blueGray-600 hover:text-blueGray-800 text-sm font-semibold block py-1 px-3"
                   >
                     PET CENTRIC
-                  </a>
+                  </a> */}
+                  <div className="block md:w-full h-full" style={{ height:'30px' }}>
+                    <Image
+                      src="/img/logo.png"
+                      width="100%"
+                      height="20px"
+                      // layout="fill"
+                      // objectFit="contain"
+                    />
+                  </div>
                 </li>
                 {/* <li>
                   <a
