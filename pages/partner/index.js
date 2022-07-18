@@ -251,8 +251,8 @@ export default function Partner({
       formData.append("address", dataState.address);
       formData.append("telp", dataState.telp);
       formData.append("city_id", dataState.city_id);
-      formData.append("lat", dataState.lat);
-      formData.append("long", dataState.lng);
+      formData.append("lat", dataState.lat || '');
+      formData.append("long", dataState.lng || '');
       dataState.service.forEach((value, index) => {
         formData.append("services[]", value);
       })
@@ -298,8 +298,8 @@ export default function Partner({
     formData.append("partner_name", dataState.partner_name);
     // formData.append("address", dataState.address);
     // formData.append("telp", dataState.telp);
-    formData.append("lat", dataState.lat);
-    formData.append("long", dataState.lng);
+    formData.append("lat", dataState.lat || '');
+    formData.append("long", dataState.lng || '');
     formData.append("city_id", dataState.city_id);
     dataState.service.forEach((value, index) => {
       formData.append("services[]", value);
