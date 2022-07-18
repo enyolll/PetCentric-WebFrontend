@@ -243,6 +243,13 @@ export default function Partner({
       setIsLoading(true)
       setError('')
 
+      if(!!dataState.lat === false || dataState.lng === false){
+        document?.querySelector('div[type=modal]')?.scrollIntoView({behavior: "smooth"})// window.scroll(0,0)
+        setError('The coordinate maps lat and lng is required.')
+        setIsLoading(false)
+        return false
+      }
+
       const cookies = parseCookies()
       // console.log(cookies)
 
