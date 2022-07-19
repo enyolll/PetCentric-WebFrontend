@@ -11,6 +11,7 @@ import { textSpanIsEmpty } from "typescript";
 import UserContext from "contexts/UserContext";
 import swal from 'sweetalert'
 import FormatDateYMD from "Utils/Date/FormatDateYMD";
+import InputNumberFormatGroups from "components/Input/InputNumberFormatGroup";
 
 
 export async function getServerSideProps(ctx) {
@@ -124,7 +125,7 @@ const columnsTable = [
   {name: 'product_name', text: 'Name'},
   {name: 'description', text: 'Description'},
   {name: 'quantity', text: 'Quantity'},
-  {name: 'price', text: 'Price'},
+  {name: 'price', text: 'Price', render: item => (new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", minimumFractionDigits:0 }).format(item.price))},
   {name: 'product_category?.category', text: 'Category', render: item => item.product_category?.category},
   {name: 'partner?.partner_name', text: 'Partner', render: item => item.partner?.partner_name},
   {name: 'created_at', text: 'Created At', render: item => FormatDateYMD(item.created_at)},
@@ -435,13 +436,20 @@ export default function Product({
               onChange={handleChangeField}
               required
           />
-          <InputGroups
-              name="price"
-              type="number"
-              label="Price *"
-              placeholder="Product Price"
-              onChange={handleChangeField}
-              required
+          <InputNumberFormatGroups
+            label="Price *"
+            name="price"
+            thousandSeparator={true}
+            prefix="Rp. "
+            placeholder="Membership Price"
+            className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
+            onValueChange={value => {
+              setDataState({
+                ...dataState,
+                price: value.floatValue
+              })
+            }}
+            required
           />
           <SelectGroup
             label="Category *"
@@ -515,14 +523,20 @@ export default function Product({
               onChange={handleChangeField}
               required
             />
-          <InputGroups
-              name="price"
-              type="number"
-              label="Price *"
-              placeholder="Product Price"
-              defaultValue={dataState.price}
-              onChange={handleChangeField}
-              required
+          <InputNumberFormatGroups
+            label="Price *"
+            name="price"
+            thousandSeparator={true}
+            prefix="Rp. "
+            defaultValue={dataState.price}
+            className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
+            onValueChange={value => {
+              setDataState({
+                ...dataState,
+                price: value.floatValue
+              })
+            }}
+            required
           />
           <SelectGroup
             label="Category *"

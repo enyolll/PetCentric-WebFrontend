@@ -100,7 +100,7 @@ const columnsTable = [
   {name: 'no', text: 'No.'},
   {name: 'title', text: 'Title'},
   // {name: 'description', text: 'Description', render: item => `${item.substr(0,50)}...`},
-  {name: 'price', text: 'Price'},
+  {name: 'price', text: 'Price', render : item => (new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", minimumFractionDigits:0 }).format(item.price))},
   {name: 'day', text: 'Day'},
   {name: 'pet_category?.type', text: 'Category'},
   {name: 'weight_category', text: 'Weight Category'},
