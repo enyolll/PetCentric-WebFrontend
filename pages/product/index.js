@@ -149,7 +149,7 @@ export default function Product({
     quantity: 0,
     price: 0,
     product_category_id: '',
-    partner_id: user?.partner?.id || '',
+    partner_id: user?.partner_id || '',
   });
   const [error, setError] = useState('')
   const [isLoading, setIsLoading] = useState(false);
@@ -179,7 +179,7 @@ export default function Product({
       quantity: product.quantity,
       price: product.price,
       product_category_id: product.product_category?.id,
-      partner_id: user?.partner?.id || product.partner?.id,
+      partner_id: user?.partner_id || product.partner_.id,
     })
     // console.log(dataState);
     setModalEditIsOpen(true)

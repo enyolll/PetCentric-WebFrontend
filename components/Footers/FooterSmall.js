@@ -38,7 +38,7 @@ export default function FooterSmall(props) {
                   <div className="block md:w-full h-full" style={{ height:'30px' }}>
                     <Image
                       src="/img/logo_white.png"
-                      width="100%"
+                      width="120px"
                       height="20px"
                       // layout="fill"
                       // objectFit="contain"

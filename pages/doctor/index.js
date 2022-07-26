@@ -108,7 +108,7 @@ export default function Doctor({partnerOptions}) {
 
   const [dataState, setDataState] = useState({
       doctor_name: '',
-      partner_id: user?.partner?.id || '',
+      partner_id: user?.partner_id || '',
       photo: '',
   });
   const [error, setError] = useState('')
@@ -147,7 +147,7 @@ export default function Doctor({partnerOptions}) {
     setDataState({
       id: healthStatus.id,
       doctor_name: healthStatus.doctor_name,
-      partner_id: user?.partner?.id || healthStatus.partner_id,
+      partner_id: user?.partner_id || healthStatus.partner_id,
       photo: healthStatus.photo,
     })
     // console.log(dataState);
