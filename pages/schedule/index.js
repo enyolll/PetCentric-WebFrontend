@@ -41,34 +41,34 @@ export async function getServerSideProps(ctx) {
   }))
 
         
-  const resService = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/service`, {
-      method: 'GET',
-      headers: {
-      accept: 'application/json',
-      authorization: 'Bearer ' + cookies.token,
-      }
+  // const resService = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/service`, {
+  //     method: 'GET',
+  //     headers: {
+  //     accept: 'application/json',
+  //     authorization: 'Bearer ' + cookies.token,
+  //     }
       
-  })
-  .then(res => {
-      if(res.status != 200){  
+  // })
+  // .then(res => {
+  //     if(res.status != 200){  
       
-      }else if(res.status == 401){
-          router.push('/auth/login')
-      }
-      return res.json()
-  })
-  .catch(err => console.error(err))
+  //     }else if(res.status == 401){
+  //         router.push('/auth/login')
+  //     }
+  //     return res.json()
+  // })
+  // .catch(err => console.error(err))
 
-  const serviceOptions = resService.data.map(service => ({
-      label: service.service_name,
-      value: service.id
-  }))
+  // const serviceOptions = resService.data.map(service => ({
+  //     label: service.service_name,
+  //     value: service.id
+  // }))
 
 
   return {
     props: {
       partnerOptions: partnerOptions,
-      serviceOptions: serviceOptions,
+      // serviceOptions: serviceOptions,
     },
   }
 }
@@ -113,7 +113,7 @@ const checkPermission = (userContext, permissionName) => {
 const columnsTable = [
   {name: 'no', text: 'No.'},
   {name: 'partner?.partner_name', text: 'Partner', render: item => item.partner?.partner_name},
-  {name: 'service?.service_name', text: 'Service', render: item => item.service?.service_name},
+  // {name: 'service?.service_name', text: 'Service', render: item => item.service?.service_name},
   {name: 'schedule_date', text: 'Date'},
   {name: 'open', text: 'Open'},
   {name: 'close', text: 'Close'},
@@ -122,7 +122,7 @@ const columnsTable = [
 
 export default function Schedule({
   partnerOptions,
-  serviceOptions,
+  // serviceOptions,
   ...props
 }) {
   const color = "light"
@@ -136,7 +136,7 @@ export default function Schedule({
 
   const [dataState, setDataState] = useState({
       partner_id: user?.partner?.id || '',
-      service_id: '',
+      // service_id: '',
       schedule_date: '',
       open: '',
       close: '',
@@ -165,7 +165,7 @@ export default function Schedule({
     setDataState({
       id: schedule.id,
       partner_id: schedule.partner.id,
-      service_id: schedule.service.id,
+      // service_id: schedule.service.id,
       schedule_date: schedule.schedule_date,
       open: schedule.open,
       close: schedule.close,
@@ -193,7 +193,7 @@ export default function Schedule({
 
       var formData = new FormData();
       formData.append('partner_id', dataState.partner_id);
-      formData.append('service_id', dataState.service_id);
+      // formData.append('service_id', dataState.service_id);
       formData.append('schedule_date', dataState.schedule_date);
       formData.append('open', dataState.open);
       formData.append('close', dataState.close);
@@ -237,7 +237,7 @@ export default function Schedule({
 
     var formData = new FormData();
     formData.append('partner_id', dataState.partner_id);
-    formData.append('service_id', dataState.service_id);
+    // formData.append('service_id', dataState.service_id);
     formData.append('schedule_date', dataState.schedule_date);
     formData.append('open', dataState.open);
     formData.append('close', dataState.close);
@@ -432,7 +432,7 @@ export default function Schedule({
                 placeholder="Date"
                 onChange={handleChangeField}
             />
-            <SelectGroup
+            {/* <SelectGroup
                 label="Service"
                 name="service"
                 options={serviceOptions}
@@ -444,7 +444,7 @@ export default function Schedule({
                         service_id: option.value
                     })
                 }} 
-            />
+            /> */}
             {!(user?.partner?.id) && 
               <SelectGroup
                 label="Partner *"
@@ -504,7 +504,7 @@ export default function Schedule({
                 placeholder="Date"
                 onChange={handleChangeField}
             />
-            <SelectGroup
+            {/* <SelectGroup
                 label="Service"
                 name="service"
                 options={serviceOptions}
@@ -516,7 +516,7 @@ export default function Schedule({
                         service_id: option.value
                     })
                 }} 
-            />
+            /> */}
             {!(user?.partner?.id)  &&
               <SelectGroup
                 label="Partner *"

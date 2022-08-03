@@ -16,9 +16,35 @@ export async function getServerSideProps(ctx) {
   const { schedule_id } = ctx.query 
   const cookies = nookies.get(ctx)
 
+  
+  const resService = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/service`, {
+      method: 'GET',
+      headers: {
+      accept: 'application/json',
+      authorization: 'Bearer ' + cookies.token,
+      }
+      
+  })
+  .then(res => {
+      if(res.status != 200){  
+      
+      }else if(res.status == 401){
+          router.push('/auth/login')
+      }
+      return res.json()
+  })
+  .catch(err => console.error(err))
+
+  const serviceOptions = resService.data.map(service => ({
+      label: service.service_name,
+      value: service.id
+  }))
+
+
   return {
     props: {
       scheduleId: schedule_id,
+      serviceOptions: serviceOptions,
     },
   }
 }
@@ -62,6 +88,7 @@ const checkPermission = (userContext, permissionName) => {
 
 const columnsTable = [
   {name: 'no', text: 'No.'},
+  {name: 'service?.service_name', text: 'Service', render: item => item.service?.service_name},
   {name: 'quota', text: 'Quota'},
   {name: 'time', text: 'Time'},
   {name: 'created_at', text: 'Created At', render: item => FormatDateYMD(item.created_at)},
@@ -84,6 +111,7 @@ export default function Quota({
 
   const [dataState, setDataState] = useState({
       partner_service_schedule_id: '',
+      service_id: '',
       quota: '',
       time: '',
   });
@@ -104,6 +132,7 @@ export default function Quota({
     setDataState({
       id: quota.id,
       partner_service_schedule_id: quota.partner_service_schedule_id,
+      service_id: quota.service_id,
       quota: quota.quota,
       time: quota.time,
     })
@@ -130,6 +159,7 @@ export default function Quota({
 
       var formData = new FormData();
       formData.append('partner_service_schedule_id', scheduleId);
+      formData.append('service_id', dataState.service_id);
       formData.append('quota', dataState.quota);
       formData.append('time', dataState.time);
 
@@ -171,6 +201,7 @@ export default function Quota({
 
     var formData = new FormData();
     formData.append('partner_service_schedule_id', scheduleId);
+    formData.append('service_id', dataState.service_id);
     formData.append('quota', dataState.quota);
     formData.append('time', dataState.time);
 
@@ -335,6 +366,19 @@ export default function Quota({
           {error && (<span>{error}</span>)}
           </div>
         <form autoComplete="off" onSubmit={handleSubmitCreate} className="">
+            <SelectGroup
+                label="Service"
+                name="service"
+                options={serviceOptions}
+                // defaultValue={partner.services.map(item => ({value:item.id, label:item.service_name}))}
+                // defaultValue={serviceOptions.filter(option => param.service?.includes(option.value))}
+                onChange={option => {
+                    setDataState({
+                        ...dataState,
+                        service_id: option.value
+                    })
+                }} 
+            />
             <InputGroups
                 name="quota"
                 label="Quota *"
@@ -372,7 +416,20 @@ export default function Quota({
           {error && (<span>{error}</span>)}
           </div>
         <form autoComplete="off" onSubmit={handleSubmitEdit} className="">
-        <InputGroups
+            <SelectGroup
+                label="Service"
+                name="service"
+                options={serviceOptions}
+                // defaultValue={partner.services.map(item => ({value:item.id, label:item.service_name}))}
+                defaultValue={serviceOptions.find(option => option.value === dataState.service_id)}
+                onChange={option => {
+                    setDataState({
+                        ...dataState,
+                        service_id: option.value
+                    })
+                }} 
+            />
+            <InputGroups
                 name="quota"
                 label="Quota *"
                 type="number"
