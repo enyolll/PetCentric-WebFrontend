@@ -31,6 +31,7 @@ Router.events.on("routeChangeError", () => {
   document.body.classList.remove("body-page-transition");
 });
 
+console.log = () => {}
 
 export default class MyApp extends App {
 

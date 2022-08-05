@@ -179,7 +179,7 @@ export default function Product({
       quantity: product.quantity,
       price: product.price,
       product_category_id: product.product_category?.id,
-      partner_id: user?.partner_id || product.partner_.id,
+      partner_id: user?.partner_id || product.partner_id,
     })
     // console.log(dataState);
     setModalEditIsOpen(true)
