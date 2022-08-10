@@ -133,6 +133,14 @@ export default function Doctor({partnerOptions}) {
   }, []);
 
   useEffect(() => {
+    setDataState({
+        doctor_name: '',
+        partner_id: user?.partner_id || '',
+        photo: '',
+    })
+  }, [modalCreateIsOpen]);
+
+  useEffect(() => {
     if(modalCreateIsOpen || modalEditIsOpen)
       setError('')
   }, [modalCreateIsOpen, modalEditIsOpen])
@@ -166,6 +174,7 @@ export default function Doctor({partnerOptions}) {
       e.preventDefault()
       
       setIsLoading(true)
+      // setImagePreview(null)
       setError('')
 
       const cookies = parseCookies()
@@ -210,6 +219,7 @@ export default function Doctor({partnerOptions}) {
     e.preventDefault()
     
     setIsLoading(true)
+    // setImagePreview(null)
     setError('')
 
     const cookies = parseCookies()

@@ -230,7 +230,7 @@ export default function Booking({
     var formData = new FormData();
     formData.append("status_transaction", statusTransaction || dataState.status_transaction);
 
-    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/transaction/${dataState.id}`,{
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/confirm_transaction/${dataState.id}`,{
         method: 'POST',
         body: formData,
         headers: {
@@ -396,12 +396,12 @@ export default function Booking({
               disabled={isLoading || dataState.status_transaction === 'Complete'}  
             >Submit</Button> */}
             <button
-              disabled={isLoading || dataState.status_transaction === 'Complete' || dataState.status_transaction === 'Failed'}
+              disabled={isLoading || dataState.status_transaction === 'Complete' || dataState.status_transaction === 'Failed' || dataState.status_transaction === 'Cancelled'}
               className={[
                 'w-full md:w-6/12 bg-blueGray-800 text-white active:bg-blueGray-600 text-sm font-bold uppercase m-2 px-6 py-3 rounded shadow hover:shadow-lg outline-none focus:outline-none ease-linear transition-all duration-150',
-                (isLoading || dataState.status_transaction === 'Complete' || dataState.status_transaction === 'Failed')
+                (isLoading || dataState.status_transaction === 'Complete' || dataState.status_transaction === 'Failed' || dataState.status_transaction === 'Cancelled')
                   ? 'cursor-not-allowed' : '',
-                (dataState.status_transaction !== 'Pending' && dataState.status_transaction === 'Failed')
+                (dataState.status_transaction !== 'Pending' && dataState.status_transaction !== 'Complete')
                   ? 'opacity-50 ' : ''
               ].join(' ')}
               type="submit"
@@ -417,12 +417,12 @@ export default function Booking({
               Complete
             </button>
             <button
-              disabled={isLoading || dataState.status_transaction === 'Complete' || dataState.status_transaction === 'Failed'}
+              disabled={isLoading || dataState.status_transaction === 'Complete' || dataState.status_transaction === 'Failed' || dataState.status_transaction === 'Cancelled'}
               className={[
                 'w-full md:w-6/12 bg-orange-500 text-white active:bg-blueGray-600 text-sm font-bold uppercase m-2 px-6 py-3 rounded shadow hover:shadow-lg outline-none focus:outline-none ease-linear transition-all duration-150',
-                (isLoading || dataState.status_transaction === 'Complete' || dataState.status_transaction === 'Failed')
+                (isLoading || dataState.status_transaction === 'Complete' || dataState.status_transaction === 'Failed' || dataState.status_transaction === 'Cancelled')
                   ? 'cursor-not-allowed' : '',
-                (dataState.status_transaction !== 'Pending' && dataState.status_transaction === 'Complete')
+                (dataState.status_transaction !== 'Pending' && dataState.status_transaction !== 'Failed')
                   ? 'opacity-50 ' : ''
               ].join(' ')}
               type="submit"
@@ -436,6 +436,27 @@ export default function Booking({
               }}
               >
               Failed
+            </button>
+            <button
+              disabled={isLoading || dataState.status_transaction === 'Complete' || dataState.status_transaction === 'Failed' || dataState.status_transaction === 'Cancelled'}
+              className={[
+                'w-full md:w-6/12 bg-red-500 text-white active:bg-blueGray-600 text-sm font-bold uppercase m-2 px-6 py-3 rounded shadow hover:shadow-lg outline-none focus:outline-none ease-linear transition-all duration-150',
+                (isLoading || dataState.status_transaction === 'Complete' || dataState.status_transaction === 'Failed' || dataState.status_transaction === 'Cancelled')
+                  ? 'cursor-not-allowed' : '',
+                (dataState.status_transaction !== 'Pending' && dataState.status_transaction !== 'Cancelled')
+                  ? 'opacity-50 ' : ''
+              ].join(' ')}
+              type="submit"
+              onClick={(e) => {
+                setDataState({
+                  ...dataState,
+                  status_transaction: 'Cancelled'
+                })
+                handleSubmitEdit(e, 'Cancelled')
+                console.log(dataState.status_transaction)
+              }}
+              >
+              Cancelled
             </button>
 
         </form>
