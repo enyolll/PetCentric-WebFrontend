@@ -1,3 +1,4 @@
+import { useRef } from "react"
 
 export default function InputGroups({
     label,
@@ -5,16 +6,20 @@ export default function InputGroups({
     defaultValue,
     placeholder,
     disabled = false,
+    withResetButton = false,
     ...props
 }) {
+
+    const inputRef = useRef()
 
     return (
       <div className="mb-4">
         <label htmlFor={name} className="block text-sm font-medium text-gray-700">
           {label}
         </label>
-        <div className="mt-1">
+        <div className="mt-1 inline-flex space-x-4 w-full">
           <input
+            ref={inputRef}
             type={props.type || "text"}
             name={name}
             defaultValue={defaultValue}
@@ -25,6 +30,15 @@ export default function InputGroups({
             autoComplete={false}
             {...props}
           />
+          {withResetButton &&
+            <button
+              type="button"
+              onClick={() => inputRef.current.value = ''}
+              className="px-2 bg-blueGray-800 text-white w-4 h-4"
+            >
+              <i className="fas fa-arrow-rotate-left"></i>
+            </button>
+          }
         </div>
       </div>
     )
