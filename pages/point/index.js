@@ -137,7 +137,7 @@ const columnsTable = [
   {name: 'no', text: 'No.'},
   {name: 'customer?.fullname', text: 'Username'},
   {name: 'point', text: 'Redeem Point'},
-  {name: 'remark', text: 'Gift'},
+  {name: 'remark', text: 'Remark'},
   {name: 'current_point', text: 'Current Point'},
   {name: 'reedem_date', text: 'Reedem Date', render: item => FormatDateYMD(item.redeem_date)},
 ]
