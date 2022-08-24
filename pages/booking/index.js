@@ -396,13 +396,11 @@ export default function Booking({
               disabled={isLoading || dataState.status_transaction === 'Complete'}  
             >Submit</Button> */}
             <button
-              disabled={isLoading || dataState.status_transaction === 'Complete' || dataState.status_transaction === 'Failed' || dataState.status_transaction === 'Cancelled'}
+              disabled={isLoading || dataState.status_transaction !== 'Pending' ||  dataState.status_transaction === 'Failed'}
               className={[
                 'w-full md:w-6/12 bg-blueGray-800 text-white active:bg-blueGray-600 text-sm font-bold uppercase m-2 px-6 py-3 rounded shadow hover:shadow-lg outline-none focus:outline-none ease-linear transition-all duration-150',
-                (isLoading || dataState.status_transaction === 'Complete' || dataState.status_transaction === 'Failed' || dataState.status_transaction === 'Cancelled')
-                  ? 'cursor-not-allowed' : '',
-                (dataState.status_transaction !== 'Pending' && dataState.status_transaction !== 'Complete')
-                  ? 'opacity-50 ' : ''
+                (isLoading || dataState.status_transaction !== 'Pending' ||  dataState.status_transaction === 'Failed')
+                  ? 'cursor-not-allowed opacity-50' : '',
               ].join(' ')}
               type="submit"
               onClick={(e) => {
@@ -417,13 +415,11 @@ export default function Booking({
               Complete
             </button>
             <button
-              disabled={isLoading || dataState.status_transaction === 'Complete' || dataState.status_transaction === 'Failed' || dataState.status_transaction === 'Cancelled'}
+              disabled={isLoading || dataState.status_transaction !== 'Pending'}
               className={[
                 'w-full md:w-6/12 bg-orange-500 text-white active:bg-blueGray-600 text-sm font-bold uppercase m-2 px-6 py-3 rounded shadow hover:shadow-lg outline-none focus:outline-none ease-linear transition-all duration-150',
-                (isLoading || dataState.status_transaction === 'Complete' || dataState.status_transaction === 'Failed' || dataState.status_transaction === 'Cancelled')
-                  ? 'cursor-not-allowed' : '',
-                (dataState.status_transaction !== 'Pending' && dataState.status_transaction !== 'Failed')
-                  ? 'opacity-50 ' : ''
+                (isLoading || dataState.status_transaction !== 'Pending')
+                  ? 'cursor-not-allowed opacity-50' : '',
               ].join(' ')}
               type="submit"
               onClick={(e) => {
@@ -438,13 +434,11 @@ export default function Booking({
               Failed
             </button>
             <button
-              disabled={isLoading || dataState.status_transaction === 'Complete' || dataState.status_transaction === 'Failed' || dataState.status_transaction === 'Cancelled'}
+              disabled={isLoading || dataState.status_transaction !== 'Complete'}
               className={[
                 'w-full md:w-6/12 bg-red-500 text-white active:bg-blueGray-600 text-sm font-bold uppercase m-2 px-6 py-3 rounded shadow hover:shadow-lg outline-none focus:outline-none ease-linear transition-all duration-150',
-                (isLoading || dataState.status_transaction === 'Complete' || dataState.status_transaction === 'Failed' || dataState.status_transaction === 'Cancelled')
-                  ? 'cursor-not-allowed' : '',
-                (dataState.status_transaction !== 'Pending' && dataState.status_transaction !== 'Cancelled')
-                  ? 'opacity-50 ' : ''
+                (isLoading || dataState.status_transaction !== 'Complete')
+                  ? 'cursor-not-allowed opacity-50' : '',
               ].join(' ')}
               type="submit"
               onClick={(e) => {
