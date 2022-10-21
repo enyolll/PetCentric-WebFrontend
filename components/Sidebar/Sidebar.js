@@ -402,12 +402,12 @@ export default function Sidebar() {
                       pathname="/transaction-membership"
                     />
                   )}
-                  {/* {checkPermission(user, "transaction memberships") && ( */}
+                  {checkPermission(user, "read point") && (
                     <MenuItem
                       name="Point"
                       pathname="/point"
                     />
-                  {/* )} */}
+                  )}
                 </ul>
               </li>
 

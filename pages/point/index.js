@@ -439,7 +439,7 @@ export default function Point({customerOptions}) {
                 rows={customers}
                 setRows={setCustomers}
                 pagination={10}
-                otherRawAction={item => checkPermission(user, 'create point') && [
+                otherRawAction={item => checkPermission(user, 'edit point') && [
                   <button
                       onClick={e  => openRedeemPointModal(e, item)}
                       className={`bg-blueGray-500 text-white active:bg-blueGray-600 text-sm font-bold uppercase px-2 py-1 rounded shadow  mr-1 my-auto  ease-linear transition-all duration-150`}
