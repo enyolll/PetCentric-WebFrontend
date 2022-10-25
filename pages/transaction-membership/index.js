@@ -14,7 +14,7 @@ import swal from 'sweetalert'
 export async function getServerSideProps(ctx) {
   const cookies = nookies.get(ctx)
   
-  const resPartner = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/partner`, {
+  const resPartner = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/partner_list`, {
     method: 'GET',
     headers: {
       accept: 'application/json',

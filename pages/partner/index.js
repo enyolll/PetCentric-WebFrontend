@@ -81,7 +81,7 @@ export async function getServerSideProps(ctx) {
 
 const getPartnersData = async (callback) => {
   const cookies = parseCookies()
-  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/partner`, {
+  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/partner_list`, {
     method: 'GET',
     headers: {
       accept: 'application/json',
@@ -264,7 +264,7 @@ export default function Partner({
         formData.append("services[]", value);
       })
 
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/partner`,{
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/partner_list`,{
           method: 'POST',
           body: formData,
           headers: {
