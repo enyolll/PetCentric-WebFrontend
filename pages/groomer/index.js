@@ -207,7 +207,7 @@ export default function Groomer({
       formData.append("certificate", dataState.certificate);
       formData.append("partner_id", dataState.partner_id);
 
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/groomer_list`,{
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/groomer`,{
           method: 'POST',
           body: formData,
           headers: {

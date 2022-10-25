@@ -198,7 +198,7 @@ export default function Schedule({
       formData.append('open', dataState.open);
       formData.append('close', dataState.close);
 
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/schedule_list`,{
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/schedule`,{
           method: 'POST',
           body: formData,
           headers: {

@@ -185,7 +185,7 @@ export default function Doctor({partnerOptions}) {
       formData.append("partner_id", dataState.partner_id);
       formData.append("photo", dataState.photo);
 
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/doctor_list`,{
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/doctor`,{
           method: 'POST',
           body: formData,
           headers: {
