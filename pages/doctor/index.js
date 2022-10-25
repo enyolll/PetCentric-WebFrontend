@@ -50,7 +50,7 @@ export async function getServerSideProps(ctx) {
 
 const getCitiesData = async (callback) => {
   const cookies = parseCookies()
-  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/doctor`, {
+  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/doctor_list`, {
     method: 'GET',
     headers: {
       accept: 'application/json',
@@ -185,7 +185,7 @@ export default function Doctor({partnerOptions}) {
       formData.append("partner_id", dataState.partner_id);
       formData.append("photo", dataState.photo);
 
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/doctor`,{
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/doctor_list`,{
           method: 'POST',
           body: formData,
           headers: {

@@ -84,7 +84,7 @@ export async function getServerSideProps(ctx) {
 
 const getProductsData = async (callback) => {
   const cookies = parseCookies()
-  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/product`, {
+  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/product_list`, {
     method: 'GET',
     headers: {
       accept: 'application/json',
@@ -441,7 +441,7 @@ export default function Product({
             name="price"
             thousandSeparator={true}
             prefix="Rp. "
-            placeholder="Membership Price"
+            placeholder="Product Price"
             className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
             onValueChange={value => {
               setDataState({

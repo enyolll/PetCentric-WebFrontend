@@ -54,7 +54,7 @@ export async function getServerSideProps(ctx) {
 
 const getGroomersData = async (callback) => {
   const cookies = parseCookies()
-  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/groomer`, {
+  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/groomer_list`, {
     method: 'GET',
     headers: {
       accept: 'application/json',
@@ -207,7 +207,7 @@ export default function Groomer({
       formData.append("certificate", dataState.certificate);
       formData.append("partner_id", dataState.partner_id);
 
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/groomer`,{
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/groomer_list`,{
           method: 'POST',
           body: formData,
           headers: {
