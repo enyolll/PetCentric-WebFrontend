@@ -65,30 +65,30 @@ const checkPermission = (userContext, permissionName) => {
 const columnsTable = [
   {name: 'no', text: 'No.'},
   {
-    name: 'transaction_detail_products?.product?.product_category?.category', 
-    text: 'Category Product', 
-    render: item => item?.transaction_detail_products?.map(item2 => (
+    name: 'transaction_detail_treatment?.treatment?.treatment_category?.category', 
+    text: 'Category Treatment', 
+    render: item => item?.transaction_detail_treatment?.map(item2 => (
       <li>
-        {item2?.product?.product_category?.category}
+        {item2?.treatment?.treatment_category?.category}
       </li>
       ))
   },
   {
-    name: 'transaction_detail_products?.product?.product_name', 
-    text: 'Product', 
-    render: item => item?.transaction_detail_products?.map(item2 => (
+    name: 'transaction_detail_treatment?.treatment?.treatment_name', 
+    text: 'Treatment', 
+    render: item => item?.transaction_detail_treatment?.map(item2 => (
       <li>
-        {item2?.product?.product_name}
+        {item2?.treatment?.treatment_name}
       </li>
       ))
   },
   {
-    name: 'transaction_detail_products?.product?.price', 
-    text: 'Product Price', 
+    name: 'transaction_detail_treatment?.treatment?.price', 
+    text: 'Treatment Price', 
     render: item => 
-      item?.transaction_detail_products?.map(item2 => (
+      item?.transaction_detail_treatment?.map(item2 => (
         <li>
-          {new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", minimumFractionDigits:0 }).format(item2?.product?.price)}
+          {new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", minimumFractionDigits:0 }).format(item2?.treatment?.price)}
         </li>
       ))
   },
