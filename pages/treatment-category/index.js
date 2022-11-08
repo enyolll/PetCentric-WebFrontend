@@ -7,17 +7,15 @@ import RegularModal from "components/Modal/RegularModal";
 import InputGroups from "components/Input/InputGroup";
 import SelectGroup from "components/Input/SelectGroup";
 import Table from "components/Table/Table";
-import { textSpanIsEmpty } from "typescript";
 import UserContext from "contexts/UserContext";
 import swal from 'sweetalert'
 import FormatDateYMD from "Utils/Date/FormatDateYMD";
-import InputNumberFormatGroups from "components/Input/InputNumberFormatGroup";
 
 
 export async function getServerSideProps(ctx) {
   const cookies = nookies.get(ctx)
-  
-  const resCategory = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/product_category`, {
+ 
+  const resService = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/service`, {
     method: 'GET',
     headers: {
       accept: 'application/json',
@@ -26,65 +24,31 @@ export async function getServerSideProps(ctx) {
     
   })
   .then(res => {
-    // console.log(res)
     if(res.status != 200){  
       
     }else if(res.status == 401){
-      // console.log('unnauthennnn')
       router.push('/auth/login')
     }
     return res.json()
   })
   .catch(err => console.error(err))
 
-  const productCategoryOptions = resCategory.data.map(productCategory => ({
-    label: productCategory.category,
-    value: productCategory.id
+  const serviceOptions = resService.data.map(service => ({
+    label: service.service_name,
+    value: service.id
   }))
 
-
-  const resPartner = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/partner_list`, {
-    method: 'GET',
-    headers: {
-      accept: 'application/json',
-      authorization: 'Bearer ' + cookies.token,
-    }
-    
-  })
-  .then(res => {
-    console.log(res.status)
-    // if(res.status != 200){  
-    //   console.log('not 200')
-    //   if(res.status === 401){
-    //     // console.log('unnauthennnn')
-    //     router.push('/auth/login')
-    //     // return 1
-    //   }else{
-    //     throw Error
-    //   }
-    // }
-    return res.json()
-  })
-  .catch(err => console.error(err))
-
-  const partnerOptions = resPartner.data.map(partner => ({
-    label: partner.partner_name,
-    value: partner.id
-  }))
 
   return {
     props: {
-      productCategoryOptions: productCategoryOptions,
-      partnerOptions: partnerOptions,
+      serviceOptions: serviceOptions,
     },
   }
 }
 
-
-
-const getProductsData = async (callback) => {
+const getTreatmentCategoriesData = async (callback) => {
   const cookies = parseCookies()
-  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/product_list`, {
+  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/treatment_category`, {
     method: 'GET',
     headers: {
       accept: 'application/json',
@@ -114,7 +78,6 @@ const getProductsData = async (callback) => {
   })
 }
 
-
 const checkPermission = (userContext, permissionName) => {
   return (userContext?.roles[0]?.name === 'Super Admin' || userContext?.permissions.map(item => item.name).includes(permissionName))
 }
@@ -122,40 +85,33 @@ const checkPermission = (userContext, permissionName) => {
 
 const columnsTable = [
   {name: 'no', text: 'No.'},
-  {name: 'product_name', text: 'Name'},
-  {name: 'description', text: 'Description'},
-  {name: 'quantity', text: 'Quantity'},
-  {name: 'price', text: 'Price', render: item => (new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", minimumFractionDigits:0 }).format(item.price))},
-  {name: 'product_category?.category', text: 'Category', render: item => item.product_category?.category},
-  {name: 'partner?.partner_name', text: 'Partner', render: item => item.partner?.partner_name},
+  {name: 'category', text: 'Category'},
+  {name: 'service_id', text: 'Service', render: item => item?.service?.service_name},
   {name: 'created_at', text: 'Created At', render: item => FormatDateYMD(item.created_at)},
 ]
-export default function Product({ 
-  productCategoryOptions,
-  partnerOptions,
+
+export default function TreatmentCategory({
+  serviceOptions,
+  ...props
 }) {
   const color = "light"
 
-  const user = useContext(UserContext);
+  const user = useContext(UserContext)
 
-  const [products, setProducts] = useState([])
+  const [treatmentCategories, setTreatmentCategories] = useState([])
   const [modalCreateIsOpen, setModalCreateIsOpen] = useState(false);
   const [modalEditIsOpen, setModalEditIsOpen] = useState(false);
   const [search, setSearch] = useState('');
 
   const [dataState, setDataState] = useState({
-    product_name: '',
-    description: '',
-    quantity: 0,
-    price: 0,
-    product_category_id: '',
-    partner_id: user?.partner_id || '',
+      category: '',
+      service_id: '',
   });
   const [error, setError] = useState('')
   const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
-    updateProductData()
+    updateServiceData()
   }, []);
 
   
@@ -165,21 +121,17 @@ export default function Product({
   }, [modalCreateIsOpen, modalEditIsOpen])
 
 
-  const updateProductData = () => {
-    getProductsData((data) => {
-      setProducts(data)
+  const updateServiceData = () => {
+    getTreatmentCategoriesData((data) => {
+      setTreatmentCategories(data)
     });
   }
 
-  const openEditModal = (product) => {
+  const openEditModal = (treatmentCategory) => {
     setDataState({
-      id: product.id,
-      product_name: product.product_name,
-      description: product.description,
-      quantity: product.quantity,
-      price: product.price,
-      product_category_id: product.product_category?.id,
-      partner_id: user?.partner_id || product.partner_id,
+      id: treatmentCategory.id,
+      category: treatmentCategory.category,
+      service_id: treatmentCategory.service_id,
     })
     // console.log(dataState);
     setModalEditIsOpen(true)
@@ -203,14 +155,10 @@ export default function Product({
       // console.log(cookies)
 
       var formData = new FormData();
-      formData.append("product_name", dataState.product_name);
-      formData.append("description", dataState.description);
-      formData.append("quantity", dataState.quantity);
-      formData.append("price", dataState.price);
-      formData.append("product_category_id", dataState.product_category_id);
-      formData.append("partner_id", dataState.partner_id);
+      formData.append("category", dataState.category);
+      formData.append("service_id", dataState.service_id);
 
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/product`,{
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/treatment_category`,{
           method: 'POST',
           body: formData,
           headers: {
@@ -221,7 +169,7 @@ export default function Product({
       .then(res => res.json())
       .then(res => {
           if(res.code === 200){
-            updateProductData()
+            updateServiceData()
             console.log('success')
             setModalCreateIsOpen(false)
           }else{
@@ -248,14 +196,10 @@ export default function Product({
     // console.log(cookies)
 
     var formData = new FormData();
-    formData.append("product_name", dataState.product_name);
-    formData.append("description", dataState.description);
-    formData.append("quantity", dataState.quantity);
-    formData.append("price", dataState.price);
-    formData.append("product_category_id", dataState.product_category_id);
-    formData.append("partner_id", dataState.partner_id);
+    formData.append("category", dataState.category);
+    formData.append("service_id", dataState.service_id);
 
-    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/product/${dataState.id}`,{
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/treatment_category/${dataState.id}`,{
         method: 'POST',
         body: formData,
         headers: {
@@ -266,7 +210,7 @@ export default function Product({
     .then(res => res.json())
     .then(res => {
         if(res.code === 200){
-          updateProductData()
+          updateServiceData()
           console.log('success')
           setModalEditIsOpen(false)
         }else{
@@ -312,11 +256,11 @@ export default function Product({
 
   }
 
-
   const handleDelete = async(id)  => {
+
     const cookies = parseCookies()
 
-    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/product/${id}`,{
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/treatment_category/${id}`,{
         method: 'DELETE',
         headers: {
             authorization: 'Bearer ' + cookies.token,
@@ -330,7 +274,7 @@ export default function Product({
     })
     .then(res => {
         if(res.code === 200){
-          updateProductData()
+          updateServiceData()
           console.log('success')
         }else{
           setError(res.msg)
@@ -363,17 +307,17 @@ export default function Product({
                       (color === "light" ? "text-blueGray-700" : "text-white")
                     }
                   >
-                    Product Data
+                    Treatment Category Data
                   </h3>
                   <div className="">
-                    {checkPermission(user, 'create product') && 
+                    {checkPermission(user, 'create treatment category') && 
                       <Button
                         onClick={() => setModalCreateIsOpen(true)}
                         >
                         Create
                       </Button>
                     }
-                    {/* <Link href="/product/create">
+                    {/* <Link href="/treatmentCategory/create">
                       <Button>Create</Button>
                     </Link> */}
                   </div>
@@ -386,13 +330,13 @@ export default function Product({
               {/* Projects table */}
               <Table
                 columns={columnsTable}
-                rows={products}
-                setRows={setProducts}
-                onEditCallback={checkPermission(user, 'edit product') 
+                rows={treatmentCategories}
+                setRows={setTreatmentCategories}
+                onEditCallback={checkPermission(user, 'edit treatment category') 
                     ? (item) =>  openEditModal(item) 
                     : undefined
                   }
-                onDeleteCallback={checkPermission(user, 'delete product')
+                onDeleteCallback={checkPermission(user, 'delete treatment category')
                     ? (itemId) => handleDeleteConfirmation(itemId)
                     : undefined
                   }
@@ -406,77 +350,32 @@ export default function Product({
       <RegularModal
         isOpen={modalCreateIsOpen}
         setIsOpen={setModalCreateIsOpen}
-        title="Create Product"
+        title="Create Treatment Category"
       >
         {/* form */}
         <div className="text-center text-red-500">
           {error && (<span>{error}</span>)}
           </div>
         <form autoComplete="off" onSubmit={handleSubmitCreate} className="">
-          <InputGroups
-              name="product_name"
-              label="Name *"
-              placeholder="Product Name"
-              onChange={handleChangeField}
-              required
-              autoFocus
-          />
-          <InputGroups
-              name="description"
-              label="Description *"
-              placeholder="Product Description"
-              onChange={handleChangeField}
-              required
-          />
-          <InputGroups
-              name="quantity"
-              type="number"
-              label="Quantity *"
-              placeholder="Product Quantity"
-              onChange={handleChangeField}
-              required
-          />
-          <InputNumberFormatGroups
-            label="Price *"
-            name="price"
-            thousandSeparator={true}
-            prefix="Rp. "
-            placeholder="Product Price"
-            className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
-            onValueChange={value => {
-              setDataState({
-                ...dataState,
-                price: value.floatValue
-              })
-            }}
-            required
-          />
-          <SelectGroup
-            label="Category *"
-            name="product_category_id"
-            options={productCategoryOptions}
-            onChange={option => {
-              setDataState({
-                ...dataState,
-                product_category_id: option.value
-              })
-            }} 
-          />
-          {!(user?.partner?.id)  && 
+            <InputGroups
+                name="category"
+                label="Name *"
+                placeholder="Treatment Category Name"
+                onChange={handleChangeField}
+                required
+                autoFocus
+            />
             <SelectGroup
-              label="Partner"
-              name="partner_id"
-              options={partnerOptions}
+              label="Service *"
+              name="service"
+              options={serviceOptions}
               onChange={option => {
                 setDataState({
                   ...dataState,
-                  partner_id: option.value
+                  service_id: option.value
                 })
               }} 
             />
-          
-          }
-
             <Button 
               type="submit"
               disabled={isLoading}  
@@ -490,81 +389,34 @@ export default function Product({
       <RegularModal
         isOpen={modalEditIsOpen}
         setIsOpen={setModalEditIsOpen}
-        title="Edit Product"
+        title="Edit Treatment Category"
       >
         {/* form */}
         <div className="text-center text-red-500">
           {error && (<span>{error}</span>)}
           </div>
         <form autoComplete="off" onSubmit={handleSubmitEdit} className="">
-          <InputGroups
-              name="product_name"
-              label="Name *"
-              placeholder="Product Name"
-              onChange={handleChangeField}
-              defaultValue={dataState.product_name}
-              required
-              autoFocus
-          />
-          <InputGroups
-              name="description"
-              label="Description *"
-              placeholder="Product Description"
-              onChange={handleChangeField}
-              defaultValue={dataState.description}
-              required
-          />
-          <InputGroups
-              name="quantity"
-              type="number"
-              label="Quantity *"
-              placeholder="Product Quantity"
-              defaultValue={dataState.quantity}
-              onChange={handleChangeField}
-              required
+            <InputGroups
+                name="category"
+                label="Name *"
+                defaultValue={dataState.category}
+                placeholder="Treatment Category Name"
+                onChange={handleChangeField}
+                required
+                autoFocus
             />
-          <InputNumberFormatGroups
-            label="Price *"
-            name="price"
-            thousandSeparator={true}
-            prefix="Rp. "
-            defaultValue={dataState.price}
-            className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
-            onValueChange={value => {
-              setDataState({
-                ...dataState,
-                price: value.floatValue
-              })
-            }}
-            required
-          />
-          <SelectGroup
-            label="Category *"
-            name="product_category_id"
-            options={productCategoryOptions}
-            defaultValue={productCategoryOptions.find(petCategory => petCategory.value === dataState.product_category_id)}
-            onChange={option => {
-              setDataState({
-                ...dataState,
-                product_category_id: option.value
-              })
-            }} 
-          />
-          {!(user?.partner?.id)  &&
             <SelectGroup
-              label="Partner"
-              name="partner_id"
-              options={partnerOptions}
-              defaultValue={partnerOptions.find(partner => partner.value === dataState.partner_id)}
+              label="Service *"
+              name="service"
+              options={serviceOptions}
+              defaultValue={serviceOptions.find(service => service.value === dataState?.service_id)}
               onChange={option => {
                 setDataState({
                   ...dataState,
-                  partner_id: option.value
+                  service_id: option.value
                 })
               }} 
             />
-          }
-
             <Button 
               type="submit"
               disabled={isLoading}  
@@ -576,4 +428,4 @@ export default function Product({
   );
 }
 
-Product.layout = Admin;
+TreatmentCategory.layout = Admin;

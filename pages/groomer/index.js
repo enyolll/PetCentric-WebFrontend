@@ -15,7 +15,7 @@ import FormatDateYMD from "Utils/Date/FormatDateYMD";
 export async function getServerSideProps(ctx) {
   const cookies = nookies.get(ctx)
 
-  const resPartner = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/partner_list`, {
+  const resPartner = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/partner`, {
     method: 'GET',
     headers: {
       accept: 'application/json',
@@ -54,7 +54,7 @@ export async function getServerSideProps(ctx) {
 
 const getGroomersData = async (callback) => {
   const cookies = parseCookies()
-  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/groomer_list`, {
+  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/groomer`, {
     method: 'GET',
     headers: {
       accept: 'application/json',
@@ -207,7 +207,7 @@ export default function Groomer({
       formData.append("certificate", dataState.certificate);
       formData.append("partner_id", dataState.partner_id);
 
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/groomer_list`,{
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/groomer`,{
           method: 'POST',
           body: formData,
           headers: {
