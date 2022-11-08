@@ -1,23 +1,34 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Button from "components/Atoms/Button";
 import InputGroups from "components/Input/InputGroup";
 import Admin from "layouts/Admin";
 import Link from "next/link";
-import { parseCookies } from "nookies";
-import router from "next/router";
+import nookies, { parseCookies } from "nookies";
+import router, { useRouter } from "next/router";
 
-export default function PetCategoryCreate() {
+
+export async function getServerSideProps(ctx) {
+  const data = ctx.query
+  
+  return {
+    props: {data},
+  }
+
+}
+
+
+export default function PetCategoryEdit({data}) {
     const color="light"
 
-    const [data, setData] = useState({
-        'category': ''
+    const [dataState, setDataState] = useState({
+        'category': data.category || '' 
     });
     const [error, setError] = useState('')
     const [isLoading, setIsLoading] = useState(false);
 
     const handleChangeField = e => {
-        setData({
-            ...data,
+        setDataState({
+            ...dataState,
             [e.target.name]: e.target.value
         })
     }
@@ -32,9 +43,9 @@ export default function PetCategoryCreate() {
         // console.log(cookies)
 
         const formData = new FormData()
-        formData.append('category', data.category)
+        formData.append('category', dataState.category)
 
-        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/product_category`,{
+        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/treatment_category/${data.id}`,{
             method: 'POST',
             body: formData,
             headers: {
@@ -73,7 +84,7 @@ export default function PetCategoryCreate() {
                       (color === "light" ? "text-blueGray-700" : "text-white")
                     }
                   >
-                    Create Pet Category  Data
+                    Create Pet  Category  Data
                   </h3>
                   <div className="">
                     <Link href="/product-category">
@@ -95,7 +106,8 @@ export default function PetCategoryCreate() {
                   <InputGroups
                       name="category"
                       label="Category"
-                      placeholder="Product Category"
+                      placeholder="Treatment  Category"
+                      value={dataState.category}
                       onChange={handleChangeField}
                       required
                       autoFocus
@@ -113,4 +125,4 @@ export default function PetCategoryCreate() {
 }
 
 
-PetCategoryCreate.layout = Admin;
+PetCategoryEdit.layout = Admin;

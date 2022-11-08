@@ -46,9 +46,9 @@ export async function getServerSideProps(ctx) {
   }
 }
 
-const getProductCategoriesData = async (callback) => {
+const getTreatmentCategoriesData = async (callback) => {
   const cookies = parseCookies()
-  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/product_category`, {
+  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/treatment_category`, {
     method: 'GET',
     headers: {
       accept: 'application/json',
@@ -90,7 +90,7 @@ const columnsTable = [
   {name: 'created_at', text: 'Created At', render: item => FormatDateYMD(item.created_at)},
 ]
 
-export default function ProductCategory({
+export default function TreatmentCategory({
   serviceOptions,
   ...props
 }) {
@@ -98,7 +98,7 @@ export default function ProductCategory({
 
   const user = useContext(UserContext)
 
-  const [productCategories, setProductCategories] = useState([])
+  const [treatmentCategories, setTreatmentCategories] = useState([])
   const [modalCreateIsOpen, setModalCreateIsOpen] = useState(false);
   const [modalEditIsOpen, setModalEditIsOpen] = useState(false);
   const [search, setSearch] = useState('');
@@ -122,16 +122,16 @@ export default function ProductCategory({
 
 
   const updateServiceData = () => {
-    getProductCategoriesData((data) => {
-      setProductCategories(data)
+    getTreatmentCategoriesData((data) => {
+      setTreatmentCategories(data)
     });
   }
 
-  const openEditModal = (productCategory) => {
+  const openEditModal = (treatmentCategory) => {
     setDataState({
-      id: productCategory.id,
-      category: productCategory.category,
-      service_id: productCategory.service_id,
+      id: treatmentCategory.id,
+      category: treatmentCategory.category,
+      service_id: treatmentCategory.service_id,
     })
     // console.log(dataState);
     setModalEditIsOpen(true)
@@ -158,7 +158,7 @@ export default function ProductCategory({
       formData.append("category", dataState.category);
       formData.append("service_id", dataState.service_id);
 
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/product_category`,{
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/treatment_category`,{
           method: 'POST',
           body: formData,
           headers: {
@@ -199,7 +199,7 @@ export default function ProductCategory({
     formData.append("category", dataState.category);
     formData.append("service_id", dataState.service_id);
 
-    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/product_category/${dataState.id}`,{
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/treatment_category/${dataState.id}`,{
         method: 'POST',
         body: formData,
         headers: {
@@ -260,7 +260,7 @@ export default function ProductCategory({
 
     const cookies = parseCookies()
 
-    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/product_category/${id}`,{
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/treatment_category/${id}`,{
         method: 'DELETE',
         headers: {
             authorization: 'Bearer ' + cookies.token,
@@ -307,17 +307,17 @@ export default function ProductCategory({
                       (color === "light" ? "text-blueGray-700" : "text-white")
                     }
                   >
-                    Product Category Data
+                    Treatment Category Data
                   </h3>
                   <div className="">
-                    {checkPermission(user, 'create product category') && 
+                    {checkPermission(user, 'create treatment category') && 
                       <Button
                         onClick={() => setModalCreateIsOpen(true)}
                         >
                         Create
                       </Button>
                     }
-                    {/* <Link href="/productCategory/create">
+                    {/* <Link href="/treatmentCategory/create">
                       <Button>Create</Button>
                     </Link> */}
                   </div>
@@ -330,13 +330,13 @@ export default function ProductCategory({
               {/* Projects table */}
               <Table
                 columns={columnsTable}
-                rows={productCategories}
-                setRows={setProductCategories}
-                onEditCallback={checkPermission(user, 'edit product category') 
+                rows={treatmentCategories}
+                setRows={setTreatmentCategories}
+                onEditCallback={checkPermission(user, 'edit treatment category') 
                     ? (item) =>  openEditModal(item) 
                     : undefined
                   }
-                onDeleteCallback={checkPermission(user, 'delete product category')
+                onDeleteCallback={checkPermission(user, 'delete treatment category')
                     ? (itemId) => handleDeleteConfirmation(itemId)
                     : undefined
                   }
@@ -350,7 +350,7 @@ export default function ProductCategory({
       <RegularModal
         isOpen={modalCreateIsOpen}
         setIsOpen={setModalCreateIsOpen}
-        title="Create Product Category"
+        title="Create Treatment Category"
       >
         {/* form */}
         <div className="text-center text-red-500">
@@ -360,7 +360,7 @@ export default function ProductCategory({
             <InputGroups
                 name="category"
                 label="Name *"
-                placeholder="Product Category Name"
+                placeholder="Treatment Category Name"
                 onChange={handleChangeField}
                 required
                 autoFocus
@@ -389,7 +389,7 @@ export default function ProductCategory({
       <RegularModal
         isOpen={modalEditIsOpen}
         setIsOpen={setModalEditIsOpen}
-        title="Edit Product Category"
+        title="Edit Treatment Category"
       >
         {/* form */}
         <div className="text-center text-red-500">
@@ -400,7 +400,7 @@ export default function ProductCategory({
                 name="category"
                 label="Name *"
                 defaultValue={dataState.category}
-                placeholder="Product Category Name"
+                placeholder="Treatment Category Name"
                 onChange={handleChangeField}
                 required
                 autoFocus
@@ -428,4 +428,4 @@ export default function ProductCategory({
   );
 }
 
-ProductCategory.layout = Admin;
+TreatmentCategory.layout = Admin;
