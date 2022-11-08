@@ -31,7 +31,7 @@ const checkPermission = (userContext, permissionName) => {
 //     text : 'Partner', url : '#partner', permission : null,
 //     child : [
 //       {text : 'Partner', url : '/partner', permission : 'read partner'},  
-//       {text : 'Product', url : '/product', permission : 'read product'}, 
+//       {text : 'Treatment', url : '/treatment', permission : 'read treatment'}, 
 //       {text : 'Groomer', url : '/groomer', permission : 'read groomer'}, 
 //       {text : 'Doctor', url : '/doctor', permission : 'read doctor'}, 
 //       {text : 'Schedule', url : '/schedule', permission : 'read schedule'}, 
@@ -43,7 +43,7 @@ const checkPermission = (userContext, permissionName) => {
 //       {text : 'City', url : '/city', permission : 'read city'},  
 //       {text : 'Pet Category', url : '/pet-category', permission : 'read pet category'}, 
 //       {text : 'Service', url : '/service', permission : 'read service'}, 
-//       {text : 'Product category', url : '/product-category', permission : 'read product category'}, 
+//       {text : 'Treatment category', url : '/treatment-category', permission : 'read treatment category'}, 
 //       {text : 'Membership', url : '/membership', permission : 'read memberships'}, 
 //       {text : 'Breed', url : '/breed', permission : 'read breed'}, 
 //       {text : 'Health Status', url : '/health-status', permission : 'read breed'}, 
@@ -78,9 +78,9 @@ export default function Sidebar() {
     // window.location.hash = keys(isMenuOpen.find(item => item === true))[0]  
       if([ '/user', '/role', '/privilege', '/customer',].includes(window.location.pathname)) 
         setIsMenuOpen({...isMenuOpen, userManagement: true}); 
-      if([ '/partner', '/product', '/groomer', '/doctor', '/schedule'].includes(window.location.pathname)) 
+      if([ '/partner', '/treatment', '/groomer', '/doctor', '/schedule'].includes(window.location.pathname)) 
         setIsMenuOpen({...isMenuOpen, partner: true}); 
-      if(['/city', '/service', '/membership', 'product-category'].includes(window.location.pathname))
+      if(['/city', '/service', '/membership', 'treatment-category'].includes(window.location.pathname))
         setIsMenuOpen({...isMenuOpen, master: true});
     if(['/pet-category', '/breed', '/color', 'hair-type', 'health-status'].includes(window.location.pathname))
       setIsMenuOpen({...isMenuOpen, master: true});
@@ -283,8 +283,8 @@ export default function Sidebar() {
                   {checkPermission(user, "read partner") && (
                     <MenuItem name="Partner" pathname="/partner" />
                   )}
-                  {checkPermission(user, "read product") && (
-                    <MenuItem name="Product" pathname="/product" />
+                  {checkPermission(user, "read treatment") && (
+                    <MenuItem name="Treatment" pathname="/treatment" />
                   )}
                   {checkPermission(user, "read groomer") && (
                     <MenuItem name="Groomer" pathname="/groomer" />
@@ -384,10 +384,10 @@ export default function Sidebar() {
                   {checkPermission(user, "read service") && (
                     <MenuItem name="Service" pathname="/service" />
                   )}
-                  {checkPermission(user, "read product category") && (
+                  {checkPermission(user, "read treatment category") && (
                     <MenuItem
-                      name="Product Category"
-                      pathname="/product-category"
+                      name="Treatment Category"
+                      pathname="/treatment-category"
                     />
                   )}
                   {checkPermission(user, "read memberships") && (
@@ -482,8 +482,8 @@ export default function Sidebar() {
                 <MenuItem name="Service" pathname="/service"/>
               }              
 
-              {checkPermission(user, 'read product category') && 
-                <MenuItem name="Product Category" pathname="/product-category"/>
+              {checkPermission(user, 'read treatment category') && 
+                <MenuItem name="Treatment Category" pathname="/treatment-category"/>
               }              
 
 
