@@ -269,7 +269,7 @@ export default function HairType() {
                                         Hair Type Data
                                     </h3>
                                     <div className="">
-                                        {checkPermission(user, 'Create Hair Type') &&
+                                        {checkPermission(user, 'create hair type') &&
                                             <Button
                                                 onClick={() => setModalCreateIsOpen(true)}
                                             >
