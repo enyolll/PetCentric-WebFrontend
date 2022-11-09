@@ -5,7 +5,6 @@ import nookies, { parseCookies } from "nookies";
 import router from "next/router";
 import RegularModal from "components/Modal/RegularModal";
 import InputGroups from "components/Input/InputGroup";
-import SelectGroup from "components/Input/SelectGroup";
 import Table from "components/Table/Table";
 import UserContext from "contexts/UserContext";
 import swal from 'sweetalert'
