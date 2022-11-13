@@ -69,6 +69,7 @@ export default function Sidebar() {
   const [isMenuOpen, setIsMenuOpen] = React.useState({
     partner: false,
     master: false,
+    menu: false,
     petInformation: false,
     transaction: false,
     userManagement: false,
@@ -80,10 +81,12 @@ export default function Sidebar() {
         setIsMenuOpen({...isMenuOpen, userManagement: true}); 
       if([ '/partner', '/treatment', '/groomer', '/doctor', '/schedule'].includes(window.location.pathname)) 
         setIsMenuOpen({...isMenuOpen, partner: true}); 
-      if(['/city', '/service', '/membership', 'treatment-category'].includes(window.location.pathname))
+      if(['/service', '/membership', 'treatment-category'].includes(window.location.pathname))
         setIsMenuOpen({...isMenuOpen, master: true});
-    if(['/pet-category', '/breed', '/color', 'hair-type', 'health-status'].includes(window.location.pathname))
-      setIsMenuOpen({...isMenuOpen, master: true});
+      if(['/city', '/district', '/expedition'].includes(window.location.pathname))
+        setIsMenuOpen({...isMenuOpen, menu: true});
+      if(['/pet-category', '/breed', '/color', 'hair-type', 'health-status'].includes(window.location.pathname))
+        setIsMenuOpen({...isMenuOpen, petInformation: true});
       if(['/booking', '/transaction', '/transaction-membership'].includes(window.location.pathname)) 
         setIsMenuOpen({...isMenuOpen, transaction: true}); 
   }, [])
@@ -335,14 +338,61 @@ export default function Sidebar() {
                   {checkPermission(user, "read breed") && (
                       <MenuItem name="Breed" pathname="/breed" />
                   )}
-                  {checkPermission(user, "read breed") && (
+                  {checkPermission(user, "read color") && (
                       <MenuItem name="Color" pathname="/color" />
                   )}
-                  {checkPermission(user, "read breed") && (
+                  {checkPermission(user, "read hair type") && (
                       <MenuItem name="Hair Type" pathname="/hair-type" />
                   )}
                   {checkPermission(user, 'read health status') && (
                       <MenuItem name="Health Status" pathname="/health-status"/>
+                  )}
+                </ul>
+              </li>
+
+              <li className="items-center">
+                <div
+                    className="inline-flex justify-between w-full cursor-pointer"
+                    onClick={() =>{
+                      setIsMenuOpen({ ...isMenuOpen, menu: !isMenuOpen.menu })
+                      window.location.hash = 'menu'
+                    }}
+                >
+                  <span className="text-xs uppercase py-3 font-bold block text-blueGray-700 ">
+                    Menu
+                  </span>
+                  {/* <span className="text-xs uppercase py-3 font-bold block text-blueGray-700 ">^</span> */}
+                  <svg
+                      sidebar-toggle-item=""
+                      className="w-6 h-6 my-auto"
+                      fill="currentColor"
+                      viewBox="0 0 20 20"
+                      xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                        fill-rule="evenodd"
+                        d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
+                        clip-rule="evenodd"
+                    ></path>
+                  </svg>
+                </div>
+                <ul
+                    className={`${
+                        !isMenuOpen.menu && "hidden"
+                    } ml-2 md:flex-col md:min-w-full flex flex-col list-none`}
+                >
+
+                  {checkPermission(user, "read district") && (
+                      <MenuItem name="District" pathname="/district" />
+                  )}
+                  {checkPermission(user, "read city") && (
+                      <MenuItem name="City" pathname="/city" />
+                  )}
+                  {checkPermission(user, "read expedition") && (
+                      <MenuItem
+                          name="Expedition"
+                          pathname="/expedition"
+                      />
                   )}
                 </ul>
               </li>
@@ -378,9 +428,6 @@ export default function Sidebar() {
                     !isMenuOpen.master && "hidden"
                   } ml-2 md:flex-col md:min-w-full flex flex-col list-none`}
                 >
-                  {checkPermission(user, "read city") && (
-                    <MenuItem name="City" pathname="/city" />
-                  )}
                   {checkPermission(user, "read service") && (
                     <MenuItem name="Service" pathname="/service" />
                   )}
