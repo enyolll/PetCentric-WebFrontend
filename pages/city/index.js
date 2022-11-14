@@ -267,13 +267,13 @@ export default function City() {
                     City Data
                   </h3>
                   <div className="">
-                    {checkPermission(user, 'create city') && 
-                      <Button
-                        onClick={() => setModalCreateIsOpen(true)}
-                        >
-                        Create
-                      </Button>
-                    }
+                    {/*{checkPermission(user, 'create city') && */}
+                    {/*  <Button*/}
+                    {/*    onClick={() => setModalCreateIsOpen(true)}*/}
+                    {/*    >*/}
+                    {/*    Create*/}
+                    {/*  </Button>*/}
+                    {/*}*/}
                     {/* <Link href="/city/create">
                       <Button>Create</Button>
                     </Link> */}
@@ -289,14 +289,14 @@ export default function City() {
                 columns={columnsTable}
                 rows={cities}
                 setRows={setCities}
-                onEditCallback={checkPermission(user, 'edit city') 
-                    ? (item) =>  openEditModal(item) 
-                    : undefined
-                  }
-                onDeleteCallback={checkPermission(user, 'delete city')
-                    ? (itemId) => handleDeleteConfirmation(itemId)
-                    : undefined
-                  }
+                // onEditCallback={checkPermission(user, 'edit city')
+                //     ? (item) =>  openEditModal(item)
+                //     : undefined
+                //   }
+                // onDeleteCallback={checkPermission(user, 'delete city')
+                //     ? (itemId) => handleDeleteConfirmation(itemId)
+                //     : undefined
+                //   }
               />
             
             </div>
