@@ -14,6 +14,7 @@ export default function AddProduct() {
 
     const [isVariantImage, setVariantImage] = useState(false)
     const [listVariants, setListVariants] = useState([])
+    const [valueVariant, setValueVariant] = useState({ variant: []})
 
     const addVariants = () => {
         if(listVariants.length < 2){
@@ -24,9 +25,22 @@ export default function AddProduct() {
     const deleteVariant = (val) => {
         if (listVariants.length === 1) {
             setListVariants([])
+            setVariantImage(false)
+            setValueVariant({
+                variant: []
+            })
         } else {
             setListVariants(listVariants.slice(0 - val))
         }
+    }
+
+    const handleChangeField = e => {
+        const val = e.target.value
+        let tmp = []
+        tmp = val.split(",")
+        setValueVariant({
+            variant: tmp
+        })
     }
 
     return (
@@ -140,15 +154,38 @@ export default function AddProduct() {
                                                    placeholder="Add variant colors"
                                                    label={`Value Variant #${index+1}`}
                                                    name={`valVariant${index+1}`}
+                                                   onChange={handleChangeField}
                                                    required
                                                    autoFocus
                                                />
                                                { index === 0 ?
                                                    <div>
-                                                       <button onClick={() => setVariantImage(!isVariantImage)} className={`${isVariantImage ? 'bg-emerald-500 text-white active:bg-emerald-500 border border-solid border-emerald-500' : 'text-blueGray-500 bg-transparent border border-solid border-blueGray-500 ' } font-bold uppercase text-xs px-4 py-2 rounded shadow hover:shadow-md outline-none focus:outline-none mr-1 mb-1 ease-linear transition-all duration-150`} type="button">[{ isVariantImage ? 'On' : 'Off' }] Variant photo</button>
-                                                       <div hidden={!isVariantImage} className="mt-2">
-                                                           poto
-                                                       </div>
+                                                       <button disabled={valueVariant.variant.length > 1 ? false : true} onClick={() => setVariantImage(!isVariantImage)} className={`${isVariantImage  && valueVariant.variant.length > 1 ? 'bg-emerald-500 text-white active:bg-emerald-500 border border-solid border-emerald-500' : 'text-blueGray-500 bg-transparent border border-solid border-blueGray-500 ' } font-bold uppercase text-xs px-4 py-2 rounded shadow hover:shadow-md outline-none focus:outline-none mr-1 mb-1 ease-linear transition-all duration-150`} type="button">[{ isVariantImage && valueVariant.variant.length > 1 ? 'On' : 'Off' }] Variant photo</button>
+                                                       {
+                                                           isVariantImage && valueVariant.variant.length !== 1 ?
+                                                               <div className="grid grid-cols-4 gap-4 border border-solid rounded-md p-3 mt-2">
+                                                                   {
+                                                                       valueVariant.variant.map((e, i) => {
+                                                                           return <div className="mr-3 mb-3">
+                                                                               <img hidden src="https://gamefinity.id/wp-content/uploads/2021/07/Mobile-Legends-Miya-1.jpg" alt="..." className="shadow w-full object-cover rounded h-24 border-none" />
+                                                                               {/*<div className="box-content shadow rounded h-20 border-none flex justify-center">*/}
+                                                                               {/*    <div className="self-center"><i className="fa fa-image"></i></div>*/}
+                                                                               {/*</div>*/}
+                                                                               <div className="flex justify-between">
+                                                                                   <div>
+                                                                                       <p className="mt-2">{e}</p>
+                                                                                   </div>
+                                                                                   <div className="mt-2">
+                                                                                       <input type="file" hidden />
+                                                                                       <button type="submit"><i className="fa fa-trash"></i></button>
+                                                                                   </div>
+                                                                               </div>
+                                                                           </div>
+                                                                       })
+                                                                   }
+                                                               </div>
+                                                            : ''
+                                                       }
                                                    </div>
                                                    : ''
                                                }
