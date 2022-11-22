@@ -12,15 +12,21 @@ import TextareaGroup from "../../components/Input/TextareaGroup";
 export default function AddProduct() {
     const color = "light"
 
-    const [isVariant, setVariant] = useState(false)
-    const [listVariants, setListVariants] = useState(['var1', 'var2'])
-console.log("halloo")
-    const addVariants = (val) => {
-        setListVariants(current => [...current, val])
+    const [isVariantImage, setVariantImage] = useState(false)
+    const [listVariants, setListVariants] = useState([])
+
+    const addVariants = () => {
+        if(listVariants.length < 2){
+            setListVariants(current => [...current, ''])
+        }
     }
 
     const deleteVariant = (val) => {
-        setListVariants(listVariants.slice(0 - val))
+        if (listVariants.length === 1) {
+            setListVariants([])
+        } else {
+            setListVariants(listVariants.slice(0 - val))
+        }
     }
 
     return (
@@ -115,20 +121,21 @@ console.log("halloo")
                                     <h6 className="text-xl font-normal leading-normal mt-0 mb-2 text-blueGray-800">
                                         Product Variant
                                     </h6>
-                                    <button hidden={isVariant} onClick={() => setVariant(true)} className="text-blueGray-500 bg-transparent border border-solid border-blueGray-500 hover:bg-blueGray-500 hover:text-white active:bg-blueGray-600 font-bold uppercase text-xs px-4 py-2 rounded outline-none focus:outline-none mr-1 mb-1 ease-linear transition-all duration-150" type="button">
+                                    <button onClick={addVariants} className="text-blueGray-500 bg-transparent border border-solid border-blueGray-500 hover:bg-blueGray-500 hover:text-white active:bg-blueGray-600 font-bold uppercase text-xs px-4 py-2 rounded outline-none focus:outline-none mr-1 mb-1 ease-linear transition-all duration-150" type="button">
                                         Add Variant
                                     </button>
                                 </div>
-                                <div hidden={!isVariant}>
+                                <div>
                                     {listVariants.map((element, index) => {
-                                       return <div className="grid grid-cols-3 gap-4">
-                                           <SelectGroup
-                                               className="mr-4"
-                                               label={`Type Variant #${index+1}`}
-                                               name={`keyVariant${index+1}`}
-                                               required
-                                           />
-                                           <div className="mr-4">
+                                       return <div className="flex mt-3">
+                                           <div className="mr-4 flex-auto w-52">
+                                               <SelectGroup
+                                                   label={`Type Variant #${index+1}`}
+                                                   name={`keyVariant${index+1}`}
+                                                   required
+                                               />
+                                           </div>
+                                           <div className="flex-auto w-full">
                                                <InputGroups
                                                    placeholder="Add variant colors"
                                                    label={`Value Variant #${index+1}`}
@@ -136,86 +143,21 @@ console.log("halloo")
                                                    required
                                                    autoFocus
                                                />
-                                           </div>
-                                           <div className="mr-4 mt-5">
-                                               {
-                                                   index === 0 || index === 1 ? <Button disabled>Delete</Button> :  <Button onClick={() => deleteVariant(index)}>Delete</Button>
+                                               { index === 0 ?
+                                                   <div>
+                                                       <button onClick={() => setVariantImage(!isVariantImage)} className={`${isVariantImage ? 'bg-emerald-500 text-white active:bg-emerald-500 border border-solid border-emerald-500' : 'text-blueGray-500 bg-transparent border border-solid border-blueGray-500 ' } font-bold uppercase text-xs px-4 py-2 rounded shadow hover:shadow-md outline-none focus:outline-none mr-1 mb-1 ease-linear transition-all duration-150`} type="button">[{ isVariantImage ? 'On' : 'Off' }] Variant photo</button>
+                                                       <div hidden={!isVariantImage} className="mt-2">
+                                                           poto
+                                                       </div>
+                                                   </div>
+                                                   : ''
                                                }
+                                           </div>
+                                           <div className="mt-6 flex-none ml-3">
+                                               <button onClick={() => deleteVariant(index)} className="text-blueGray-500 bg-transparent  hover:bg-blueGray-500 hover:text-white active:bg-blueGray-600 font-bold uppercase text-xs px-4 py-2 rounded outline-none focus:outline-none mr-1 mb-1 ease-linear transition-all duration-150" type="button"><i className="fa fa-trash "></i></button>
                                            </div>
                                        </div>
                                     })}
-                                    <Button onClick={addVariants}>Add</Button>
-                                    {/*<div className="grid grid-cols-3 gap-4">*/}
-                                    {/*    <SelectGroup*/}
-                                    {/*        className="mr-4"*/}
-                                    {/*        label="Type Variant #1"*/}
-                                    {/*        name="variant1"*/}
-                                    {/*        required*/}
-                                    {/*    />*/}
-                                    {/*    <div className="mr-4">*/}
-                                    {/*        <InputGroups*/}
-                                    {/*            label="Value Variant #1"*/}
-                                    {/*            name="value_variant1"*/}
-                                    {/*            placeholder="Add variant colors"*/}
-                                    {/*            required*/}
-                                    {/*            autoFocus*/}
-                                    {/*        />*/}
-                                    {/*    </div>*/}
-                                    {/*    <div className="mr-4 mt-5">*/}
-                                    {/*        <Button*/}
-                                    {/*            disabled*/}
-                                    {/*        >*/}
-                                    {/*            Add*/}
-                                    {/*        </Button>*/}
-                                    {/*    </div>*/}
-                                    {/*</div>*/}
-                                    {/*<div className="grid grid-cols-3 gap-4">*/}
-                                    {/*    <SelectGroup*/}
-                                    {/*        className="mr-4"*/}
-                                    {/*        label="Type Variant #2"*/}
-                                    {/*        name="variant2"*/}
-                                    {/*        required*/}
-                                    {/*    />*/}
-                                    {/*    <div className="mr-4">*/}
-                                    {/*        <InputGroups*/}
-                                    {/*            label="Value Variant #2"*/}
-                                    {/*            name="value_variant2"*/}
-                                    {/*            placeholder="Add variant colors"*/}
-                                    {/*            required*/}
-                                    {/*            autoFocus*/}
-                                    {/*        />*/}
-                                    {/*    </div>*/}
-                                    {/*    <div className="mr-4 mt-5">*/}
-                                    {/*        <Button*/}
-                                    {/*            disabled*/}
-                                    {/*        >*/}
-                                    {/*            Add*/}
-                                    {/*        </Button>*/}
-                                    {/*    </div>*/}
-                                    {/*</div>*/}
-                                    {/*<div className="grid grid-cols-3 gap-4">*/}
-                                    {/*    <SelectGroup*/}
-                                    {/*        className="mr-4"*/}
-                                    {/*        label="Type Variant #1"*/}
-                                    {/*        name="variant1"*/}
-                                    {/*        required*/}
-                                    {/*    />*/}
-                                    {/*    <div className="mr-4">*/}
-                                    {/*        <InputGroups*/}
-                                    {/*            label="Value Variant #1"*/}
-                                    {/*            name="value_variant1"*/}
-                                    {/*            placeholder="Add variant colors"*/}
-                                    {/*            required*/}
-                                    {/*            autoFocus*/}
-                                    {/*        />*/}
-                                    {/*    </div>*/}
-                                    {/*    <div className="mr-4 mt-5">*/}
-                                    {/*        <Button*/}
-                                    {/*        >*/}
-                                    {/*            Add*/}
-                                    {/*        </Button>*/}
-                                    {/*    </div>*/}
-                                    {/*</div>*/}
                                 </div>
                             </div>
                             <div className="p-4 pb-6 bg-white shadow-md rounded mt-6">
