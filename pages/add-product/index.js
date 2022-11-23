@@ -16,7 +16,7 @@ export default function AddProduct() {
     const [isTableVariant, setTableVariant] = useState(false)
     const [listVariants, setListVariants] = useState([])
     const [imageProduct, setImageProduct] = useState([])
-    const [imageList, setImageList] = useState(['','','','','', ''])
+    const [imageList, setImageList] = useState(['img1','img2', 'img3', 'img4', 'img5', 'img6'])
     const [valueVariant, setValueVariant] = useState({variant: []})
     const [listTableVariant, setListTableVariant] = useState([{image: '', color: 'Red', size: '12', price: '12', stock: '12', sku: 'AC123', weight: '13', status: 1}, {image: '', color: 'Red', size: '12', price: '12', stock: '12', sku: 'AC123', weight: '13', status: 1}])
     const [imageVariant, setImageVariant] = useState([]);
@@ -134,7 +134,7 @@ export default function AddProduct() {
 
                                                 <div className="flex justify-center">
                                                     <div>
-                                                        <p className="mt-1">{indexImgProduct + 1 === 1 ? 'Main Photos' : ''}</p>
+                                                        <p className="mt-1">{ imageProduct[indexImgProduct] !== undefined &&  indexImgProduct + 1 === 1 ? 'Main Photos' : '' }</p>
                                                     </div>
                                                 </div>
                                             </div>
