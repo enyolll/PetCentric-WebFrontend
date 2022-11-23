@@ -14,12 +14,15 @@ export default function AddProduct() {
 
     const [isVariantImage, setVariantImage] = useState(false)
     const [listVariants, setListVariants] = useState([])
-    const [valueVariant, setValueVariant] = useState({ variant: []})
+    const [valueVariant, setValueVariant] = useState({variant: []})
+    const [isTableVariant, setTableVariant] = useState(false)
+    const [vars, setVar] = useState([{image: '', color: 'Red', size: '12', price: '12', stock: '12', sku: 'AC123', weight: '13', status: 1}, {image: '', color: 'Red', size: '12', price: '12', stock: '12', sku: 'AC123', weight: '13', status: 1}])
 
     const addVariants = () => {
         if(listVariants.length < 2){
             setListVariants(current => [...current, ''])
         }
+        setTableVariant(true)
     }
 
     const deleteVariant = (val) => {
@@ -146,12 +149,15 @@ export default function AddProduct() {
                                                <SelectGroup
                                                    label={`Type Variant #${index+1}`}
                                                    name={`keyVariant${index+1}`}
+                                                   options={[{label: "Warna",
+                                                       value: "Warna"},{label: "Ukuran",
+                                                       value: "Ukuran"}]}
                                                    required
                                                />
                                            </div>
                                            <div className="flex-auto w-full">
                                                <InputGroups
-                                                   placeholder="Add variant colors"
+                                                   placeholder="Add variant"
                                                    label={`Value Variant #${index+1}`}
                                                    name={`valVariant${index+1}`}
                                                    onChange={handleChangeField}
@@ -196,6 +202,92 @@ export default function AddProduct() {
                                        </div>
                                     })}
                                 </div>
+                                {isTableVariant  ?
+                                    <div >
+                                        <hr className="mt-4"/>
+                                        <h6 className="text-xl font-normal leading-normal mt-3 mb-2 text-blueGray-800">
+                                            Tabel Variant
+                                        </h6>
+                                        <div>
+                                            {vars.map((el, index) => {
+                                                return <div className="flex justify-between">
+                                                    <div className="flex-none">
+                                                        <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">No</p>
+                                                        <p>{index+1}</p>
+                                                    </div>
+                                                    <div>
+                                                        <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">Gambar</p>
+                                                        <img style={{width: "50px", height: "50px"}} src="https://gamefinity.id/wp-content/uploads/2021/07/Mobile-Legends-Miya-1.jpg" alt="..." className="shadow object-cover rounded border-none" />
+                                                    </div>
+                                                    <div className="w-24 h-24">
+                                                        <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">Warna</p>
+                                                        <p>{el.color}</p>
+                                                    </div>
+                                                    <div className="w-24 h-24">
+                                                        <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">Ukuran</p>
+                                                        <p>{el.size}</p>
+                                                    </div>
+                                                    <div className="w-24 h-24">
+                                                        <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">Price</p>
+                                                        <InputGroups
+                                                            name="price"
+                                                            placeholder="Rp. 64.000"
+                                                            required
+                                                            autoFocus
+                                                        />
+                                                    </div>
+                                                    <div className="w-24 h-24">
+                                                        <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">Stock</p>
+                                                        <InputGroups
+                                                            name="stock"
+                                                            placeholder="Stock"
+                                                            required
+                                                            autoFocus
+                                                        />
+                                                    </div>
+                                                    <div className="w-24 h-24">
+                                                        <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">SKU</p>
+                                                        <InputGroups
+                                                            name="sku"
+                                                            placeholder="SKU"
+                                                            required
+                                                            autoFocus
+                                                        />
+                                                    </div>
+                                                    <div className="w-24 h-24">
+                                                        <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">Weight</p>
+                                                        <InputGroups
+                                                            name="weight"
+                                                            placeholder="Weight"
+                                                            required
+                                                            autoFocus
+                                                        />
+                                                    </div>
+                                                    <div className="w-24 h-24">
+                                                        <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800 mb-3">Status</p>
+                                                        <SelectGroup
+                                                            name={`status_product`}
+                                                            options={[{label: "Off",
+                                                                value: 0},{label: "On",
+                                                                value: 1}]}
+                                                            required
+                                                        />
+                                                    </div>
+                                                </div>
+                                            })}
+                                            <div className="mt-16">
+                                                <InputGroups
+                                                    label="Min Order *"
+                                                    name="min_order"
+                                                    defaultValue={1}
+                                                    placeholder="Doctor Name"
+                                                    required
+                                                    autoFocus
+                                                />
+                                            </div>
+                                        </div>
+                                    </div>
+                                    : ''}
                             </div>
                             <div className="p-4 pb-6 bg-white shadow-md rounded mt-6">
                                 <h6 className="text-xl font-normal leading-normal mt-0 mb-2 text-blueGray-800">
@@ -203,6 +295,7 @@ export default function AddProduct() {
                                 </h6>
                                 <div>
                                     <InputGroups
+                                        label="Min Order *"
                                         name="min_order"
                                         defaultValue={1}
                                         placeholder="Doctor Name"
@@ -213,6 +306,36 @@ export default function AddProduct() {
                                         name="price"
                                         label="Price *"
                                         placeholder="Rp. 64.000"
+                                        required
+                                        autoFocus
+                                    />
+                                </div>
+                            </div>
+                            <div className="p-4 pb-6 bg-white shadow-md rounded mt-6">
+                                <h6 className="text-xl font-normal leading-normal mt-0 mb-2 text-blueGray-800">
+                                    Manage Product
+                                </h6>
+                                <div>
+                                    <SelectGroup
+                                        label={`Status Product`}
+                                        name={`status_product`}
+                                        options={[{label: "Off",
+                                            value: 0},{label: "On",
+                                            value: 1}]}
+                                        required
+                                    />
+                                    <InputGroups
+                                        name="stock"
+                                        label="Stock *"
+                                        placeholder="Stock..."
+                                        type="number"
+                                        required
+                                        autoFocus
+                                    />
+                                    <InputGroups
+                                        name="sku"
+                                        label="SKU *"
+                                        placeholder="Stock Keeping Unit"
                                         required
                                         autoFocus
                                     />
