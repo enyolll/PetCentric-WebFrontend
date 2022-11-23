@@ -15,6 +15,8 @@ export default function AddProduct() {
     const [isImgVariant, setImgVariant] = useState(false)
     const [isTableVariant, setTableVariant] = useState(false)
     const [listVariants, setListVariants] = useState([])
+    const [imageProduct, setImageProduct] = useState([])
+    const [imageList, setImageList] = useState(['','','','','', ''])
     const [valueVariant, setValueVariant] = useState({variant: []})
     const [listTableVariant, setListTableVariant] = useState([{image: '', color: 'Red', size: '12', price: '12', stock: '12', sku: 'AC123', weight: '13', status: 1}, {image: '', color: 'Red', size: '12', price: '12', stock: '12', sku: 'AC123', weight: '13', status: 1}])
     const [imageVariant, setImageVariant] = useState([]);
@@ -53,6 +55,18 @@ export default function AddProduct() {
         tmp = val.split(",")
         setValueVariant({
             variant: tmp
+        })
+    }
+
+    const handleChangeImageProduct = e => {
+        const name = e.target.name
+        const val = e.target.value
+        const files = e.target.files[0]
+        setImageProduct({
+            ...imageProduct,
+            [name] : {
+                file: files, objectUrl: window.URL.createObjectURL(files)
+            }
         })
     }
 
@@ -99,14 +113,33 @@ export default function AddProduct() {
                                 <h6 className="text-xl font-normal leading-normal mt-0 mb-2 text-blueGray-800">
                                     Product Photo
                                 </h6>
-                                <div>
-                                    <InputGroups
-                                        name="photo"
-                                        label="Main Photo  *"
-                                        type="file"
-                                        placeholder="News Photo"
-                                        required
-                                    />
+                                <div className="grid grid-cols-6 gap-4 border border-solid rounded-md p-3 mt-2">
+                                    {
+                                        imageList.map((e, indexImgProduct) => {
+                                            return <div className="mr-3">
+                                                {
+                                                    imageProduct[indexImgProduct] !== undefined ? <label
+                                                            htmlFor={`preview-image-product_${indexImgProduct}`}> <img  src={imageProduct[indexImgProduct] !== undefined ? imageProduct[indexImgProduct].objectUrl : ''} className="shadow w-full object-cover rounded h-30 border-none" alt="aaa"/> </label>
+                                                        : <label
+                                                            htmlFor={`preview-image-product_${indexImgProduct}`}>
+                                                            <div
+                                                                className="box-content border-dashed border-2 border-sky-500 rounded h-30 grid place-items-center">
+                                                                <div className="fa fa-image"></div>
+                                                                {indexImgProduct + 1 === 1 ? 'Main Photos' : `Photos ${indexImgProduct+1}`}
+                                                            </div>
+                                                        </label>
+                                                }
+
+                                                <input id={`preview-image-product_${indexImgProduct}`} type="file" name={`${indexImgProduct}`} hidden onChange={handleChangeImageProduct} />
+
+                                                <div className="flex justify-center">
+                                                    <div>
+                                                        <p className="mt-1">{indexImgProduct + 1 === 1 ? 'Main Photos' : ''}</p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        })
+                                    }
                                 </div>
                             </div>
                             <div className="p-4 pb-6 bg-white shadow-md rounded mt-6">
@@ -200,13 +233,13 @@ export default function AddProduct() {
                                                            isImgVariant && valueVariant.variant.length !== 1 ?
                                                                <div className="grid grid-cols-6 gap-4 border border-solid rounded-md p-3 mt-2">
                                                                    {
-                                                                       valueVariant.variant.map((nameVariant, indexVariant) => {
+                                                                       valueVariant.variant.map((nameVariant, indexImgProduct) => {
                                                                            return <div className="mr-3">
                                                                                {
-                                                                                   imageVariant[indexVariant] !== undefined ? <label
-                                                                                           htmlFor={`preview-image_${indexVariant}`}> <img  src={imageVariant[indexVariant] !== undefined ? imageVariant[indexVariant].objectUrl : ''} className="shadow w-full object-cover rounded h-24 border-none" alt="aaa"/> </label>
+                                                                                   imageVariant[indexImgProduct] !== undefined ? <label
+                                                                                           htmlFor={`preview-image_${indexImgProduct}`}> <img  src={imageVariant[indexImgProduct] !== undefined ? imageVariant[indexImgProduct].objectUrl : ''} className="shadow w-full object-cover rounded h-24 border-none" alt="aaa"/> </label>
                                                                                        : <label
-                                                                                       htmlFor={`preview-image_${indexVariant}`}>
+                                                                                       htmlFor={`preview-image_${indexImgProduct}`}>
                                                                                        <div
                                                                                            className="box-content border-dashed border-2 border-sky-500 rounded h-24 grid place-items-center">
                                                                                                <div className="fa fa-image"></div>
@@ -215,11 +248,11 @@ export default function AddProduct() {
                                                                                    </label>
                                                                                }
 
-                                                                               <input id={`preview-image_${indexVariant}`} type="file" name={`${indexVariant}`} hidden onChange={handleChangeField} />
+                                                                               <input id={`preview-image_${indexImgProduct}`} type="file" name={`${indexImgProduct}`} hidden onChange={handleChangeField} />
 
                                                                                <div className="flex justify-center">
                                                                                    <div>
-                                                                                       <p className="mt-1">{imageVariant[indexVariant] !== undefined ? nameVariant : ''}</p>
+                                                                                       <p className="mt-1">{imageVariant[indexImgProduct] !== undefined ? nameVariant : ''}</p>
                                                                                    </div>
                                                                                </div>
                                                                            </div>
