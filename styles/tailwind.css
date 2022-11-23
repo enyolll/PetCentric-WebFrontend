@@ -3766,6 +3766,10 @@ select {
   z-index: 50;
 }
 
+.gap-4 {
+  gap: 0.1rem;
+}
+
 .gap-6 {
   gap: 1.5rem;
 }
@@ -3800,6 +3804,10 @@ select {
 
 .grid-cols-4 {
   grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.grid-cols-6 {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
 }
 
 .transform {

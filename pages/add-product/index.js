@@ -12,11 +12,18 @@ import TextareaGroup from "../../components/Input/TextareaGroup";
 export default function AddProduct() {
     const color = "light"
 
-    const [isVariantImage, setVariantImage] = useState(false)
+    const [isImgVariant, setImgVariant] = useState(false)
+    const [isTableVariant, setTableVariant] = useState(false)
     const [listVariants, setListVariants] = useState([])
     const [valueVariant, setValueVariant] = useState({variant: []})
-    const [isTableVariant, setTableVariant] = useState(false)
-    const [vars, setVar] = useState([{image: '', color: 'Red', size: '12', price: '12', stock: '12', sku: 'AC123', weight: '13', status: 1}, {image: '', color: 'Red', size: '12', price: '12', stock: '12', sku: 'AC123', weight: '13', status: 1}])
+    const [listTableVariant, setListTableVariant] = useState([{image: '', color: 'Red', size: '12', price: '12', stock: '12', sku: 'AC123', weight: '13', status: 1}, {image: '', color: 'Red', size: '12', price: '12', stock: '12', sku: 'AC123', weight: '13', status: 1}])
+    const [imageVariant, setImageVariant] = useState([]);
+    const [ImagePreview, setImagePreview] = useState();
+
+    const addImageVariant = () => {
+        setImgVariant(!isImgVariant)
+        setImageVariant([])
+    }
 
     const addVariants = () => {
         if(listVariants.length < 2){
@@ -28,7 +35,9 @@ export default function AddProduct() {
     const deleteVariant = (val) => {
         if (listVariants.length === 1) {
             setListVariants([])
-            setVariantImage(false)
+            setImgVariant(false)
+            setImageVariant([])
+            setTableVariant(false)
             setValueVariant({
                 variant: []
             })
@@ -37,12 +46,26 @@ export default function AddProduct() {
         }
     }
 
-    const handleChangeField = e => {
+    const handleValueVariant = e => {
+        const name = e.target.name
         const val = e.target.value
         let tmp = []
         tmp = val.split(",")
         setValueVariant({
             variant: tmp
+        })
+    }
+
+    const handleChangeField = e => {
+        const name = e.target.name
+        const val = e.target.value
+        const files = e.target.files[0]
+
+        setImageVariant({
+            ...imageVariant,
+                [name] : {
+                    file: files, objectUrl: window.URL.createObjectURL(files)
+                }
         })
     }
 
@@ -149,6 +172,12 @@ export default function AddProduct() {
                                                <SelectGroup
                                                    label={`Type Variant #${index+1}`}
                                                    name={`keyVariant${index+1}`}
+                                                   onChange={(option) => {
+                                                       setImageVariant({
+                                                           ...imageVariant,
+                                                           type_variant : option.value,
+                                                       })
+                                                   }}
                                                    options={[{label: "Warna",
                                                        value: "Warna"},{label: "Ukuran",
                                                        value: "Ukuran"}]}
@@ -160,30 +189,37 @@ export default function AddProduct() {
                                                    placeholder="Add variant"
                                                    label={`Value Variant #${index+1}`}
                                                    name={`valVariant${index+1}`}
-                                                   onChange={handleChangeField}
+                                                   onChange={handleValueVariant}
                                                    required
                                                    autoFocus
                                                />
                                                { index === 0 ?
                                                    <div>
-                                                       <button disabled={valueVariant.variant.length > 1 ? false : true} onClick={() => setVariantImage(!isVariantImage)} className={`${isVariantImage  && valueVariant.variant.length > 1 ? 'bg-emerald-500 text-white active:bg-emerald-500 border border-solid border-emerald-500' : 'text-blueGray-500 bg-transparent border border-solid border-blueGray-500 ' } font-bold uppercase text-xs px-4 py-2 rounded shadow hover:shadow-md outline-none focus:outline-none mr-1 mb-1 ease-linear transition-all duration-150`} type="button">[{ isVariantImage && valueVariant.variant.length > 1 ? 'On' : 'Off' }] Variant photo</button>
+                                                       <button disabled={valueVariant.variant.length > 1 ? false : true} onClick={addImageVariant} className={`${isImgVariant  && valueVariant.variant.length > 1 ? 'bg-emerald-500 text-white active:bg-emerald-500 border border-solid border-emerald-500' : 'text-blueGray-500 bg-transparent border border-solid border-blueGray-500 ' } font-bold uppercase text-xs px-4 py-2 rounded shadow hover:shadow-md outline-none focus:outline-none mr-1 mb-1 ease-linear transition-all duration-150`} type="button">[{ isImgVariant && valueVariant.variant.length > 1 ? 'On' : 'Off' }] Variant photo</button>
                                                        {
-                                                           isVariantImage && valueVariant.variant.length !== 1 ?
-                                                               <div className="grid grid-cols-4 gap-4 border border-solid rounded-md p-3 mt-2">
+                                                           isImgVariant && valueVariant.variant.length !== 1 ?
+                                                               <div className="grid grid-cols-6 gap-4 border border-solid rounded-md p-3 mt-2">
                                                                    {
-                                                                       valueVariant.variant.map((e, i) => {
-                                                                           return <div className="mr-3 mb-3">
-                                                                               <img hidden src="https://gamefinity.id/wp-content/uploads/2021/07/Mobile-Legends-Miya-1.jpg" alt="..." className="shadow w-full object-cover rounded h-24 border-none" />
-                                                                               {/*<div className="box-content shadow rounded h-20 border-none flex justify-center">*/}
-                                                                               {/*    <div className="self-center"><i className="fa fa-image"></i></div>*/}
-                                                                               {/*</div>*/}
-                                                                               <div className="flex justify-between">
+                                                                       valueVariant.variant.map((nameVariant, indexVariant) => {
+                                                                           return <div className="mr-3">
+                                                                               {
+                                                                                   imageVariant[indexVariant] !== undefined ? <label
+                                                                                           htmlFor={`preview-image_${indexVariant}`}> <img  src={imageVariant[indexVariant] !== undefined ? imageVariant[indexVariant].objectUrl : ''} className="shadow w-full object-cover rounded h-24 border-none" alt="aaa"/> </label>
+                                                                                       : <label
+                                                                                       htmlFor={`preview-image_${indexVariant}`}>
+                                                                                       <div
+                                                                                           className="box-content border-dashed border-2 border-sky-500 rounded h-24 grid place-items-center">
+                                                                                               <div className="fa fa-image"></div>
+                                                                                               {nameVariant}
+                                                                                       </div>
+                                                                                   </label>
+                                                                               }
+
+                                                                               <input id={`preview-image_${indexVariant}`} type="file" name={`${indexVariant}`} hidden onChange={handleChangeField} />
+
+                                                                               <div className="flex justify-center">
                                                                                    <div>
-                                                                                       <p className="mt-2">{e}</p>
-                                                                                   </div>
-                                                                                   <div className="mt-2">
-                                                                                       <input type="file" hidden />
-                                                                                       <button type="submit"><i className="fa fa-trash"></i></button>
+                                                                                       <p className="mt-1">{imageVariant[indexVariant] !== undefined ? nameVariant : ''}</p>
                                                                                    </div>
                                                                                </div>
                                                                            </div>
@@ -202,6 +238,7 @@ export default function AddProduct() {
                                        </div>
                                     })}
                                 </div>
+
                                 {isTableVariant  ?
                                     <div >
                                         <hr className="mt-4"/>
@@ -209,7 +246,7 @@ export default function AddProduct() {
                                             Tabel Variant
                                         </h6>
                                         <div>
-                                            {vars.map((el, index) => {
+                                            {listTableVariant.map((el, index) => {
                                                 return <div className="flex justify-between">
                                                     <div className="flex-none">
                                                         <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">No</p>
@@ -267,8 +304,9 @@ export default function AddProduct() {
                                                         <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800 mb-3">Status</p>
                                                         <SelectGroup
                                                             name={`status_product`}
-                                                            options={[{label: "Off",
-                                                                value: 0},{label: "On",
+                                                            defaultValue={{label: "Active",value: 1}}
+                                                            options={[{label: "Nonactive",
+                                                                value: 0},{label: "Active",
                                                                 value: 1}]}
                                                             required
                                                         />
@@ -289,58 +327,70 @@ export default function AddProduct() {
                                     </div>
                                     : ''}
                             </div>
-                            <div className="p-4 pb-6 bg-white shadow-md rounded mt-6">
-                                <h6 className="text-xl font-normal leading-normal mt-0 mb-2 text-blueGray-800">
-                                    Product Price
-                                </h6>
-                                <div>
-                                    <InputGroups
-                                        label="Min Order *"
-                                        name="min_order"
-                                        defaultValue={1}
-                                        placeholder="Doctor Name"
-                                        required
-                                        autoFocus
-                                    />
-                                    <InputGroups
-                                        name="price"
-                                        label="Price *"
-                                        placeholder="Rp. 64.000"
-                                        required
-                                        autoFocus
-                                    />
-                                </div>
-                            </div>
-                            <div className="p-4 pb-6 bg-white shadow-md rounded mt-6">
-                                <h6 className="text-xl font-normal leading-normal mt-0 mb-2 text-blueGray-800">
-                                    Manage Product
-                                </h6>
-                                <div>
-                                    <SelectGroup
-                                        label={`Status Product`}
-                                        name={`status_product`}
-                                        options={[{label: "Off",
-                                            value: 0},{label: "On",
-                                            value: 1}]}
-                                        required
-                                    />
-                                    <InputGroups
-                                        name="stock"
-                                        label="Stock *"
-                                        placeholder="Stock..."
-                                        type="number"
-                                        required
-                                        autoFocus
-                                    />
-                                    <InputGroups
-                                        name="sku"
-                                        label="SKU *"
-                                        placeholder="Stock Keeping Unit"
-                                        required
-                                        autoFocus
-                                    />
-                                </div>
-                            </div>
+                            {
+                                !isTableVariant  ? <div>
+                                    <div className="p-4 pb-6 bg-white shadow-md rounded mt-6">
+                                        <h6 className="text-xl font-normal leading-normal mt-0 mb-2 text-blueGray-800">
+                                            Product Price
+                                        </h6>
+                                        <div>
+                                            <InputGroups
+                                                label="Min Order *"
+                                                name="min_order"
+                                                defaultValue={1}
+                                                placeholder="Doctor Name"
+                                                required
+                                                autoFocus
+                                            />
+                                            <InputGroups
+                                                name="price"
+                                                label="Price *"
+                                                placeholder="Rp. 64.000"
+                                                required
+                                                autoFocus
+                                            />
+                                        </div>
+                                    </div>
+                                    <div className="p-4 pb-6 bg-white shadow-md rounded mt-6">
+                                        <h6 className="text-xl font-normal leading-normal mt-0 mb-2 text-blueGray-800">
+                                            Manage Product
+                                        </h6>
+                                        <div>
+                                            <SelectGroup
+                                                name={`status_product`}
+                                                defaultValue={{label: "Active",value: 1}}
+                                                options={[{label: "Nonactive",
+                                                    value: 0},{label: "Active",
+                                                    value: 1}]}
+                                                required
+                                            />
+                                            <InputGroups
+                                                name="weight"
+                                                label="Weight *"
+                                                placeholder="Weight..."
+                                                type="number"
+                                                required
+                                                autoFocus
+                                            />
+                                            <InputGroups
+                                                name="stock"
+                                                label="Stock *"
+                                                placeholder="Stock..."
+                                                type="number"
+                                                required
+                                                autoFocus
+                                            />
+                                            <InputGroups
+                                                name="sku"
+                                                label="SKU *"
+                                                placeholder="Stock Keeping Unit"
+                                                required
+                                                autoFocus
+                                            />
+                                        </div>
+                                    </div>
+                                </div> : ''
+                            }
                             <hr className="my-6"/>
                             <Button>
                                 Save Product
