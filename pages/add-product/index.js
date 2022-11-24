@@ -5,9 +5,40 @@ import nookies, { parseCookies } from "nookies";
 import router from "next/router";
 import InputGroups from "components/Input/InputGroup";
 import SelectGroup from "components/Input/SelectGroup";
-import Table from "components/Table/Table";
 import swal from 'sweetalert'
+import { MultiSelect } from "react-multi-select-component"
 import TextareaGroup from "../../components/Input/TextareaGroup";
+
+
+const HEADER = {
+    accept: 'application/json',
+    authorization: 'Bearer ' + parseCookies().token,
+}
+
+
+const options = [
+    { label: "Grapes 🍇", value: "grapes" },
+    { label: "Mango 🥭", value: "mango" },
+    { label: "Strawberry 🍓", value: "strawberry", disabled: true },
+];
+
+const colorOptions = [
+    { label: "Merah", value: "merah" },
+    { label: "Biru", value: "biru" },
+    { label: "Hijau", value: "hijau" },
+];
+
+
+const sizeOptions = [
+    { label: "23", value: "23" },
+    { label: "34", value: "34" },
+    { label: "45", value: "45" },
+];
+
+const tableData = [
+    {image: '', color: 'Red', size: '12', price: '12', stock: '12', sku: 'AC123', weight: '13', status: 1},
+    {image: '', color: 'Red', size: '12', price: '12', stock: '12', sku: 'AC123', weight: '13', status: 1}
+]
 
 export default function AddProduct() {
     const color = "light"
@@ -17,10 +48,69 @@ export default function AddProduct() {
     const [listVariants, setListVariants] = useState([])
     const [imageProduct, setImageProduct] = useState([])
     const [imageList, setImageList] = useState(['img1','img2', 'img3', 'img4', 'img5', 'img6'])
-    const [valueVariant, setValueVariant] = useState({variant: []})
-    const [listTableVariant, setListTableVariant] = useState([{image: '', color: 'Red', size: '12', price: '12', stock: '12', sku: 'AC123', weight: '13', status: 1}, {image: '', color: 'Red', size: '12', price: '12', stock: '12', sku: 'AC123', weight: '13', status: 1}])
+    const [selectedKeyVariantOne, setKeyVariantOne] = useState([])
+    const [selectedKeyVariantTwo, setKeyVariantTwo] = useState([])
+    const [selectedValueVariantOne, setValueVariantOne] = useState([])
+    const [selectedValueVariantTwo, setValueVariantTwo] = useState([])
+    const [listTableVariant, setListTableVariant] = useState(tableData)
     const [imageVariant, setImageVariant] = useState([]);
-    const [ImagePreview, setImagePreview] = useState();
+    const [isLoading, setIsLoading] = useState([]);
+
+    const [partnerData, setPartnerData] = useState([]);
+    const [categoryData, setCategoryData] = useState([]);
+
+    useEffect(() => {
+        fetchPartners()
+        fetchCategory()
+    }, []);
+
+    const fetchPartners = async () => {
+        setIsLoading(true)
+        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/partner`, {
+            method: 'GET',
+            headers: HEADER
+        })
+            .then(res => {
+                if(res.status === 200){
+                    setIsLoading(false)
+                    return res.json()
+                }else{
+                    console.log('not 200')
+                }
+            })
+            .then(res => {
+                const partners = []
+                res.data.map((element, index) => {
+                    partners.push({ label: element.partner_name, value: element.id })
+                })
+                setPartnerData(partners)
+            })
+            .catch(err => console.error(err))
+    }
+
+    const fetchCategory = async () => {
+        setIsLoading(true)
+        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/product_category`, {
+            method: 'GET',
+            headers: HEADER
+        })
+            .then(res => {
+                if(res.status === 200){
+                    setIsLoading(false)
+                    return res.json()
+                }else{
+                    console.log('not 200')
+                }
+            })
+            .then(res => {
+                const categories = []
+                res.data.map((element, index) => {
+                    categories.push({ label: element.name, value: element.id })
+                })
+                setCategoryData(categories)
+            })
+            .catch(err => console.error(err))
+    }
 
     const addImageVariant = () => {
         setImgVariant(!isImgVariant)
@@ -36,26 +126,15 @@ export default function AddProduct() {
 
     const deleteVariant = (val) => {
         if (listVariants.length === 1) {
-            setListVariants([])
-            setImgVariant(false)
-            setImageVariant([])
             setTableVariant(false)
-            setValueVariant({
-                variant: []
-            })
+            setImgVariant(false)
+            setListVariants([])
+            setImageVariant([])
+            setKeyVariantOne([])
+            setKeyVariantTwo([]);
         } else {
             setListVariants(listVariants.slice(0 - val))
         }
-    }
-
-    const handleValueVariant = e => {
-        const name = e.target.name
-        const val = e.target.value
-        let tmp = []
-        tmp = val.split(",")
-        setValueVariant({
-            variant: tmp
-        })
     }
 
     const handleChangeImageProduct = e => {
@@ -82,6 +161,29 @@ export default function AddProduct() {
                 }
         })
     }
+
+    const changeSelectedKey = (index) => (e) => {
+        if (index === 0) {
+            setKeyVariantOne(e);
+        } else {
+            setKeyVariantTwo(e);
+        }
+    }
+
+    const changeSelectedValue = (index) => (e) => {
+        if (index === 0) {
+            setValueVariantOne(e);
+            const arr = []
+
+            console.log(arr)
+
+        } else {
+            setValueVariantTwo(e);
+        }
+
+
+    }
+
 
     return (
         <>
@@ -113,17 +215,17 @@ export default function AddProduct() {
                                 <h6 className="text-xl font-normal leading-normal mt-0 mb-2 text-blueGray-800">
                                     Product Photo
                                 </h6>
-                                <div className="grid grid-cols-6 gap-4 border border-solid rounded-md p-3 mt-2">
+                                <div className="grid grid-cols-6 gap-5 border border-solid rounded-md p-3 mt-2">
                                     {
                                         imageList.map((e, indexImgProduct) => {
-                                            return <div className="mr-3">
+                                            return <div>
                                                 {
                                                     imageProduct[indexImgProduct] !== undefined ? <label
-                                                            htmlFor={`preview-image-product_${indexImgProduct}`}> <img  src={imageProduct[indexImgProduct] !== undefined ? imageProduct[indexImgProduct].objectUrl : ''} className="shadow w-full object-cover rounded h-30 border-none" alt="aaa"/> </label>
+                                                            htmlFor={`preview-image-product_${indexImgProduct}`}> <img  src={imageProduct[indexImgProduct] !== undefined ? imageProduct[indexImgProduct].objectUrl : ''} className="shadow w-full object-cover rounded h-30 border-none"/> </label>
                                                         : <label
                                                             htmlFor={`preview-image-product_${indexImgProduct}`}>
                                                             <div
-                                                                className="box-content border-dashed border-2 border-sky-500 rounded h-30 grid place-items-center">
+                                                                className="box-content border-dashed border-2 w-full border-sky-500 rounded h-30 grid place-items-center">
                                                                 <div className="fa fa-image"></div>
                                                                 {indexImgProduct + 1 === 1 ? 'Main Photos' : `Photos ${indexImgProduct+1}`}
                                                             </div>
@@ -152,11 +254,11 @@ export default function AddProduct() {
                                         label="Product Name *"
                                         placeholder="Example: Royal Canin, Whiskas"
                                         required
-                                        autoFocus
                                     />
                                     <SelectGroup
                                         label="Category *"
                                         name="category_id"
+                                        options={categoryData}
                                         required
                                     />
                                 </div>
@@ -169,6 +271,9 @@ export default function AddProduct() {
                                     <SelectGroup
                                         label="Condition *"
                                         name="condition"
+                                        options={[
+                                            {label: "New", value: "new"},
+                                            {label: "Secondhand", value: "secondhand"}]}
                                         required
                                     />
                                     <TextareaGroup
@@ -201,73 +306,165 @@ export default function AddProduct() {
                                 <div>
                                     {listVariants.map((element, index) => {
                                        return <div className="flex mt-3">
-                                           <div className="mr-4 flex-auto w-52">
+                                           <div className="mr-4 w-20">
                                                <SelectGroup
                                                    label={`Type Variant #${index+1}`}
                                                    name={`keyVariant${index+1}`}
-                                                   onChange={(option) => {
-                                                       setImageVariant({
-                                                           ...imageVariant,
-                                                           type_variant : option.value,
-                                                       })
-                                                   }}
-                                                   options={[{label: "Warna",
-                                                       value: "Warna"},{label: "Ukuran",
-                                                       value: "Ukuran"}]}
+                                                   onChange={changeSelectedKey(index)}
+                                                   options={[
+                                                       {label: "Color", value: "color"},
+                                                       {label: "Size", value: "size"}]}
                                                    required
                                                />
                                            </div>
-                                           <div className="flex-auto w-full">
-                                               <InputGroups
-                                                   placeholder="Add variant"
-                                                   label={`Value Variant #${index+1}`}
-                                                   name={`valVariant${index+1}`}
-                                                   onChange={handleValueVariant}
-                                                   required
-                                                   autoFocus
-                                               />
-                                               { index === 0 ?
-                                                   <div>
-                                                       <button disabled={valueVariant.variant.length > 1 ? false : true} onClick={addImageVariant} className={`${isImgVariant  && valueVariant.variant.length > 1 ? 'bg-emerald-500 text-white active:bg-emerald-500 border border-solid border-emerald-500' : 'text-blueGray-500 bg-transparent border border-solid border-blueGray-500 ' } font-bold uppercase text-xs px-4 py-2 rounded shadow hover:shadow-md outline-none focus:outline-none mr-1 mb-1 ease-linear transition-all duration-150`} type="button">[{ isImgVariant && valueVariant.variant.length > 1 ? 'On' : 'Off' }] Variant photo</button>
-                                                       {
-                                                           isImgVariant && valueVariant.variant.length !== 1 ?
-                                                               <div className="grid grid-cols-6 gap-4 border border-solid rounded-md p-3 mt-2">
-                                                                   {
-                                                                       valueVariant.variant.map((nameVariant, indexImgProduct) => {
-                                                                           return <div className="mr-3">
-                                                                               {
-                                                                                   imageVariant[indexImgProduct] !== undefined ? <label
-                                                                                           htmlFor={`preview-image_${indexImgProduct}`}> <img  src={imageVariant[indexImgProduct] !== undefined ? imageVariant[indexImgProduct].objectUrl : ''} className="shadow w-full object-cover rounded h-24 border-none" alt="aaa"/> </label>
-                                                                                       : <label
-                                                                                       htmlFor={`preview-image_${indexImgProduct}`}>
-                                                                                       <div
-                                                                                           className="box-content border-dashed border-2 border-sky-500 rounded h-24 grid place-items-center">
-                                                                                               <div className="fa fa-image"></div>
-                                                                                               {nameVariant}
-                                                                                       </div>
-                                                                                   </label>
-                                                                               }
 
-                                                                               <input id={`preview-image_${indexImgProduct}`} type="file" name={`${indexImgProduct}`} hidden onChange={handleChangeField} />
+                                           {/*{*/}
+                                           {/*    index === 0 ?*/}
+                                           {/*        <p>row masuk ya {selectedKeyVariantOne.length !== 0 ?*/}
+                                           {/*            <p> { selectedKeyVariantOne.value === 'color' ? 'color' : 'size' } image show</p>*/}
+                                           {/*            : '' }</p>*/}
+                                           {/*        :*/}
+                                           {/*        <p>row masuk ya {selectedKeyVariantOne1.length !== 0 ?*/}
+                                           {/*            <p> { selectedKeyVariantOne1.value === 'color' ? 'color' : 'size' } image hide</p>*/}
+                                           {/*            : '' }</p>*/}
+                                           {/*}*/}
 
-                                                                               <div className="flex justify-center">
-                                                                                   <div>
-                                                                                       <p className="mt-1">{imageVariant[indexImgProduct] !== undefined ? nameVariant : ''}</p>
-                                                                                   </div>
+                                           {
+                                               index === 0 ? selectedKeyVariantOne.length !== 0 ?
+                                                       selectedKeyVariantOne.value === 'color' ?
+                                                           <div className="flex flex-auto">
+                                                               <div className="flex-auto w-full">
+                                                                   <SelectGroup
+                                                                       label={`Color Variant tes`}
+                                                                       onChange={changeSelectedValue(index)}
+                                                                       options={colorOptions}
+                                                                       required
+                                                                       isMulti
+                                                                   />
+                                                                   <div>
+                                                                       <button disabled={selectedValueVariantOne.length > 1 ? false : true} onClick={addImageVariant} className={`${isImgVariant  && selectedValueVariantOne.length > 1 ? 'bg-emerald-500 text-white active:bg-emerald-500 border border-solid border-emerald-500' : 'text-blueGray-500 bg-transparent border border-solid border-blueGray-500 ' } font-bold uppercase text-xs px-4 py-2 rounded shadow hover:shadow-md outline-none focus:outline-none mr-1 mb-1 ease-linear transition-all duration-150`} type="button">[{ isImgVariant && selectedValueVariantOne.length > 1 ? 'On' : 'Off' }] Variant photo</button>
+                                                                       {
+                                                                           isImgVariant && selectedValueVariantOne.length !== 1 ?
+                                                                               <div className="grid grid-cols-6 gap-4 border border-solid rounded-md p-3 mt-2">
+                                                                                   {
+                                                                                       selectedValueVariantOne.map((nameVariant, indexImgProduct) => {
+                                                                                           return <div className="mr-3">
+                                                                                               {
+                                                                                                   imageVariant[indexImgProduct] !== undefined ? <label
+                                                                                                           htmlFor={`preview-image_${indexImgProduct}`}> <img  src={imageVariant[indexImgProduct] !== undefined ? imageVariant[indexImgProduct].objectUrl : ''} className="shadow w-full object-cover rounded h-24 border-none" alt="aaa"/> </label>
+                                                                                                       : <label
+                                                                                                           htmlFor={`preview-image_${indexImgProduct}`}>
+                                                                                                           <div
+                                                                                                               className="box-content border-dashed border-2 border-sky-500 rounded h-24 grid place-items-center">
+                                                                                                               <div className="fa fa-image"></div>
+                                                                                                               {nameVariant.label}
+                                                                                                           </div>
+                                                                                                       </label>
+                                                                                               }
+
+                                                                                               <input id={`preview-image_${indexImgProduct}`} type="file" name={`${indexImgProduct}`} hidden onChange={handleChangeField} />
+
+                                                                                               <div className="flex justify-center">
+                                                                                                   <div>
+                                                                                                       <p className="mt-1">{imageVariant[indexImgProduct] !== undefined ? nameVariant.label : ''}</p>
+                                                                                                   </div>
+                                                                                               </div>
+                                                                                           </div>
+                                                                                       })
+                                                                                   }
                                                                                </div>
-                                                                           </div>
-                                                                       })
-                                                                   }
+                                                                               : ''
+                                                                       }
+                                                                   </div>
                                                                </div>
-                                                            : ''
-                                                       }
-                                                   </div>
-                                                   : ''
-                                               }
-                                           </div>
-                                           <div className="mt-6 flex-none ml-3">
-                                               <button onClick={() => deleteVariant(index)} className="text-blueGray-500 bg-transparent  hover:bg-blueGray-500 hover:text-white active:bg-blueGray-600 font-bold uppercase text-xs px-4 py-2 rounded outline-none focus:outline-none mr-1 mb-1 ease-linear transition-all duration-150" type="button"><i className="fa fa-trash "></i></button>
-                                           </div>
+                                                               <div className="mt-6 flex-none ml-3">
+                                                                   <button onClick={() => deleteVariant(index)} className="text-blueGray-500 bg-transparent  hover:bg-blueGray-500 hover:text-white active:bg-blueGray-600 font-bold uppercase text-xs px-4 py-2 rounded outline-none focus:outline-none mr-1 mb-1 ease-linear transition-all duration-150" type="button"><i className="fa fa-trash "></i></button>
+                                                               </div>
+                                                           </div> :
+                                                           <div className="flex flex-auto">
+                                                               <div className="flex-auto w-full">
+                                                                   <SelectGroup
+                                                                       label={`Size Variant`}
+                                                                       onChange={changeSelectedValue(index)}
+                                                                       options={sizeOptions}
+                                                                       required
+                                                                       isMulti
+                                                                   />
+                                                                   <div>
+                                                                       <button disabled={selectedValueVariantOne.length > 1 ? false : true} onClick={addImageVariant} className={`${isImgVariant  && selectedValueVariantOne.length > 1 ? 'bg-emerald-500 text-white active:bg-emerald-500 border border-solid border-emerald-500' : 'text-blueGray-500 bg-transparent border border-solid border-blueGray-500 ' } font-bold uppercase text-xs px-4 py-2 rounded shadow hover:shadow-md outline-none focus:outline-none mr-1 mb-1 ease-linear transition-all duration-150`} type="button">[{ isImgVariant && selectedValueVariantOne.length > 1 ? 'On' : 'Off' }] Variant photo</button>
+                                                                       {
+                                                                           isImgVariant && selectedValueVariantOne.length !== 1 ?
+                                                                               <div className="grid grid-cols-6 gap-4 border border-solid rounded-md p-3 mt-2">
+                                                                                   {
+                                                                                       selectedValueVariantOne.map((nameVariant, indexImgProduct) => {
+                                                                                           return <div className="mr-3">
+                                                                                               {
+                                                                                                   imageVariant[indexImgProduct] !== undefined ? <label
+                                                                                                           htmlFor={`preview-image_${indexImgProduct}`}> <img  src={imageVariant[indexImgProduct] !== undefined ? imageVariant[indexImgProduct].objectUrl : ''} className="shadow w-full object-cover rounded h-24 border-none" alt="aaa"/> </label>
+                                                                                                       : <label
+                                                                                                           htmlFor={`preview-image_${indexImgProduct}`}>
+                                                                                                           <div
+                                                                                                               className="box-content border-dashed border-2 border-sky-500 rounded h-24 grid place-items-center">
+                                                                                                               <div className="fa fa-image"></div>
+                                                                                                               {nameVariant.label}
+                                                                                                           </div>
+                                                                                                       </label>
+                                                                                               }
+
+                                                                                               <input id={`preview-image_${indexImgProduct}`} type="file" name={`${indexImgProduct}`} hidden onChange={handleChangeField} />
+
+                                                                                               <div className="flex justify-center">
+                                                                                                   <div>
+                                                                                                       <p className="mt-1">{imageVariant[indexImgProduct] !== undefined ? nameVariant.label : ''}</p>
+                                                                                                   </div>
+                                                                                               </div>
+                                                                                           </div>
+                                                                                       })
+                                                                                   }
+                                                                               </div>
+                                                                               : ''
+                                                                       }
+                                                                   </div>
+                                                               </div>
+                                                               <div className="mt-6 flex-none ml-3">
+                                                                   <button onClick={() => deleteVariant(index)} className="text-blueGray-500 bg-transparent  hover:bg-blueGray-500 hover:text-white active:bg-blueGray-600 font-bold uppercase text-xs px-4 py-2 rounded outline-none focus:outline-none mr-1 mb-1 ease-linear transition-all duration-150" type="button"><i className="fa fa-trash "></i></button>
+                                                               </div>
+                                                           </div>
+                                                       : ''
+                                                   :
+                                                   selectedKeyVariantTwo.length !== 0 ?
+                                                       selectedKeyVariantTwo.value === 'color' ?
+                                                           <div className="flex flex-auto">
+                                                               <div className="flex-auto w-full">
+                                                                   <SelectGroup
+                                                                       label={`Color Variant`}
+                                                                       onChange={changeSelectedValue(index)}
+                                                                       options={colorOptions}
+                                                                       required
+                                                                       isMulti
+                                                                   />
+                                                               </div>
+                                                               <div className="mt-6 flex-none ml-3">
+                                                                   <button onClick={() => deleteVariant(index)} className="text-blueGray-500 bg-transparent  hover:bg-blueGray-500 hover:text-white active:bg-blueGray-600 font-bold uppercase text-xs px-4 py-2 rounded outline-none focus:outline-none mr-1 mb-1 ease-linear transition-all duration-150" type="button"><i className="fa fa-trash "></i></button>
+                                                               </div>
+                                                           </div> :
+                                                           <div className="flex flex-auto">
+                                                               <div className="flex-auto w-full">
+                                                                   <SelectGroup
+                                                                       label={`Size Variant`}
+                                                                       onChange={changeSelectedValue(index)}
+                                                                       options={sizeOptions}
+                                                                       required
+                                                                       isMulti
+                                                                   />
+                                                               </div>
+                                                               <div className="mt-6 flex-none ml-3">
+                                                                   <button onClick={() => deleteVariant(index)} className="text-blueGray-500 bg-transparent  hover:bg-blueGray-500 hover:text-white active:bg-blueGray-600 font-bold uppercase text-xs px-4 py-2 rounded outline-none focus:outline-none mr-1 mb-1 ease-linear transition-all duration-150" type="button"><i className="fa fa-trash "></i></button>
+                                                               </div>
+                                                           </div>
+                                                       : ''
+                                           }
+
                                        </div>
                                     })}
                                 </div>
@@ -303,7 +500,6 @@ export default function AddProduct() {
                                                             name="price"
                                                             placeholder="Rp. 64.000"
                                                             required
-                                                            autoFocus
                                                         />
                                                     </div>
                                                     <div className="w-24 h-24">
@@ -312,7 +508,7 @@ export default function AddProduct() {
                                                             name="stock"
                                                             placeholder="Stock"
                                                             required
-                                                            autoFocus
+
                                                         />
                                                     </div>
                                                     <div className="w-24 h-24">
@@ -321,7 +517,6 @@ export default function AddProduct() {
                                                             name="sku"
                                                             placeholder="SKU"
                                                             required
-                                                            autoFocus
                                                         />
                                                     </div>
                                                     <div className="w-24 h-24">
@@ -330,7 +525,6 @@ export default function AddProduct() {
                                                             name="weight"
                                                             placeholder="Weight"
                                                             required
-                                                            autoFocus
                                                         />
                                                     </div>
                                                     <div className="w-24 h-24">
@@ -353,7 +547,6 @@ export default function AddProduct() {
                                                     defaultValue={1}
                                                     placeholder="Doctor Name"
                                                     required
-                                                    autoFocus
                                                 />
                                             </div>
                                         </div>
@@ -373,14 +566,12 @@ export default function AddProduct() {
                                                 defaultValue={1}
                                                 placeholder="Doctor Name"
                                                 required
-                                                autoFocus
                                             />
                                             <InputGroups
                                                 name="price"
                                                 label="Price *"
                                                 placeholder="Rp. 64.000"
                                                 required
-                                                autoFocus
                                             />
                                         </div>
                                     </div>
@@ -390,6 +581,13 @@ export default function AddProduct() {
                                         </h6>
                                         <div>
                                             <SelectGroup
+                                                label="Partner ID *"
+                                                options={partnerData}
+                                                name={`partner_id`}
+                                                required
+                                            />
+                                            <SelectGroup
+                                                label="Status Product *"
                                                 name={`status_product`}
                                                 defaultValue={{label: "Active",value: 1}}
                                                 options={[{label: "Nonactive",
@@ -403,7 +601,6 @@ export default function AddProduct() {
                                                 placeholder="Weight..."
                                                 type="number"
                                                 required
-                                                autoFocus
                                             />
                                             <InputGroups
                                                 name="stock"
@@ -411,14 +608,12 @@ export default function AddProduct() {
                                                 placeholder="Stock..."
                                                 type="number"
                                                 required
-                                                autoFocus
                                             />
                                             <InputGroups
                                                 name="sku"
                                                 label="SKU *"
                                                 placeholder="Stock Keeping Unit"
                                                 required
-                                                autoFocus
                                             />
                                         </div>
                                     </div>
