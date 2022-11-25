@@ -30,12 +30,6 @@ const sizeOptions = [
     { label: "45", value: "45" },
 ];
 
-const tableData = [
-    {image: '', price: '12', stock: '12', sku: 'AC123', weight: '13', status: 1,},
-    {image: '', price: '12', stock: '12', sku: 'AC123', weight: '13', status: 1,},
-    {image: '', price: '12', stock: '12', sku: 'AC123', weight: '13', status: 1,},
-]
-
 
 export default function AddProduct() {
     const color = "light"
@@ -63,6 +57,8 @@ export default function AddProduct() {
         key_variant_two: '',
         partner_id: '',
         status_product: '',
+        variant1: '',
+        variant2: '',
     });
 
 
@@ -252,15 +248,44 @@ export default function AddProduct() {
         setSelectData({...dataState, [name]: value})
     }
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async e => {
         e.preventDefault()
 
         var formData = new FormData();
         formData.append("product_category_id", '');
+        formData.append("variants[0]=", selectedKeyVariantOne.value === undefined ? '' : selectedKeyVariantOne.value);
+        formData.append("variants[1]=", selectedKeyVariantTwo.value === undefined ? '' : selectedKeyVariantTwo.value);
+        imageList.map((value, index) => {
+            console.log( imageProduct[index].file)
+            formData.append(`group_images[${index}][file]`, imageProduct[index].file);
+        })
 
-        console.log()
+        // console.log('aa', )
 
-        console.log(e)
+        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/partner`,{
+            method: 'POST',
+            body: formData,
+            headers: HEADER,
+        })
+            .then(res => res.json())
+            .then(res => {
+                if(res.code === 200){
+                    updateServiceData()
+                    console.log('success')
+                    setModalCreateIsOpen(false)
+                }else{
+                    document?.querySelector('div[type=modal]')?.scrollIntoView({behavior: "smooth"})// window.scroll(0,0)
+                    setError(res.msg)
+                    if(res.code === 401){
+                        router.push('/auth/login')
+                    }
+                }
+            })
+            .finally(() => {
+                setIsLoading(false)
+            })
+
+        console.log('two', formData)
     }
 
     return (
@@ -310,7 +335,7 @@ export default function AddProduct() {
                                                         </label>
                                                 }
 
-                                                <input id={`group_images[${indexImgProduct}][file]`} type="file" name={`group_images[${indexImgProduct}][file]`} hidden onChange={handleChangeImageProduct} />
+                                                <input id={`group_images[${indexImgProduct}][file]`} type="file" name={`${indexImgProduct}`} hidden onChange={handleChangeImageProduct} />
 
                                                 <div className="flex justify-center">
                                                     <div>
