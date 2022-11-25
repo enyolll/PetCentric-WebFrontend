@@ -1,0 +1,990 @@
+import {useState, useEffect, useContext} from "react";
+import Admin from "layouts/Admin.js";
+import Button from "components/Atoms/Button";
+import nookies, { parseCookies } from "nookies";
+import router from "next/router";
+import InputGroups from "components/Input/InputGroup";
+import SelectGroup from "components/Input/SelectGroup";
+import swal from 'sweetalert'
+import { MultiSelect } from "react-multi-select-component"
+import Toggle from 'react-toggle'
+import "react-toggle/style.css"
+import TextareaGroup from "../../../components/Input/TextareaGroup";
+
+
+const HEADER = {
+    accept: 'application/json',
+    authorization: 'Bearer ' + parseCookies().token,
+}
+
+const colorOptions = [
+    { label: "Merah", value: "merah"},
+    { label: "Biru", value: "biru",},
+    { label: "Hijau", value: "hijau"},
+];
+
+
+const sizeOptions = [
+    { label: "23", value: "23"},
+    { label: "34", value: "34"},
+    { label: "45", value: "45" },
+];
+
+const tableData = [
+    {image: '', price: '12', stock: '12', sku: 'AC123', weight: '13', status: 1,},
+    {image: '', price: '12', stock: '12', sku: 'AC123', weight: '13', status: 1,},
+    {image: '', price: '12', stock: '12', sku: 'AC123', weight: '13', status: 1,},
+]
+
+
+export default function AddProduct() {
+    const color = "light"
+
+    const [isImgVariant, setImgVariant] = useState(false)
+    const [isTableVariant, setTableVariant] = useState(false)
+    const [listVariants, setListVariants] = useState([])
+    const [imageProduct, setImageProduct] = useState([])
+    const [imageList, setImageList] = useState(['img1','img2', 'img3', 'img4', 'img5', 'img6'])
+    const [selectedKeyVariantOne, setKeyVariantOne] = useState([])
+    const [selectedKeyVariantTwo, setKeyVariantTwo] = useState([])
+    const [selectedValueVariantOne, setValueVariantOne] = useState([])
+    const [selectedValueVariantTwo, setValueVariantTwo] = useState([])
+    const [listTableVariant, setListTableVariant] = useState(tableData)
+    const [imageVariant, setImageVariant] = useState([]);
+    const [isLoading, setIsLoading] = useState([]);
+
+    const [partnerData, setPartnerData] = useState([]);
+    const [categoryData, setCategoryData] = useState([]);
+    const [dataState, setDataState] = useState([]);
+
+    const [selectData, setSelectData] = useState({
+        product_category_id: '',
+        condition: '',
+        key_variant_one: '',
+        key_variant_two: '',
+        partner_id: '',
+        status_product: '',
+    });
+
+    // New fungction
+    const [variantCartesian, setVariantCartesian] = useState([]);
+    const [variantNonCartesian, setNonVariantCartesian] = useState([]);
+    const [showTableCartesian, setShowTableCartesian] = useState(false);
+    const [showTableNonCartesian, setShowNonTableCartesian] = useState(false);
+
+    useEffect(() => {
+        fetchPartners()
+        fetchCategory()
+        setValueVariantTwo([])
+    }, []);
+
+    // Array Carterius
+    useEffect(() => {
+        if (listVariants.length === 2){
+            //  cartesian
+            const result = productCartesian(selectedValueVariantOne, selectedValueVariantTwo)
+            setVariantCartesian(result)
+        } else {
+            // non cartesian
+            const result = nonProductCartesian(selectedValueVariantOne)
+            setNonVariantCartesian(result)
+        }
+    }, [
+        listVariants,
+        selectedValueVariantOne,
+        selectedValueVariantTwo,
+        selectedKeyVariantOne,
+        selectedKeyVariantTwo
+    ]);
+
+
+    const fetchPartners = async () => {
+        setIsLoading(true)
+        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/partner`, {
+            method: 'GET',
+            headers: HEADER
+        })
+            .then(res => {
+                if(res.status === 200){
+                    setIsLoading(false)
+                    return res.json()
+                }else{
+                    console.log('not 200')
+                }
+            })
+            .then(res => {
+                const partners = []
+                res.data.map((element, index) => {
+                    partners.push({ label: element.partner_name, value: element.id })
+                })
+                setPartnerData(partners)
+            })
+            .catch(err => console.error(err))
+    }
+
+    const fetchCategory = async () => {
+        setIsLoading(true)
+        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/product_category`, {
+            method: 'GET',
+            headers: HEADER
+        })
+            .then(res => {
+                if(res.status === 200){
+                    setIsLoading(false)
+                    return res.json()
+                }else{
+                    console.log('not 200')
+                }
+            })
+            .then(res => {
+                const categories = []
+                res.data.map((element, index) => {
+                    categories.push({ label: element.name, value: element.id })
+                })
+                setCategoryData(categories)
+            })
+            .catch(err => console.error(err))
+    }
+
+    const addImageVariant = () => {
+        setImgVariant(!isImgVariant)
+        setImageVariant([])
+    }
+
+    const addVariants = () => {
+        if(listVariants.length < 2){
+            setListVariants(current => [...current, ''])
+            setNonVariantCartesian([])
+            setVariantCartesian([])
+        }
+        setVariantCartesian([])
+    }
+
+    const productCartesian = (arrayOne, arrayTwo) => {
+        const arrayCartesian = []
+        arrayOne.map((element, index) => {
+            arrayTwo.map((elemetj, indexj) => {
+                arrayCartesian.push({value1: arrayOne[index].value, value2: arrayTwo[indexj].value})
+            })
+        })
+        return arrayCartesian
+    }
+
+    const nonProductCartesian = (arrayOne) => {
+        const arrayNonCartesian = []
+        arrayOne.map((element, index) => {
+            arrayNonCartesian.push({value: arrayOne[index].value,})
+        })
+        return arrayNonCartesian
+    }
+
+    const deleteVariant = (val) => {
+        if (listVariants.length === 1) {
+            setTableVariant(false)
+            setImgVariant(false)
+            setListVariants([])
+            setImageVariant([])
+            setKeyVariantOne([])
+            setKeyVariantTwo([])
+            setValueVariantOne([])
+            setVariantCartesian([])
+            setNonVariantCartesian([])
+            setShowTableCartesian(false)
+            setShowNonTableCartesian(false)
+        } else {
+            setVariantCartesian([])
+            setNonVariantCartesian([])
+            setShowTableCartesian(false)
+            setShowNonTableCartesian(true)
+            setListVariants(listVariants.slice(0 - val))
+        }
+    }
+
+    const handleChangeImageProduct = e => {
+        const { name, files } = e.target
+
+        setImageProduct({
+            ...imageProduct,
+            [name] : {
+                file: files[0], objectUrl: window.URL.createObjectURL(files[0])
+            }
+        })
+    }
+
+    const handleChangeImageVariants = e => {
+        const { name, files } = e.target
+
+        setImageVariant({
+            ...imageVariant,
+            [name] : {
+                file: files[0], objectUrl: window.URL.createObjectURL(files[0])
+            }
+        })
+    }
+
+    const changeSelectedKey = (index) => (e) => {
+        if (index === 0) {
+            setKeyVariantOne(e);
+            setShowNonTableCartesian(true)
+            setShowTableCartesian(false)
+        } else {
+            setShowNonTableCartesian(false)
+            setShowTableCartesian(true)
+            setKeyVariantTwo(e);
+        }
+    }
+
+    const changeSelectedValue = (index) => (e) => {
+        if (index === 0) {
+            setValueVariantOne(e);
+        } else {
+            setValueVariantTwo(e);
+        }
+    }
+
+    const handleChange = (e) => {
+        const {name, value} = e.target
+        setDataState({...dataState, [name]: value})
+    }
+
+    const handleSelect = (e) => {
+        const {name, value} = e.target
+        setSelectData({...dataState, [name]: value})
+    }
+
+    const handleSubmit = (e) => {
+        e.preventDefault()
+
+        var formData = new FormData();
+        formData.append("product_category_id", '');
+
+        console.log(e)
+    }
+
+    return (
+        <>
+            <div className="flex flex-wrap mt-4">
+                <form autoComplete="off" onSubmit={handleSubmit} className="w-full mb-12 px-4">
+                    <div
+                        className={
+                            "relative flex flex-col min-w-0 break-words w-full mb-6 shadow-lg rounded " +
+                            (color === "light" ? "bg-white" : "bg-blueGray-700 text-white")
+                        }
+                    >
+                        <div className="rounded-t mb-0 px-4 py-3 border-0">
+                            <div className="flex flex-wrap items-center">
+                                <div className="relative w-full px-4 max-w-full flex justify-between">
+                                    <h3
+                                        className={
+                                            "font-semibold text-lg " +
+                                            (color === "light" ? "text-blueGray-700" : "text-white")
+                                        }
+                                    >
+                                        Add Product
+                                    </h3>
+                                </div>
+                            </div>
+                        </div>
+                        <hr/>
+                        <div className="relative w-full p-4">
+                            <div className="p-4 pb-6 bg-white shadow-md rounded">
+                                <h6 className="text-xl font-normal leading-normal mt-0 mb-2 text-blueGray-800">
+                                    Product Photo
+                                </h6>
+                                <div className="grid grid-cols-6 gap-5 border border-solid rounded-md p-3 mt-2">
+                                    {
+                                        imageList.map((e, indexImgProduct) => {
+                                            return <div>
+                                                {
+                                                    imageProduct[indexImgProduct] !== undefined ? <label
+                                                            htmlFor={`group_images[${indexImgProduct}][file]`}> <img  src={imageProduct[indexImgProduct] !== undefined ? imageProduct[indexImgProduct].objectUrl : ''} className="shadow w-full object-cover rounded h-30 border-none"/> </label>
+                                                        : <label
+                                                            htmlFor={`group_images[${indexImgProduct}][file]`}>
+                                                            <div
+                                                                className="box-content border-dashed border-2 w-full border-sky-500 rounded h-30 grid place-items-center">
+                                                                <div className="fa fa-image"></div>
+                                                                {indexImgProduct + 1 === 1 ? 'Main Photos' : `Photos ${indexImgProduct+1}`}
+                                                            </div>
+                                                        </label>
+                                                }
+
+                                                <input id={`group_images[${indexImgProduct}][file]`} type="file" name={`group_images[${indexImgProduct}][file]`} hidden onChange={handleChangeImageProduct} />
+
+                                                <div className="flex justify-center">
+                                                    <div>
+                                                        <p className="mt-1">{ imageProduct[indexImgProduct] !== undefined &&  indexImgProduct + 1 === 1 ? 'Main Photos' : '' }</p>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        })
+                                    }
+                                </div>
+                            </div>
+                            <div className="p-4 pb-6 bg-white shadow-md rounded mt-6">
+                                <h6 className="text-xl font-normal leading-normal mt-0 mb-2 text-blueGray-800">
+                                    Product Information
+                                </h6>
+                                <div>
+                                    <InputGroups
+                                        name="title"
+                                        label="Product Name *"
+                                        placeholder="Example: Royal Canin, Whiskas"
+                                        required
+                                        onChange={handleChange}
+                                    />
+                                    <SelectGroup
+                                        label="Category *"
+                                        name="category_id"
+                                        options={categoryData}
+                                        required
+                                    />
+                                </div>
+                            </div>
+                            <div className="p-4 pb-6 bg-white shadow-md rounded mt-6">
+                                <h6 className="text-xl font-normal leading-normal mt-0 mb-2 text-blueGray-800">
+                                    Product Detail
+                                </h6>
+                                <div>
+                                    <SelectGroup
+                                        label="Condition *"
+                                        name="condition"
+                                        options={[
+                                            {label: "New", value: "new"},
+                                            {label: "Secondhand", value: "secondhand"}]}
+                                        required
+                                    />
+                                    <TextareaGroup
+                                        label="Description *"
+                                        name="description"
+                                        onChange={handleChange}
+                                        rows="10"
+                                        placeholder={'Royal Canin Kitten in Gravy Makanan Anak Kucing Wet 3x85gr\n' +
+                                            '\n' +
+                                            'IMMUNE SYSTEM SUPPORT\n' +
+                                            'Helps support the 2nd age kitten’s natural defences by maintaining health.\n' +
+                                            '\n' +
+                                            'EASY CHEWING\n' +
+                                            'Small chunks in gravy.\n' +
+                                            '\n' +
+                                            'INSTINCTIVELY PREFERRED\n' +
+                                            'Formulated to match the optimal Macro Nutritional Profile instinctively preferred by kittens.\n\n'}
+                                        required
+                                    />
+                                </div>
+                            </div>
+                            <div className="p-4 pb-6 bg-white shadow-md rounded mt-6">
+                                <div className="grid grid-cols-2 content-between">
+                                    <h6 className="text-xl font-normal leading-normal mt-0 mb-2 text-blueGray-800">
+                                        Product Variant
+                                    </h6>
+                                    <button onClick={addVariants} className="text-blueGray-500 bg-transparent border border-solid border-blueGray-500 hover:bg-blueGray-500 hover:text-white active:bg-blueGray-600 font-bold uppercase text-xs px-4 py-2 rounded outline-none focus:outline-none mr-1 mb-1 ease-linear transition-all duration-150" type="button">
+                                        Add Variant
+                                    </button>
+                                </div>
+                                <div>
+                                    {listVariants.map((element, index) => {
+                                        return <div className="flex mt-3">
+                                            <div className="mr-4 w-20">
+                                                <SelectGroup
+                                                    label={`Type Variant #${index+1}`}
+                                                    name={`keyVariant${index+1}`}
+                                                    onChange={changeSelectedKey(index)}
+                                                    options={
+                                                        index === 1 ? selectedKeyVariantOne.value === 'color' ? [
+                                                                {label: "Size", value: "size"}
+                                                            ] : [
+                                                                { label: "Color", value: "color"}
+                                                            ] :
+                                                            [
+                                                                { label: "Color", value: "color"},
+                                                                {label: "Size", value: "size"}
+                                                            ]
+                                                    }
+                                                    required
+                                                />
+                                            </div>
+
+                                            {
+                                                index === 0 ? selectedKeyVariantOne.length !== 0 ?
+                                                        selectedKeyVariantOne.value === 'color' ?
+                                                            <div className="flex flex-auto">
+                                                                <div className="flex-auto w-full">
+                                                                    <SelectGroup
+                                                                        label={`Color Variant`}
+                                                                        onChange={changeSelectedValue(index)}
+                                                                        options={colorOptions}
+                                                                        required
+                                                                        isMulti
+                                                                    />
+                                                                    <div>
+                                                                        <button disabled={selectedValueVariantOne.length > 0 ? false : true} onClick={addImageVariant} className={`${isImgVariant  && selectedValueVariantOne.length > 0 ? 'bg-emerald-500 text-white active:bg-emerald-500 border border-solid border-emerald-500' : 'text-blueGray-500 bg-transparent border border-solid border-blueGray-500 ' } font-bold uppercase text-xs px-4 py-2 rounded shadow hover:shadow-md outline-none focus:outline-none mr-1 mb-1 ease-linear transition-all duration-150`} type="button">[{ isImgVariant && selectedValueVariantOne.length > 0 ? 'On' : 'Off' }] Variant photo</button>
+                                                                        {
+                                                                            isImgVariant && selectedValueVariantOne.length !== 0 ?
+                                                                                <div className="grid grid-cols-6 gap-4 border border-solid rounded-md p-3 mt-2">
+                                                                                    {
+                                                                                        selectedValueVariantOne.map((nameVariant, indexImgProduct) => {
+                                                                                            return <div className="mr-3">
+                                                                                                {
+                                                                                                    imageVariant[indexImgProduct] !== undefined ? <label
+                                                                                                            htmlFor={`group_variants[${indexImgProduct}][file]`}> <img  src={imageVariant[indexImgProduct] !== undefined ? imageVariant[indexImgProduct].objectUrl : ''} className="shadow w-full object-cover rounded h-24 border-none" alt="aaa"/> </label>
+                                                                                                        : <label
+                                                                                                            htmlFor={`group_variants[${indexImgProduct}][file]`}>
+                                                                                                            <div
+                                                                                                                className="box-content border-dashed border-2 border-sky-500 rounded h-24 grid place-items-center">
+                                                                                                                <div className="fa fa-image"></div>
+                                                                                                                {nameVariant.label}
+                                                                                                            </div>
+                                                                                                        </label>
+                                                                                                }
+
+                                                                                                <input id={`group_variants[${indexImgProduct}][file]`} type="file" name={`${indexImgProduct}`} hidden onChange={handleChangeImageVariants} />
+
+                                                                                                <div className="flex justify-center">
+                                                                                                    <div>
+                                                                                                        <p className="mt-1">{imageVariant[indexImgProduct] !== undefined ? nameVariant.label : ''}</p>
+                                                                                                    </div>
+                                                                                                </div>
+                                                                                            </div>
+                                                                                        })
+                                                                                    }
+                                                                                </div>
+                                                                                : ''
+                                                                        }
+                                                                    </div>
+                                                                </div>
+                                                                <div className="mt-6 flex-none ml-3">
+                                                                    <button onClick={() => deleteVariant(index)} className="text-blueGray-500 bg-transparent  hover:bg-blueGray-500 hover:text-white active:bg-blueGray-600 font-bold uppercase text-xs px-4 py-2 rounded outline-none focus:outline-none mr-1 mb-1 ease-linear transition-all duration-150" type="button"><i className="fa fa-trash "></i></button>
+                                                                </div>
+                                                            </div> :
+                                                            <div className="flex flex-auto">
+                                                                <div className="flex-auto w-full">
+                                                                    <SelectGroup
+                                                                        label={`Size Variant`}
+                                                                        onChange={changeSelectedValue(index)}
+                                                                        options={sizeOptions}
+                                                                        required
+                                                                        isMulti
+                                                                    />
+                                                                    <div>
+                                                                        <button disabled={selectedValueVariantOne.length > 0 ? false : true} onClick={addImageVariant} className={`${isImgVariant  && selectedValueVariantOne.length > 0 ? 'bg-emerald-500 text-white active:bg-emerald-500 border border-solid border-emerald-500' : 'text-blueGray-500 bg-transparent border border-solid border-blueGray-500 ' } font-bold uppercase text-xs px-4 py-2 rounded shadow hover:shadow-md outline-none focus:outline-none mr-1 mb-1 ease-linear transition-all duration-150`} type="button">[{ isImgVariant && selectedValueVariantOne.length > 0 ? 'On' : 'Off' }] Variant photo</button>
+                                                                        {
+                                                                            isImgVariant && selectedValueVariantOne.length !== 0 ?
+                                                                                <div className="grid grid-cols-6 gap-4 border border-solid rounded-md p-3 mt-2">
+                                                                                    {
+                                                                                        selectedValueVariantOne.map((nameVariant, indexImgProduct) => {
+                                                                                            return <div className="mr-3">
+                                                                                                {
+                                                                                                    imageVariant[indexImgProduct] !== undefined ? <label
+                                                                                                            htmlFor={`group_variants[${indexImgProduct}][file]`}> <img  src={imageVariant[indexImgProduct] !== undefined ? imageVariant[indexImgProduct].objectUrl : ''} className="shadow w-full object-cover rounded h-24 border-none" alt="aaa"/> </label>
+                                                                                                        : <label
+                                                                                                            htmlFor={`group_variants[${indexImgProduct}][file]`}>
+                                                                                                            <div
+                                                                                                                className="box-content border-dashed border-2 border-sky-500 rounded h-24 grid place-items-center">
+                                                                                                                <div className="fa fa-image"></div>
+                                                                                                                {nameVariant.label}
+                                                                                                            </div>
+                                                                                                        </label>
+                                                                                                }
+
+                                                                                                <input id={`group_variants[${indexImgProduct}][file]`} type="file" name={`${indexImgProduct}`} hidden onChange={handleChangeImageVariants} />
+
+                                                                                                <div className="flex justify-center">
+                                                                                                    <div>
+                                                                                                        <p className="mt-1">{imageVariant[indexImgProduct] !== undefined ? nameVariant.label : ''}</p>
+                                                                                                    </div>
+                                                                                                </div>
+                                                                                            </div>
+                                                                                        })
+                                                                                    }
+                                                                                </div>
+                                                                                : ''
+                                                                        }
+                                                                    </div>
+                                                                </div>
+                                                                <div className="mt-6 flex-none ml-3">
+                                                                    <button onClick={() => deleteVariant(index)} className="text-blueGray-500 bg-transparent  hover:bg-blueGray-500 hover:text-white active:bg-blueGray-600 font-bold uppercase text-xs px-4 py-2 rounded outline-none focus:outline-none mr-1 mb-1 ease-linear transition-all duration-150" type="button"><i className="fa fa-trash "></i></button>
+                                                                </div>
+                                                            </div>
+                                                        : ''
+                                                    :
+                                                    selectedKeyVariantTwo.length !== 0 ?
+                                                        selectedKeyVariantTwo.value === 'color' ?
+                                                            <div className="flex flex-auto">
+                                                                <div className="flex-auto w-full">
+                                                                    <SelectGroup
+                                                                        label={`Color Variant`}
+                                                                        onChange={changeSelectedValue(index)}
+                                                                        options={colorOptions}
+                                                                        required
+                                                                        isMulti
+                                                                    />
+                                                                </div>
+                                                                <div className="mt-6 flex-none ml-3">
+                                                                    <button onClick={() => deleteVariant(index)} className="text-blueGray-500 bg-transparent  hover:bg-blueGray-500 hover:text-white active:bg-blueGray-600 font-bold uppercase text-xs px-4 py-2 rounded outline-none focus:outline-none mr-1 mb-1 ease-linear transition-all duration-150" type="button"><i className="fa fa-trash "></i></button>
+                                                                </div>
+                                                            </div> :
+                                                            <div className="flex flex-auto">
+                                                                <div className="flex-auto w-full">
+                                                                    <SelectGroup
+                                                                        label={`Size Variant`}
+                                                                        onChange={changeSelectedValue(index)}
+                                                                        options={sizeOptions}
+                                                                        required
+                                                                        isMulti
+                                                                    />
+                                                                </div>
+                                                                <div className="mt-6 flex-none ml-3">
+                                                                    <button onClick={() => deleteVariant(index)} className="text-blueGray-500 bg-transparent  hover:bg-blueGray-500 hover:text-white active:bg-blueGray-600 font-bold uppercase text-xs px-4 py-2 rounded outline-none focus:outline-none mr-1 mb-1 ease-linear transition-all duration-150" type="button"><i className="fa fa-trash "></i></button>
+                                                                </div>
+                                                            </div>
+                                                        : ''
+                                            }
+
+                                        </div>
+                                    })}
+                                </div>
+
+                                { showTableNonCartesian ?
+                                    <div >
+                                        <hr className="mt-4"/>
+                                        <h6 className="text-xl font-normal leading-normal mt-3 mb-2 text-blueGray-800">
+                                            Tabel Variant
+                                        </h6>
+                                        <div>
+                                            {variantNonCartesian.map((el, indexRowTable) => {
+                                                return <div className="flex justify-between">
+                                                    <div className="flex-none">
+                                                        {
+                                                            indexRowTable === 0 ?
+                                                                <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">No</p>
+                                                                :
+                                                                <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">---</p>
+                                                        }
+                                                        <p>{indexRowTable+1}</p>
+                                                    </div>
+                                                    {
+                                                        isImgVariant ?
+                                                            <div>
+                                                                {
+                                                                    indexRowTable === 0 ?
+                                                                        <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">Photos</p>
+                                                                        :
+                                                                        <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">------</p>
+                                                                }
+                                                                {
+                                                                    imageVariant[indexRowTable] !== undefined ?
+                                                                        <img  src={imageVariant[indexRowTable] !== undefined ? imageVariant[indexRowTable].objectUrl : ''} style={{width: "50px", height: "50px"}}  className="shadow object-cover rounded border-none" alt="aaa"/>
+                                                                        : <label>
+                                                                            <div className="box-content border-dashed border-2 border-sky-500 rounded grid place-items-center" style={{width: "50px", height: "50px"}} >
+                                                                                <i className="fa fa-image"></i>
+                                                                            </div>
+                                                                        </label>
+                                                                }
+                                                                {/*<img style={{width: "50px", height: "50px"}} src={imageVariant[indexRowTable] !== undefined ? imageVariant[indexRowTable].objectUrl : ''} alt="..." className="shadow object-cover rounded border-none" />*/}
+                                                            </div>
+                                                            : ''
+                                                    }
+
+                                                    <div className="flex justify-between">
+                                                        <div className="w-24 h-24">
+                                                            {
+                                                                indexRowTable === 0 ?
+                                                                    <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">Variant 1</p>
+                                                                    :
+                                                                    <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">-----</p>
+                                                            }
+                                                            <InputGroups
+                                                                name={`nameVariant${el.value}_${indexRowTable}`}
+                                                                defaultValue={el.value}
+                                                                disabled={true}
+                                                                placeholder="Variant 1"
+                                                                required
+                                                            />
+                                                        </div>
+                                                    </div>
+
+
+                                                    <div className="w-24 h-24">
+                                                        {
+                                                            indexRowTable === 0 ?
+                                                                <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">Price</p>
+                                                                :
+                                                                <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">-----</p>
+                                                        }
+                                                        <InputGroups
+                                                            name={`group_variants[${indexRowTable}][price]`}
+                                                            placeholder="Rp. 64.000"
+                                                            required
+                                                        />
+                                                    </div>
+                                                    <div className="w-24 h-24">
+                                                        {
+                                                            indexRowTable === 0 ?
+                                                                <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">Stock</p>
+                                                                :
+                                                                <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">-----</p>
+                                                        }
+                                                        <InputGroups
+                                                            name={`group_variants[${indexRowTable}][stock]`}
+                                                            placeholder="Stock"
+                                                            required
+                                                        />
+                                                    </div>
+                                                    <div className="w-24 h-24">
+                                                        {
+                                                            indexRowTable === 0 ?
+                                                                <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">SKU</p>
+                                                                :
+                                                                <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">---</p>
+                                                        }
+                                                        <InputGroups
+                                                            name={`group_variants[${indexRowTable}][sku]`}
+                                                            placeholder="SKU"
+                                                            required
+                                                        />
+                                                    </div>
+                                                    <div className="w-24 h-24">
+                                                        {
+                                                            indexRowTable === 0 ?
+                                                                <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">Weight</p>
+                                                                :
+                                                                <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">------</p>
+                                                        }
+                                                        <InputGroups
+                                                            name={`group_variants[${indexRowTable}][weight]`}
+                                                            placeholder="Weight"
+                                                            required
+                                                        />
+                                                    </div>
+                                                    <div className="w-24 h-24">
+                                                        {
+                                                            indexRowTable === 0 ?
+                                                                <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">Status</p>
+                                                                :
+                                                                <p  className="text-md font-medium leading-normal mt-3 mb-3 text-blueGray-800">------</p>
+                                                        }
+
+                                                        <Toggle
+                                                            id='cheese-status'
+                                                            defaultChecked={false}
+                                                            name={`group_variants[${indexRowTable}][is_active]`}
+                                                            onChange={handleChange} />
+                                                        <label htmlFor='cheese-status'></label>
+                                                        {/*<SelectGroup*/}
+                                                        {/*    name={`status_product_${indexRowTable}`}*/}
+                                                        {/*    defaultValue={{label: "Active",value: 1}}*/}
+                                                        {/*    options={[{label: "Nonactive",*/}
+                                                        {/*        value: 0},{label: "Active",*/}
+                                                        {/*        value: 1}]}*/}
+                                                        {/*    required*/}
+                                                        {/*/>*/}
+                                                    </div>
+                                                    {
+                                                        indexRowTable === 0 ?
+                                                            <div className="w-24 h-24">
+                                                                <div hidden>
+                                                                    <InputGroups
+                                                                        hidden
+                                                                        name={`group_variants[${indexRowTable}][is_default]`}
+                                                                        defaultValue={1}
+                                                                        disabled={true}
+                                                                        required
+                                                                    />
+                                                                </div>
+                                                            </div>
+                                                            : ''
+                                                    }
+                                                </div>
+                                            })}
+                                            <div className="mt-16">
+                                                <InputGroups
+                                                    label="Min Order *"
+                                                    name="min_order"
+                                                    defaultValue={1}
+                                                    placeholder="Doctor Name"
+                                                    required
+                                                />
+                                            </div>
+                                        </div>
+                                    </div>
+                                    : ''
+                                }
+
+                                {
+                                    showTableCartesian ?
+                                        <div >
+                                            <hr className="mt-4"/>
+                                            <h6 className="text-xl font-normal leading-normal mt-3 mb-2 text-blueGray-800">
+                                                Tabel Variant
+                                            </h6>
+                                            <div>
+                                                {variantCartesian.map((el, indexRowTable) => {
+                                                    return <div className="flex justify-between">
+                                                        <div className="flex-none">
+                                                            {
+                                                                indexRowTable === 0 ?
+                                                                    <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">No</p>
+                                                                    :
+                                                                    <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">---</p>
+                                                            }
+                                                            <p>{indexRowTable+1}</p>
+                                                        </div>
+                                                        {
+                                                            isImgVariant ?
+                                                                <div>
+                                                                    {
+                                                                        indexRowTable === 0 ?
+                                                                            <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">Photos</p>
+                                                                            :
+                                                                            <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">------</p>
+                                                                    }
+                                                                    {
+                                                                        imageVariant[indexRowTable] !== undefined ?
+                                                                            <img  src={imageVariant[indexRowTable] !== undefined ? imageVariant[indexRowTable].objectUrl : ''} style={{width: "50px", height: "50px"}}  className="shadow object-cover rounded border-none" alt="aaa"/>
+                                                                            : <label>
+                                                                                <div className="box-content border-dashed border-2 border-sky-500 rounded grid place-items-center" style={{width: "50px", height: "50px"}} >
+                                                                                    <i className="fa fa-image"></i>
+                                                                                </div>
+                                                                            </label>
+                                                                    }
+                                                                    {/*<img style={{width: "50px", height: "50px"}} src={imageVariant[indexRowTable] !== undefined ? imageVariant[indexRowTable].objectUrl : ''} alt="..." className="shadow object-cover rounded border-none" />*/}
+                                                                </div>
+                                                                : ''
+                                                        }
+
+                                                        <div className="flex justify-between">
+                                                            <div className="w-24 h-24">
+                                                                {
+                                                                    indexRowTable === 0 ?
+                                                                        <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">Variant 1</p>
+                                                                        :
+                                                                        <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">-----</p>
+                                                                }
+                                                                <InputGroups
+                                                                    name={`nameVariant${el.value1}_${indexRowTable}`}
+                                                                    defaultValue={el.value1}
+                                                                    disabled={true}
+                                                                    placeholder="Variant 1"
+                                                                    required
+                                                                />
+                                                            </div>
+                                                        </div>
+
+                                                        <div className="flex justify-between">
+                                                            <div className="w-24 h-24">
+                                                                {
+                                                                    indexRowTable === 0 ?
+                                                                        <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">Variant 2</p>
+                                                                        :
+                                                                        <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">-----</p>
+                                                                }
+                                                                <InputGroups
+                                                                    name={`nameVariant${el.value2}_${indexRowTable}`}
+                                                                    defaultValue={el.value2}
+                                                                    disabled={true}
+                                                                    placeholder="Variant 2"
+                                                                    required
+                                                                />
+                                                            </div>
+                                                        </div>
+
+
+                                                        <div className="w-24 h-24">
+                                                            {
+                                                                indexRowTable === 0 ?
+                                                                    <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">Price</p>
+                                                                    :
+                                                                    <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">-----</p>
+                                                            }
+                                                            <InputGroups
+                                                                name={`group_variants[${indexRowTable}][price]`}
+                                                                placeholder="Rp. 64.000"
+                                                                required
+                                                            />
+                                                        </div>
+                                                        <div className="w-24 h-24">
+                                                            {
+                                                                indexRowTable === 0 ?
+                                                                    <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">Stock</p>
+                                                                    :
+                                                                    <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">-----</p>
+                                                            }
+                                                            <InputGroups
+                                                                name={`group_variants[${indexRowTable}][stock]`}
+                                                                placeholder="Stock"
+                                                                required
+                                                            />
+                                                        </div>
+                                                        <div className="w-24 h-24">
+                                                            {
+                                                                indexRowTable === 0 ?
+                                                                    <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">SKU</p>
+                                                                    :
+                                                                    <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">---</p>
+                                                            }
+                                                            <InputGroups
+                                                                name={`group_variants[${indexRowTable}][sku]`}
+                                                                placeholder="SKU"
+                                                                required
+                                                            />
+                                                        </div>
+                                                        <div className="w-24 h-24">
+                                                            {
+                                                                indexRowTable === 0 ?
+                                                                    <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">Weight</p>
+                                                                    :
+                                                                    <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">------</p>
+                                                            }
+                                                            <InputGroups
+                                                                name={`group_variants[${indexRowTable}][weight]`}
+                                                                placeholder="Weight"
+                                                                required
+                                                            />
+                                                        </div>
+                                                        <div className="w-24 h-24">
+                                                            {
+                                                                indexRowTable === 0 ?
+                                                                    <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">Status</p>
+                                                                    :
+                                                                    <p  className="text-md font-medium leading-normal mt-3 mb-3 text-blueGray-800">------</p>
+                                                            }
+
+                                                            <Toggle
+                                                                id='cheese-status'
+                                                                defaultChecked={false}
+                                                                name={`group_variants[${indexRowTable}][is_active]`}
+                                                                onChange={handleChange} />
+                                                            <label htmlFor='cheese-status'></label>
+                                                            {/*<SelectGroup*/}
+                                                            {/*    name={`status_product_${indexRowTable}`}*/}
+                                                            {/*    defaultValue={{label: "Active",value: 1}}*/}
+                                                            {/*    options={[{label: "Nonactive",*/}
+                                                            {/*        value: 0},{label: "Active",*/}
+                                                            {/*        value: 1}]}*/}
+                                                            {/*    required*/}
+                                                            {/*/>*/}
+                                                        </div>
+                                                        {
+                                                            indexRowTable === 0 ?
+                                                                <div className="w-24 h-24">
+                                                                    <div hidden>
+                                                                        <InputGroups
+                                                                            hidden
+                                                                            name={`group_variants[${indexRowTable}][is_default]`}
+                                                                            defaultValue={1}
+                                                                            disabled={true}
+                                                                            required
+                                                                        />
+                                                                    </div>
+                                                                </div>
+                                                                : ''
+                                                        }
+                                                    </div>
+                                                })}
+                                                <div className="mt-16">
+                                                    <InputGroups
+                                                        label="Min Order *"
+                                                        name="min_order"
+                                                        defaultValue={1}
+                                                        placeholder="Doctor Name"
+                                                        required
+                                                    />
+                                                </div>
+                                            </div>
+                                        </div>
+                                        :
+                                        ''
+                                }
+                            </div>
+                            {
+                                !isTableVariant  ? <div>
+                                    <div className="p-4 pb-6 bg-white shadow-md rounded mt-6">
+                                        <h6 className="text-xl font-normal leading-normal mt-0 mb-2 text-blueGray-800">
+                                            Product Price
+                                        </h6>
+                                        <div>
+                                            <InputGroups
+                                                label="Min Order *"
+                                                name="min_order"
+                                                onChange={handleChange}
+                                                placeholder="Doctor Name"
+                                                required
+                                            />
+                                            <InputGroups
+                                                name="price"
+                                                label="Price *"
+                                                onChange={handleChange}
+                                                placeholder="Rp. 64.000"
+                                                required
+                                            />
+                                        </div>
+                                    </div>
+                                    <div className="p-4 pb-6 bg-white shadow-md rounded mt-6">
+                                        <h6 className="text-xl font-normal leading-normal mt-0 mb-2 text-blueGray-800">
+                                            Manage Product
+                                        </h6>
+                                        <div>
+                                            <SelectGroup
+                                                label="Partner ID *"
+                                                options={partnerData}
+                                                name={`partner_id`}
+                                                required
+                                            />
+                                            <SelectGroup
+                                                label="Status Product *"
+                                                name={`group_variants[0][is_active]`}
+                                                defaultValue={{label: "Active",value: 1}}
+                                                options={[{label: "Nonactive",
+                                                    value: 0},{label: "Active",
+                                                    value: 1}]}
+                                                required
+                                            />
+                                            <div hidden>
+                                                <InputGroups
+                                                    hidden
+                                                    name={`group_variants[0][is_default]`}
+                                                    defaultValue={1}
+                                                    disabled={true}
+                                                    required
+                                                />
+                                            </div>
+                                            <InputGroups
+                                                name="group_variants[0][weight]"
+                                                label="Weight *"
+                                                placeholder="Weight..."
+                                                type="number"
+                                                onChange={handleChange}
+                                                required
+                                            />
+                                            <InputGroups
+                                                name="group_variants[0][stock]"
+                                                label="Stock *"
+                                                placeholder="Stock..."
+                                                type="number"
+                                                onChange={handleChange}
+                                                required
+                                            />
+                                            <InputGroups
+                                                name="group_variants[0][sku]"
+                                                onChange={handleChange}
+                                                label="SKU *"
+                                                placeholder="Stock Keeping Unit"
+                                                required
+                                            />
+                                        </div>
+                                    </div>
+                                </div> : ''
+                            }
+                            <hr className="my-6"/>
+                            <Button type="submit" disabled={isLoading}>
+                                Save Product
+                            </Button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </>
+    );
+}
+
+AddProduct.layout = Admin;

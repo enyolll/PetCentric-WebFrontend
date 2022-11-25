@@ -80,7 +80,7 @@ export default function Sidebar() {
     // window.location.hash = keys(isMenuOpen.find(item => item === true))[0]  
       if([ '/user', '/role', '/privilege', '/customer',].includes(window.location.pathname)) 
         setIsMenuOpen({...isMenuOpen, userManagement: true});
-    if(['/add-product',].includes(window.location.pathname))
+    if(['/add-product', '/product/create',].includes(window.location.pathname))
       setIsMenuOpen({...isMenuOpen, seller: true});
       if([ '/partner', '/treatment', '/groomer', '/doctor', '/schedule'].includes(window.location.pathname)) 
         setIsMenuOpen({...isMenuOpen, partner: true}); 
@@ -284,7 +284,7 @@ export default function Sidebar() {
                     } ml-2 md:flex-col md:min-w-full flex flex-col list-none`}
                 >
                   {checkPermission(user, "create product") && (
-                      <MenuItem name="Add Product" pathname="/add-product" />
+                      <MenuItem name="Add Product" pathname="/product/create" />
                   )}
                 </ul>
               </li>

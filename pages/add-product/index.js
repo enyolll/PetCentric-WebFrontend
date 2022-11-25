@@ -7,6 +7,8 @@ import InputGroups from "components/Input/InputGroup";
 import SelectGroup from "components/Input/SelectGroup";
 import swal from 'sweetalert'
 import { MultiSelect } from "react-multi-select-component"
+import Toggle from 'react-toggle'
+import "react-toggle/style.css"
 import TextareaGroup from "../../components/Input/TextareaGroup";
 
 
@@ -23,30 +25,22 @@ const options = [
 ];
 
 const colorOptions = [
-    { label: "Merah", value: "merah" },
-    { label: "Biru", value: "biru" },
-    { label: "Hijau", value: "hijau" },
+    { label: "Merah", value: "merah", price: '12', stock: '12', sku: 'AC123', weight: '13', status: 1, color: 'merah'},
+    { label: "Biru", value: "biru", price: '12', stock: '12', sku: 'AC123', weight: '13', status: 1, color: 'biru'},
+    { label: "Hijau", value: "hijau", price: '12', stock: '12', sku: 'AC123', weight: '13', status: 1, color: 'hijau'},
 ];
 
 
 const sizeOptions = [
-    { label: "23", value: "23" },
-    { label: "34", value: "34" },
-    { label: "45", value: "45" },
+    { label: "23", value: "23", price: '12', stock: '12', sku: 'AC123', weight: '13', status: 1, size: '23'},
+    { label: "34", value: "34", price: '12', stock: '12', sku: 'AC123', weight: '13', status: 1, size: '23'},
+    { label: "45", value: "45", price: '12', stock: '12', sku: 'AC123', weight: '13', status: 1, size: '45' },
 ];
 
 const tableData = [
-    {image: '', color: 'Red', price: '12', stock: '12', sku: 'AC123', weight: '13', status: 1},
-    {image: '', color: 'Red', price: '12', stock: '12', sku: 'AC123', weight: '13', status: 1},
-    {image: '', color: 'Red', price: '12', stock: '12', sku: 'AC123', weight: '13', status: 1},
-    {image: '', color: 'Red', price: '12', stock: '12', sku: 'AC123', weight: '13', status: 1},
-    {image: '', color: 'Red', price: '12', stock: '12', sku: 'AC123', weight: '13', status: 1},
-    {image: '', color: 'Red', price: '12', stock: '12', sku: 'AC123', weight: '13', status: 1},
-]
-
-const tableData1 = [
-    {image: '', colors: 'Red', size: '12'},
-    {image: '', colors: 'Red', size: '12'},
+    {image: '', price: '12', stock: '12', sku: 'AC123', weight: '13', status: 1,},
+    {image: '', price: '12', stock: '12', sku: 'AC123', weight: '13', status: 1,},
+    {image: '', price: '12', stock: '12', sku: 'AC123', weight: '13', status: 1,},
 ]
 
 
@@ -63,13 +57,21 @@ export default function AddProduct() {
     const [selectedValueVariantOne, setValueVariantOne] = useState([])
     const [selectedValueVariantTwo, setValueVariantTwo] = useState([])
     const [listTableVariant, setListTableVariant] = useState(tableData)
-    const [listTableVariant1, setListTableVariant1] = useState(tableData1)
     const [imageVariant, setImageVariant] = useState([]);
     const [isLoading, setIsLoading] = useState([]);
 
     const [partnerData, setPartnerData] = useState([]);
     const [categoryData, setCategoryData] = useState([]);
     const [dataState, setDataState] = useState([]);
+
+    const [selectData, setSelectData] = useState({
+        product_category_id: '',
+        condition: '',
+        key_variant_one: '',
+        key_variant_two: '',
+        partner_id: '',
+        status_product: '',
+    });
 
     useEffect(() => {
         fetchPartners()
@@ -78,10 +80,23 @@ export default function AddProduct() {
 
     useEffect(() => {
         if(selectedKeyVariantOne.length !== 0) {
-            changeKeyColorToSize()
+            if (selectedKeyVariantOne.value === 'color') {
+                changeKeyColorToSize()
+            } else {
+                changeKeySizeToColor()
+            }
         }
     }, [selectedKeyVariantOne]);
 
+    useEffect(() => {
+        if(selectedKeyVariantTwo.length !== 0) {
+            if (selectedKeyVariantTwo.value === 'color') {
+                changeAddColor()
+            } else {
+                changeAddSize()
+            }
+        }
+    }, [selectedKeyVariantTwo]);
 
     const fetchPartners = async () => {
         setIsLoading(true)
@@ -151,6 +166,7 @@ export default function AddProduct() {
             setImageVariant([])
             setKeyVariantOne([])
             setKeyVariantTwo([])
+            setValueVariantOne([])
         } else {
             setListVariants(listVariants.slice(0 - val))
         }
@@ -188,17 +204,56 @@ export default function AddProduct() {
 
     const changeKeyColorToSize = () => {
         alert('Do you want to change the key variant?')
-        listTableVariant.map(function(item) {
-            item.size = item.color
-            delete item.color;
-            return item;
+        setListVariants(listVariants.slice(0 - 1))
+        listTableVariant.map((item, i)=> {
+            if(listTableVariant[i].hasOwnProperty('color')) {
+                delete item.color;
+                return item;
+            } else {
+                delete item.size;
+                item['color'] = ''
+                return item;
+            }
         });
     };
 
+    const changeKeySizeToColor = () => {
+        alert('Do you want to change the key variant?')
+        setListVariants(listVariants.slice(0 - 1))
+        listTableVariant.map((item, i) => {
+            if(listTableVariant[i].hasOwnProperty('size')) {
+                delete item.size;
+                return item;
+            } else {
+                delete item.color;
+                item['size'] = ''
+                return item;
+            }
+        });
+    };
+
+    const changeAddColor = () => {
+        listTableVariant.map((item, i)=> {
+            if(!listTableVariant[i].hasOwnProperty('color')) {
+                item['color'] = ''
+                return item;
+            }
+        });
+    };
+
+    const changeAddSize = () => {
+        listTableVariant.map((item, i)=> {
+            if(!listTableVariant[i].hasOwnProperty('size')) {
+                item['size'] = ''
+                return item;
+            }
+        });
+    };
 
     const changeSelectedValue = (index) => (e) => {
         if (index === 0) {
             setValueVariantOne(e);
+            console.log('aaa', e)
         } else {
             setValueVariantTwo(e);
         }
@@ -209,8 +264,16 @@ export default function AddProduct() {
         setDataState({...dataState, [name]: value})
     }
 
+    const handleSelect = (e) => {
+        const {name, value} = e.target
+        setSelectData({...dataState, [name]: value})
+    }
+
     const handleSubmit = (e) => {
         e.preventDefault()
+
+        var formData = new FormData();
+        formData.append("product_category_id", '');
 
         console.log(e)
     }
@@ -251,9 +314,9 @@ export default function AddProduct() {
                                             return <div>
                                                 {
                                                     imageProduct[indexImgProduct] !== undefined ? <label
-                                                            htmlFor={`preview-image-product_${indexImgProduct}`}> <img  src={imageProduct[indexImgProduct] !== undefined ? imageProduct[indexImgProduct].objectUrl : ''} className="shadow w-full object-cover rounded h-30 border-none"/> </label>
+                                                            htmlFor={`group_images[${indexImgProduct}][file]`}> <img  src={imageProduct[indexImgProduct] !== undefined ? imageProduct[indexImgProduct].objectUrl : ''} className="shadow w-full object-cover rounded h-30 border-none"/> </label>
                                                         : <label
-                                                            htmlFor={`preview-image-product_${indexImgProduct}`}>
+                                                            htmlFor={`group_images[${indexImgProduct}][file]`}>
                                                             <div
                                                                 className="box-content border-dashed border-2 w-full border-sky-500 rounded h-30 grid place-items-center">
                                                                 <div className="fa fa-image"></div>
@@ -262,7 +325,7 @@ export default function AddProduct() {
                                                         </label>
                                                 }
 
-                                                <input id={`preview-image-product_${indexImgProduct}`} type="file" name={`${indexImgProduct}`} hidden onChange={handleChangeImageProduct} />
+                                                <input id={`group_images[${indexImgProduct}][file]`} type="file" name={`group_images[${indexImgProduct}][file]`} hidden onChange={handleChangeImageProduct} />
 
                                                 <div className="flex justify-center">
                                                     <div>
@@ -343,23 +406,20 @@ export default function AddProduct() {
                                                    label={`Type Variant #${index+1}`}
                                                    name={`keyVariant${index+1}`}
                                                    onChange={changeSelectedKey(index)}
-                                                   options={[
-                                                       {label: "Color", value: "color"},
-                                                       {label: "Size", value: "size"}]}
+                                                   options={
+                                                       index === 1 ? selectedKeyVariantOne.value === 'color' ? [
+                                                               {label: "Size", value: "size"}
+                                                           ] : [
+                                                               { label: "Color", value: "color"}
+                                                           ] :
+                                                           [
+                                                               { label: "Color", value: "color"},
+                                                               {label: "Size", value: "size"}
+                                                           ]
+                                                   }
                                                    required
                                                />
                                            </div>
-
-                                           {/*{*/}
-                                           {/*    index === 0 ?*/}
-                                           {/*        <p>row masuk ya {selectedKeyVariantOne.length !== 0 ?*/}
-                                           {/*            <p> { selectedKeyVariantOne.value === 'color' ? 'color' : 'size' } image show</p>*/}
-                                           {/*            : '' }</p>*/}
-                                           {/*        :*/}
-                                           {/*        <p>row masuk ya {selectedKeyVariantOne1.length !== 0 ?*/}
-                                           {/*            <p> { selectedKeyVariantOne1.value === 'color' ? 'color' : 'size' } image hide</p>*/}
-                                           {/*            : '' }</p>*/}
-                                           {/*}*/}
 
                                            {
                                                index === 0 ? selectedKeyVariantOne.length !== 0 ?
@@ -383,9 +443,9 @@ export default function AddProduct() {
                                                                                            return <div className="mr-3">
                                                                                                {
                                                                                                    imageVariant[indexImgProduct] !== undefined ? <label
-                                                                                                           htmlFor={`preview-image_${indexImgProduct}`}> <img  src={imageVariant[indexImgProduct] !== undefined ? imageVariant[indexImgProduct].objectUrl : ''} className="shadow w-full object-cover rounded h-24 border-none" alt="aaa"/> </label>
+                                                                                                           htmlFor={`group_variants[${indexImgProduct}][file]`}> <img  src={imageVariant[indexImgProduct] !== undefined ? imageVariant[indexImgProduct].objectUrl : ''} className="shadow w-full object-cover rounded h-24 border-none" alt="aaa"/> </label>
                                                                                                        : <label
-                                                                                                           htmlFor={`preview-image_${indexImgProduct}`}>
+                                                                                                           htmlFor={`group_variants[${indexImgProduct}][file]`}>
                                                                                                            <div
                                                                                                                className="box-content border-dashed border-2 border-sky-500 rounded h-24 grid place-items-center">
                                                                                                                <div className="fa fa-image"></div>
@@ -394,7 +454,7 @@ export default function AddProduct() {
                                                                                                        </label>
                                                                                                }
 
-                                                                                               <input id={`preview-image_${indexImgProduct}`} type="file" name={`${indexImgProduct}`} hidden onChange={handleChangeImageVariants} />
+                                                                                               <input id={`group_variants[${indexImgProduct}][file]`} type="file" name={`${indexImgProduct}`} hidden onChange={handleChangeImageVariants} />
 
                                                                                                <div className="flex justify-center">
                                                                                                    <div>
@@ -432,9 +492,9 @@ export default function AddProduct() {
                                                                                            return <div className="mr-3">
                                                                                                {
                                                                                                    imageVariant[indexImgProduct] !== undefined ? <label
-                                                                                                           htmlFor={`preview-image_${indexImgProduct}`}> <img  src={imageVariant[indexImgProduct] !== undefined ? imageVariant[indexImgProduct].objectUrl : ''} className="shadow w-full object-cover rounded h-24 border-none" alt="aaa"/> </label>
+                                                                                                           htmlFor={`group_variants[${indexImgProduct}][file]`}> <img  src={imageVariant[indexImgProduct] !== undefined ? imageVariant[indexImgProduct].objectUrl : ''} className="shadow w-full object-cover rounded h-24 border-none" alt="aaa"/> </label>
                                                                                                        : <label
-                                                                                                           htmlFor={`preview-image_${indexImgProduct}`}>
+                                                                                                           htmlFor={`group_variants[${indexImgProduct}][file]`}>
                                                                                                            <div
                                                                                                                className="box-content border-dashed border-2 border-sky-500 rounded h-24 grid place-items-center">
                                                                                                                <div className="fa fa-image"></div>
@@ -443,7 +503,7 @@ export default function AddProduct() {
                                                                                                        </label>
                                                                                                }
 
-                                                                                               <input id={`preview-image_${indexImgProduct}`} type="file" name={`${indexImgProduct}`} hidden onChange={handleChangeImageVariants} />
+                                                                                               <input id={`group_variants[${indexImgProduct}][file]`} type="file" name={`${indexImgProduct}`} hidden onChange={handleChangeImageVariants} />
 
                                                                                                <div className="flex justify-center">
                                                                                                    <div>
@@ -501,14 +561,14 @@ export default function AddProduct() {
                                     })}
                                 </div>
 
-                                {  selectedValueVariantOne.length > 0 ?
+                                { selectedValueVariantOne.length > 0 || selectedValueVariantTwo.length > 0 ?
                                     <div >
                                         <hr className="mt-4"/>
                                         <h6 className="text-xl font-normal leading-normal mt-3 mb-2 text-blueGray-800">
                                             Tabel Variant
                                         </h6>
                                         <div>
-                                            {listTableVariant.map((el, indexRowTable) => {
+                                            {selectedValueVariantOne.map((el, indexRowTable) => {
                                                 return <div className="flex justify-between">
                                                     <div className="flex-none">
                                                         {
@@ -519,59 +579,96 @@ export default function AddProduct() {
                                                         }
                                                         <p>{indexRowTable+1}</p>
                                                     </div>
-                                                    <div>
-                                                        {
-                                                            indexRowTable === 0 ?
-                                                                <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">Photos</p>
-                                                                :
-                                                                <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">------</p>
-                                                        }
-                                                        <img style={{width: "50px", height: "50px"}} src="https://gamefinity.id/wp-content/uploads/2021/07/Mobile-Legends-Miya-1.jpg" alt="..." className="shadow object-cover rounded border-none" />
-                                                    </div>
-                                                    { listTableVariant[indexRowTable].hasOwnProperty('color') ? 'color masih ada' : `color tidak ada diganti siz ${el.size}` }
-                                                    {/*<div className="w-24 h-24">*/}
-                                                    {/*    {*/}
-                                                    {/*        indexRowTable === 0 ?*/}
-                                                    {/*            <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">Color</p>*/}
-                                                    {/*            :*/}
-                                                    {/*            <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">-----</p>*/}
-                                                    {/*    }*/}
-                                                    {/*    <InputGroups*/}
-                                                    {/*        name={`nameVariant${el.color}_${indexRowTable}`}*/}
-                                                    {/*        defaultValue={el.color}*/}
-                                                    {/*        disabled={true}*/}
-                                                    {/*        placeholder="Color"*/}
-                                                    {/*        required*/}
-                                                    {/*    />*/}
-                                                    {/*    {*/}
-                                                    {/*        indexRowTable === 0 ?*/}
-                                                    {/*            <div hidden>*/}
-                                                    {/*                <InputGroups*/}
-                                                    {/*                    name={`group_variants[${indexRowTable}][is_default]`}*/}
-                                                    {/*                    defaultValue={1}*/}
-                                                    {/*                    disabled={true}*/}
-                                                    {/*                    hidden*/}
-                                                    {/*                    required*/}
-                                                    {/*                />*/}
-                                                    {/*            </div>*/}
-                                                    {/*            : ''*/}
-                                                    {/*    }*/}
-                                                    {/*</div>*/}
-                                                    {/*<div className="w-24 h-24">*/}
-                                                    {/*    {*/}
-                                                    {/*        indexRowTable === 0 ?*/}
-                                                    {/*            <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">Size</p>*/}
-                                                    {/*            :*/}
-                                                    {/*            <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">----</p>*/}
-                                                    {/*    }*/}
-                                                    {/*    <InputGroups*/}
-                                                    {/*        name={`nameVariant${el.size}_${indexRowTable}`}*/}
-                                                    {/*        defaultValue={el.size}*/}
-                                                    {/*        disabled={true}*/}
-                                                    {/*        placeholder="Size"*/}
-                                                    {/*        required*/}
-                                                    {/*    />*/}
-                                                    {/*</div>*/}
+                                                    {
+                                                        isImgVariant ?
+                                                            <div>
+                                                                {
+                                                                    indexRowTable === 0 ?
+                                                                        <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">Photos</p>
+                                                                        :
+                                                                        <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">------</p>
+                                                                }
+                                                                {
+                                                                    imageVariant[indexRowTable] !== undefined ?
+                                                                    <img  src={imageVariant[indexRowTable] !== undefined ? imageVariant[indexRowTable].objectUrl : ''} style={{width: "50px", height: "50px"}}  className="shadow object-cover rounded border-none" alt="aaa"/>
+                                                                        : <label>
+                                                                            <div className="box-content border-dashed border-2 border-sky-500 rounded grid place-items-center" style={{width: "50px", height: "50px"}} >
+                                                                                <i className="fa fa-image"></i>
+                                                                            </div>
+                                                                        </label>
+                                                                }
+                                                                {/*<img style={{width: "50px", height: "50px"}} src={imageVariant[indexRowTable] !== undefined ? imageVariant[indexRowTable].objectUrl : ''} alt="..." className="shadow object-cover rounded border-none" />*/}
+                                                            </div>
+                                                            : ''
+                                                    }
+
+                                                    { listTableVariant[indexRowTable].hasOwnProperty('color') && listTableVariant[indexRowTable].hasOwnProperty('size') ?
+                                                        <div className="flex justify-between">
+                                                            <div className="w-24 h-24">
+                                                                {
+                                                                    indexRowTable === 0 ?
+                                                                        <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">Color</p>
+                                                                        :
+                                                                        <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">-----</p>
+                                                                }
+                                                                <InputGroups
+                                                                    name={`nameVariant${el.color}_${indexRowTable}`}
+                                                                    defaultValue={el.color}
+                                                                    disabled={true}
+                                                                    placeholder="Color"
+                                                                    required
+                                                                />
+                                                            </div>
+                                                            <div className="w-24 h-24">
+                                                                {
+                                                                    indexRowTable === 0 ?
+                                                                        <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">Size</p>
+                                                                        :
+                                                                        <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">----</p>
+                                                                }
+                                                                <InputGroups
+                                                                    name={`nameVariant${el.size}_${indexRowTable}`}
+                                                                    defaultValue={el.size}
+                                                                    disabled={true}
+                                                                    placeholder="Size"
+                                                                    required
+                                                                />
+                                                            </div>
+                                                        </div>
+                                                        :
+                                                        listTableVariant[indexRowTable].hasOwnProperty('color') ?
+                                                            <div className="w-24 h-24">
+                                                                {
+                                                                    indexRowTable === 0 ?
+                                                                        <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">Color</p>
+                                                                        :
+                                                                        <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">-----</p>
+                                                                }
+                                                                <InputGroups
+                                                                    name={`nameVariant${el.color}_${indexRowTable}`}
+                                                                    defaultValue={el.color}
+                                                                    disabled={true}
+                                                                    placeholder="Color"
+                                                                    required
+                                                                />
+                                                            </div>
+                                                            :
+                                                            <div className="w-24 h-24">
+                                                                {
+                                                                    indexRowTable === 0 ?
+                                                                        <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">Size</p>
+                                                                        :
+                                                                        <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">----</p>
+                                                                }
+                                                                <InputGroups
+                                                                    name={`nameVariant${el.size}_${indexRowTable}`}
+                                                                    defaultValue={el.size}
+                                                                    disabled={true}
+                                                                    placeholder="Size"
+                                                                    required
+                                                                />
+                                                            </div>
+                                                    }
                                                     <div className="w-24 h-24">
                                                         {
                                                             indexRowTable === 0 ?
@@ -580,7 +677,7 @@ export default function AddProduct() {
                                                                 <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">-----</p>
                                                         }
                                                         <InputGroups
-                                                            name={`price_${indexRowTable}`}
+                                                            name={`group_variants[${indexRowTable}][price]`}
                                                             placeholder="Rp. 64.000"
                                                             required
                                                         />
@@ -593,7 +690,7 @@ export default function AddProduct() {
                                                                 <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">-----</p>
                                                         }
                                                         <InputGroups
-                                                            name={`stock_${indexRowTable}`}
+                                                            name={`group_variants[${indexRowTable}][stock]`}
                                                             placeholder="Stock"
                                                             required
                                                         />
@@ -606,7 +703,7 @@ export default function AddProduct() {
                                                                 <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">---</p>
                                                         }
                                                         <InputGroups
-                                                            name={`sku_${indexRowTable}`}
+                                                            name={`group_variants[${indexRowTable}][sku]`}
                                                             placeholder="SKU"
                                                             required
                                                         />
@@ -619,7 +716,7 @@ export default function AddProduct() {
                                                                 <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">------</p>
                                                         }
                                                         <InputGroups
-                                                            name={`weight_${indexRowTable}`}
+                                                            name={`group_variants[${indexRowTable}][weight]`}
                                                             placeholder="Weight"
                                                             required
                                                         />
@@ -629,18 +726,39 @@ export default function AddProduct() {
                                                             indexRowTable === 0 ?
                                                                 <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">Status</p>
                                                                 :
-                                                                <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">------</p>
+                                                                <p  className="text-md font-medium leading-normal mt-3 mb-3 text-blueGray-800">------</p>
                                                         }
-                                                        <SelectGroup
-                                                            name={`status_product_${indexRowTable}`}
-                                                            name={`status_product`}
-                                                            defaultValue={{label: "Active",value: 1}}
-                                                            options={[{label: "Nonactive",
-                                                                value: 0},{label: "Active",
-                                                                value: 1}]}
-                                                            required
-                                                        />
+
+                                                        <Toggle
+                                                            id='cheese-status'
+                                                            defaultChecked={false}
+                                                            name={`group_variants[${indexRowTable}][is_active]`}
+                                                            onChange={handleChange} />
+                                                        <label htmlFor='cheese-status'></label>
+                                                        {/*<SelectGroup*/}
+                                                        {/*    name={`status_product_${indexRowTable}`}*/}
+                                                        {/*    defaultValue={{label: "Active",value: 1}}*/}
+                                                        {/*    options={[{label: "Nonactive",*/}
+                                                        {/*        value: 0},{label: "Active",*/}
+                                                        {/*        value: 1}]}*/}
+                                                        {/*    required*/}
+                                                        {/*/>*/}
                                                     </div>
+                                                    {
+                                                        indexRowTable === 0 ?
+                                                            <div className="w-24 h-24">
+                                                                <div hidden>
+                                                                    <InputGroups
+                                                                        hidden
+                                                                        name={`group_variants[${indexRowTable}][is_default]`}
+                                                                        defaultValue={1}
+                                                                        disabled={true}
+                                                                        required
+                                                                    />
+                                                                </div>
+                                                            </div>
+                                                            : ''
+                                                    }
                                                 </div>
                                             })}
                                             <div className="mt-16">
@@ -692,15 +810,24 @@ export default function AddProduct() {
                                             />
                                             <SelectGroup
                                                 label="Status Product *"
-                                                name={`status_product`}
+                                                name={`group_variants[0][is_active]`}
                                                 defaultValue={{label: "Active",value: 1}}
                                                 options={[{label: "Nonactive",
                                                     value: 0},{label: "Active",
                                                     value: 1}]}
                                                 required
                                             />
+                                            <div hidden>
+                                                <InputGroups
+                                                    hidden
+                                                    name={`group_variants[0][is_default]`}
+                                                    defaultValue={1}
+                                                    disabled={true}
+                                                    required
+                                                />
+                                            </div>
                                             <InputGroups
-                                                name="weight"
+                                                name="group_variants[0][weight]"
                                                 label="Weight *"
                                                 placeholder="Weight..."
                                                 type="number"
@@ -708,7 +835,7 @@ export default function AddProduct() {
                                                 required
                                             />
                                             <InputGroups
-                                                name="stock"
+                                                name="group_variants[0][stock]"
                                                 label="Stock *"
                                                 placeholder="Stock..."
                                                 type="number"
@@ -716,7 +843,7 @@ export default function AddProduct() {
                                                 required
                                             />
                                             <InputGroups
-                                                name="sku"
+                                                name="group_variants[0][sku]"
                                                 onChange={handleChange}
                                                 label="SKU *"
                                                 placeholder="Stock Keeping Unit"
