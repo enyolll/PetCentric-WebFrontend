@@ -49,7 +49,6 @@ export default function AddProduct() {
     const [selectedKeyVariantTwo, setKeyVariantTwo] = useState([])
     const [selectedValueVariantOne, setValueVariantOne] = useState([])
     const [selectedValueVariantTwo, setValueVariantTwo] = useState([])
-    const [listTableVariant, setListTableVariant] = useState(tableData)
     const [imageVariant, setImageVariant] = useState([]);
     const [isLoading, setIsLoading] = useState([]);
 
@@ -65,6 +64,7 @@ export default function AddProduct() {
         partner_id: '',
         status_product: '',
     });
+
 
     // New fungction
     const [variantCartesian, setVariantCartesian] = useState([]);
@@ -258,6 +258,8 @@ export default function AddProduct() {
         var formData = new FormData();
         formData.append("product_category_id", '');
 
+        console.log()
+
         console.log(e)
     }
 
@@ -336,6 +338,12 @@ export default function AddProduct() {
                                         label="Category *"
                                         name="category_id"
                                         options={categoryData}
+                                        onChange={option => {
+                                            setSelectData({
+                                                ...selectData,
+                                                product_category_id: option.value
+                                            })
+                                        }}
                                         required
                                     />
                                 </div>
@@ -351,6 +359,12 @@ export default function AddProduct() {
                                         options={[
                                             {label: "New", value: "new"},
                                             {label: "Secondhand", value: "secondhand"}]}
+                                        onChange={option => {
+                                            setSelectData({
+                                                ...selectData,
+                                                condition: option.value
+                                            })
+                                        }}
                                         required
                                     />
                                     <TextareaGroup
@@ -594,9 +608,10 @@ export default function AddProduct() {
                                                                     <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">-----</p>
                                                             }
                                                             <InputGroups
-                                                                name={`nameVariant${el.value}_${indexRowTable}`}
+                                                                name={`group_variants[${indexRowTable}][attribute1]`}
                                                                 defaultValue={el.value}
                                                                 disabled={true}
+                                                                onChange={handleChange}
                                                                 placeholder="Variant 1"
                                                                 required
                                                             />
@@ -614,6 +629,7 @@ export default function AddProduct() {
                                                         <InputGroups
                                                             name={`group_variants[${indexRowTable}][price]`}
                                                             placeholder="Rp. 64.000"
+                                                            onChange={handleChange}
                                                             required
                                                         />
                                                     </div>
@@ -627,6 +643,7 @@ export default function AddProduct() {
                                                         <InputGroups
                                                             name={`group_variants[${indexRowTable}][stock]`}
                                                             placeholder="Stock"
+                                                            onChange={handleChange}
                                                             required
                                                         />
                                                     </div>
@@ -640,6 +657,7 @@ export default function AddProduct() {
                                                         <InputGroups
                                                             name={`group_variants[${indexRowTable}][sku]`}
                                                             placeholder="SKU"
+                                                            onChange={handleChange}
                                                             required
                                                         />
                                                     </div>
@@ -653,6 +671,7 @@ export default function AddProduct() {
                                                         <InputGroups
                                                             name={`group_variants[${indexRowTable}][weight]`}
                                                             placeholder="Weight"
+                                                            onChange={handleChange}
                                                             required
                                                         />
                                                     </div>
@@ -666,32 +685,24 @@ export default function AddProduct() {
 
                                                         <Toggle
                                                             id='cheese-status'
-                                                            defaultChecked={false}
+                                                            defaultChecked={`${dataState}.group_variants[${indexRowTable}][is_active]`}
                                                             name={`group_variants[${indexRowTable}][is_active]`}
-                                                            onChange={handleChange} />
+                                                            onChange={handleChange}
+                                                        />
                                                         <label htmlFor='cheese-status'></label>
-                                                        {/*<SelectGroup*/}
-                                                        {/*    name={`status_product_${indexRowTable}`}*/}
-                                                        {/*    defaultValue={{label: "Active",value: 1}}*/}
-                                                        {/*    options={[{label: "Nonactive",*/}
-                                                        {/*        value: 0},{label: "Active",*/}
-                                                        {/*        value: 1}]}*/}
-                                                        {/*    required*/}
-                                                        {/*/>*/}
                                                     </div>
                                                     {
                                                         indexRowTable === 0 ?
-                                                            <div className="w-24 h-24">
                                                                 <div hidden>
                                                                     <InputGroups
                                                                         hidden
                                                                         name={`group_variants[${indexRowTable}][is_default]`}
-                                                                        defaultValue={1}
+                                                                        defaultValue={0}
+                                                                        onChange={handleChange}
                                                                         disabled={true}
                                                                         required
                                                                     />
                                                                 </div>
-                                                            </div>
                                                             : ''
                                                     }
                                                 </div>
@@ -701,7 +712,8 @@ export default function AddProduct() {
                                                     label="Min Order *"
                                                     name="min_order"
                                                     defaultValue={1}
-                                                    placeholder="Doctor Name"
+                                                    onChange={handleChange}
+                                                    placeholder="Min Order"
                                                     required
                                                 />
                                             </div>
@@ -761,7 +773,7 @@ export default function AddProduct() {
                                                                         <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">-----</p>
                                                                 }
                                                                 <InputGroups
-                                                                    name={`nameVariant${el.value1}_${indexRowTable}`}
+                                                                    name={`group_variants[${indexRowTable}][attribute1]`}
                                                                     defaultValue={el.value1}
                                                                     disabled={true}
                                                                     placeholder="Variant 1"
@@ -779,7 +791,7 @@ export default function AddProduct() {
                                                                         <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">-----</p>
                                                                 }
                                                                 <InputGroups
-                                                                    name={`nameVariant${el.value2}_${indexRowTable}`}
+                                                                    name={`group_variants[${indexRowTable}][attribute2]`}
                                                                     defaultValue={el.value2}
                                                                     disabled={true}
                                                                     placeholder="Variant 2"
@@ -798,6 +810,7 @@ export default function AddProduct() {
                                                             }
                                                             <InputGroups
                                                                 name={`group_variants[${indexRowTable}][price]`}
+                                                                onChange={handleChange}
                                                                 placeholder="Rp. 64.000"
                                                                 required
                                                             />
@@ -812,6 +825,7 @@ export default function AddProduct() {
                                                             <InputGroups
                                                                 name={`group_variants[${indexRowTable}][stock]`}
                                                                 placeholder="Stock"
+                                                                onChange={handleChange}
                                                                 required
                                                             />
                                                         </div>
@@ -825,6 +839,7 @@ export default function AddProduct() {
                                                             <InputGroups
                                                                 name={`group_variants[${indexRowTable}][sku]`}
                                                                 placeholder="SKU"
+                                                                onChange={handleChange}
                                                                 required
                                                             />
                                                         </div>
@@ -838,6 +853,7 @@ export default function AddProduct() {
                                                             <InputGroups
                                                                 name={`group_variants[${indexRowTable}][weight]`}
                                                                 placeholder="Weight"
+                                                                onChange={handleChange}
                                                                 required
                                                             />
                                                         </div>
@@ -851,32 +867,24 @@ export default function AddProduct() {
 
                                                             <Toggle
                                                                 id='cheese-status'
-                                                                defaultChecked={false}
+                                                                defaultChecked={true}
                                                                 name={`group_variants[${indexRowTable}][is_active]`}
-                                                                onChange={handleChange} />
+                                                                onChange={handleChange}
+                                                            />
                                                             <label htmlFor='cheese-status'></label>
-                                                            {/*<SelectGroup*/}
-                                                            {/*    name={`status_product_${indexRowTable}`}*/}
-                                                            {/*    defaultValue={{label: "Active",value: 1}}*/}
-                                                            {/*    options={[{label: "Nonactive",*/}
-                                                            {/*        value: 0},{label: "Active",*/}
-                                                            {/*        value: 1}]}*/}
-                                                            {/*    required*/}
-                                                            {/*/>*/}
                                                         </div>
                                                         {
                                                             indexRowTable === 0 ?
-                                                                <div className="w-24 h-24">
                                                                     <div hidden>
                                                                         <InputGroups
                                                                             hidden
                                                                             name={`group_variants[${indexRowTable}][is_default]`}
-                                                                            defaultValue={1}
+                                                                            defaultValue={0}
+                                                                            onChange={handleChange}
                                                                             disabled={true}
                                                                             required
                                                                         />
                                                                     </div>
-                                                                </div>
                                                                 : ''
                                                         }
                                                     </div>
@@ -886,7 +894,8 @@ export default function AddProduct() {
                                                         label="Min Order *"
                                                         name="min_order"
                                                         defaultValue={1}
-                                                        placeholder="Doctor Name"
+                                                        onChange={handleChange}
+                                                        placeholder="Min Order"
                                                         required
                                                     />
                                                 </div>
@@ -906,8 +915,9 @@ export default function AddProduct() {
                                             <InputGroups
                                                 label="Min Order *"
                                                 name="min_order"
+                                                defaultValue={1}
                                                 onChange={handleChange}
-                                                placeholder="Doctor Name"
+                                                placeholder="Min Order"
                                                 required
                                             />
                                             <InputGroups
@@ -928,6 +938,12 @@ export default function AddProduct() {
                                                 label="Partner ID *"
                                                 options={partnerData}
                                                 name={`partner_id`}
+                                                onChange={option => {
+                                                    setSelectData({
+                                                        ...selectData,
+                                                        partner_id: option.value
+                                                    })
+                                                }}
                                                 required
                                             />
                                             <SelectGroup
@@ -937,13 +953,20 @@ export default function AddProduct() {
                                                 options={[{label: "Nonactive",
                                                     value: 0},{label: "Active",
                                                     value: 1}]}
+                                                onChange={option => {
+                                                    setSelectData({
+                                                        ...selectData,
+                                                        status_product : option.value
+                                                    })
+                                                }}
                                                 required
                                             />
                                             <div hidden>
                                                 <InputGroups
                                                     hidden
                                                     name={`group_variants[0][is_default]`}
-                                                    defaultValue={1}
+                                                    defaultValue={0}
+                                                    onChange={handleChange}
                                                     disabled={true}
                                                     required
                                                 />
