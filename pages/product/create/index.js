@@ -6,9 +6,6 @@ import router from "next/router";
 import InputGroups from "components/Input/InputGroup";
 import SelectGroup from "components/Input/SelectGroup";
 import swal from 'sweetalert'
-import { MultiSelect } from "react-multi-select-component"
-import Toggle from 'react-toggle'
-import "react-toggle/style.css"
 import TextareaGroup from "../../../components/Input/TextareaGroup";
 
 
@@ -255,6 +252,7 @@ export default function AddProduct() {
 
     const handleSubmit = async e => {
         e.preventDefault()
+        setIsLoading(true)
 
         var formData = new FormData()
         formData.append("title", dataState.title)
@@ -330,10 +328,7 @@ export default function AddProduct() {
            })
        }
 
-
-        // console.log('aa', )
-
-        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/partner`,{
+        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/product`,{
             method: 'POST',
             body: formData,
             headers: HEADER,
@@ -341,12 +336,14 @@ export default function AddProduct() {
             .then(res => res.json())
             .then(res => {
                 if(res.code === 200){
-                    updateServiceData()
-                    console.log('success')
-                    setModalCreateIsOpen(false)
+                    swal("Poof! Product data successfully saved!", {
+                        icon: "success",
+                    });
+                    router.push('/product')
                 }else{
-                    document?.querySelector('div[type=modal]')?.scrollIntoView({behavior: "smooth"})// window.scroll(0,0)
-                    setError(res.msg)
+                    swal("Oops! " + res.msg, {
+                        icon: "warning",
+                    });
                     if(res.code === 401){
                         router.push('/auth/login')
                     }
@@ -355,8 +352,6 @@ export default function AddProduct() {
             .finally(() => {
                 setIsLoading(false)
             })
-
-        console.log('two', e)
     }
 
     return (
@@ -459,6 +454,18 @@ export default function AddProduct() {
                                             setSelectData({
                                                 ...selectData,
                                                 condition: option.value
+                                            })
+                                        }}
+                                        required
+                                    />
+                                    <SelectGroup
+                                        label="Partner ID *"
+                                        options={partnerData}
+                                        name={`partner_id`}
+                                        onChange={option => {
+                                            setSelectData({
+                                                ...selectData,
+                                                partner_id: option.value
                                             })
                                         }}
                                         required
@@ -1024,18 +1031,6 @@ export default function AddProduct() {
                                             Manage Product
                                         </h6>
                                         <div>
-                                            <SelectGroup
-                                                label="Partner ID *"
-                                                options={partnerData}
-                                                name={`partner_id`}
-                                                onChange={option => {
-                                                    setSelectData({
-                                                        ...selectData,
-                                                        partner_id: option.value
-                                                    })
-                                                }}
-                                                required
-                                            />
                                             <SelectGroup
                                                 label="Status Product *"
                                                 name={`group_variants[0][is_active]`}
