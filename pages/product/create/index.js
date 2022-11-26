@@ -30,6 +30,11 @@ const sizeOptions = [
     { label: "45", value: "45" },
 ];
 
+const optionStatus = [
+    { label: "Active", value: '1'},
+    { label: "InActive", value: '0'},
+];
+
 
 export default function AddProduct() {
     const color = "light"
@@ -67,6 +72,7 @@ export default function AddProduct() {
     const [variantNonCartesian, setNonVariantCartesian] = useState([]);
     const [showTableCartesian, setShowTableCartesian] = useState(false);
     const [showTableNonCartesian, setShowNonTableCartesian] = useState(false);
+    const [toggle, setToggle] = useState(false);
 
     useEffect(() => {
         fetchPartners()
@@ -243,22 +249,87 @@ export default function AddProduct() {
         setDataState({...dataState, [name]: value})
     }
 
-    const handleSelect = (e) => {
-        const {name, value} = e.target
-        setSelectData({...dataState, [name]: value})
+    const handleToggle =  index => e => {
+        setToggle({...toggle, [index]: e.value})
     }
 
     const handleSubmit = async e => {
         e.preventDefault()
 
-        var formData = new FormData();
-        formData.append("product_category_id", '');
-        formData.append("variants[0]=", selectedKeyVariantOne.value === undefined ? '' : selectedKeyVariantOne.value);
-        formData.append("variants[1]=", selectedKeyVariantTwo.value === undefined ? '' : selectedKeyVariantTwo.value);
-        imageList.map((value, index) => {
-            console.log( imageProduct[index].file)
-            formData.append(`group_images[${index}][file]`, imageProduct[index].file);
+        var formData = new FormData()
+        formData.append("title", dataState.title)
+        formData.append("description", dataState.description)
+        formData.append("product_category_id", selectData.product_category_id)
+        if (selectedKeyVariantOne.length !== 0) {
+            formData.append("variants[0]", selectedKeyVariantOne.value === undefined ? '' : selectedKeyVariantOne.value)
+        }
+        if (selectedKeyVariantTwo.length !== 0) {
+            formData.append("variants[1]", selectedKeyVariantTwo.value === undefined ? '' : selectedKeyVariantTwo.value)
+        }
+        formData.append("detail[0][key]", 'Condition')
+        formData.append("detail[0][value]", selectData.condition)
+        formData.append("detail[1][key]", 'Minimum Order')
+        formData.append("detail[1][value]", dataState.min_order)
+        formData.append("partner_id", selectData.partner_id)
+        formData.append("group_images[0][is_default]", 1)
+        // Separator ==============================================
+        // Image Product
+        if (imageList.length !== 0) {
+            imageList.map((value, index) => {
+                formData.append(`group_images[${index}][file]`, imageProduct[index].file);
+            })
+        } else {
+            formData.append(`group_images[0][file]`, '');
+        }
+        // Separator ==============================================
+        selectedValueVariantOne.map((element, index) => {
+            formData.append(`group_variants[${index}][attribute1]`, element.value);
         })
+        selectedValueVariantTwo.map((element, index) => {
+            formData.append(`group_variants[${index}][attribute2]`, element.value);
+        })
+        if(listVariants.length === 0) {
+            formData.append("group_variants[0][sku]", dataState.sku_single)
+            formData.append("group_variants[0][price]", dataState.price)
+            formData.append("group_variants[0][stock]", dataState.stock_single)
+            formData.append("group_variants[0][weight]", dataState.weight_single)
+            formData.append("group_variants[0][is_default]", 0)
+            formData.append("group_variants[0][is_active]", selectData.status_product)
+        }
+
+        if(showTableCartesian) {
+            variantCartesian.map((element, index) => {
+                index === 0 ?
+                    formData.append(`group_variants[0][is_default]`, '0')
+                    :
+                    ''
+                formData.append(`group_variants[${index}][sku]`, dataState[`sku_${index}`])
+                formData.append(`group_variants[${index}][price]`, dataState[`price_${index}`])
+                formData.append(`group_variants[${index}][stock]`, dataState[`stock_${index}`])
+                formData.append(`group_variants[${index}][weight]`, dataState[`weight_${index}`])
+                formData.append(`group_variants[${index}][is_active]`, toggle[index])
+            })
+        } else {
+            variantNonCartesian.map((element, index) => {
+                index === 0 ?
+                    formData.append(`group_variants[0][is_default]`, '0')
+                    :
+                    ''
+                formData.append(`group_variants[${index}][sku]`, dataState[`sku_${index}`])
+                formData.append(`group_variants[${index}][price]`, dataState[`price_${index}`])
+                formData.append(`group_variants[${index}][stock]`, dataState[`stock_${index}`])
+                formData.append(`group_variants[${index}][weight]`, dataState[`weight_${index}`])
+                formData.append(`group_variants[${index}][is_active]`, toggle[index])
+            })
+        }
+
+        // Image Variants
+       if(imageVariant.length !== 0) {
+           selectedValueVariantOne.map((value, index) => {
+               formData.append(`group_images[${index}][file]`, imageVariant[index].file);
+           })
+       }
+
 
         // console.log('aa', )
 
@@ -285,7 +356,7 @@ export default function AddProduct() {
                 setIsLoading(false)
             })
 
-        console.log('two', formData)
+        console.log('two', e)
     }
 
     return (
@@ -633,7 +704,7 @@ export default function AddProduct() {
                                                                     <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">-----</p>
                                                             }
                                                             <InputGroups
-                                                                name={`group_variants[${indexRowTable}][attribute1]`}
+                                                                name={`variant1_${indexRowTable}`}
                                                                 defaultValue={el.value}
                                                                 disabled={true}
                                                                 onChange={handleChange}
@@ -652,7 +723,7 @@ export default function AddProduct() {
                                                                 <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">-----</p>
                                                         }
                                                         <InputGroups
-                                                            name={`group_variants[${indexRowTable}][price]`}
+                                                            name={`price_${indexRowTable}`}
                                                             placeholder="Rp. 64.000"
                                                             onChange={handleChange}
                                                             required
@@ -666,7 +737,7 @@ export default function AddProduct() {
                                                                 <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">-----</p>
                                                         }
                                                         <InputGroups
-                                                            name={`group_variants[${indexRowTable}][stock]`}
+                                                            name={`stock_${indexRowTable}`}
                                                             placeholder="Stock"
                                                             onChange={handleChange}
                                                             required
@@ -680,7 +751,7 @@ export default function AddProduct() {
                                                                 <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">---</p>
                                                         }
                                                         <InputGroups
-                                                            name={`group_variants[${indexRowTable}][sku]`}
+                                                            name={`sku_${indexRowTable}`}
                                                             placeholder="SKU"
                                                             onChange={handleChange}
                                                             required
@@ -694,7 +765,7 @@ export default function AddProduct() {
                                                                 <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">------</p>
                                                         }
                                                         <InputGroups
-                                                            name={`group_variants[${indexRowTable}][weight]`}
+                                                            name={`weight_${indexRowTable}`}
                                                             placeholder="Weight"
                                                             onChange={handleChange}
                                                             required
@@ -708,23 +779,22 @@ export default function AddProduct() {
                                                                 <p  className="text-md font-medium leading-normal mt-3 mb-3 text-blueGray-800">------</p>
                                                         }
 
-                                                        <Toggle
-                                                            id='cheese-status'
-                                                            defaultChecked={`${dataState}.group_variants[${indexRowTable}][is_active]`}
-                                                            name={`group_variants[${indexRowTable}][is_active]`}
-                                                            onChange={handleChange}
+                                                        <SelectGroup
+                                                            options={optionStatus}
+                                                            name={`status`}
+                                                            onChange={handleToggle(indexRowTable)}
+                                                            required
                                                         />
-                                                        <label htmlFor='cheese-status'></label>
+
                                                     </div>
                                                     {
                                                         indexRowTable === 0 ?
                                                                 <div hidden>
                                                                     <InputGroups
                                                                         hidden
-                                                                        name={`group_variants[${indexRowTable}][is_default]`}
+                                                                        name={`is_default_${indexRowTable}`}
                                                                         defaultValue={0}
                                                                         onChange={handleChange}
-                                                                        disabled={true}
                                                                         required
                                                                     />
                                                                 </div>
@@ -736,7 +806,6 @@ export default function AddProduct() {
                                                 <InputGroups
                                                     label="Min Order *"
                                                     name="min_order"
-                                                    defaultValue={1}
                                                     onChange={handleChange}
                                                     placeholder="Min Order"
                                                     required
@@ -798,7 +867,7 @@ export default function AddProduct() {
                                                                         <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">-----</p>
                                                                 }
                                                                 <InputGroups
-                                                                    name={`group_variants[${indexRowTable}][attribute1]`}
+                                                                    name={`variant1_${indexRowTable}`}
                                                                     defaultValue={el.value1}
                                                                     disabled={true}
                                                                     placeholder="Variant 1"
@@ -816,7 +885,7 @@ export default function AddProduct() {
                                                                         <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">-----</p>
                                                                 }
                                                                 <InputGroups
-                                                                    name={`group_variants[${indexRowTable}][attribute2]`}
+                                                                    name={`variant2_${indexRowTable}`}
                                                                     defaultValue={el.value2}
                                                                     disabled={true}
                                                                     placeholder="Variant 2"
@@ -834,7 +903,7 @@ export default function AddProduct() {
                                                                     <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">-----</p>
                                                             }
                                                             <InputGroups
-                                                                name={`group_variants[${indexRowTable}][price]`}
+                                                                name={`price_${indexRowTable}`}
                                                                 onChange={handleChange}
                                                                 placeholder="Rp. 64.000"
                                                                 required
@@ -848,7 +917,7 @@ export default function AddProduct() {
                                                                     <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">-----</p>
                                                             }
                                                             <InputGroups
-                                                                name={`group_variants[${indexRowTable}][stock]`}
+                                                                name={`stock_${indexRowTable}`}
                                                                 placeholder="Stock"
                                                                 onChange={handleChange}
                                                                 required
@@ -862,7 +931,7 @@ export default function AddProduct() {
                                                                     <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">---</p>
                                                             }
                                                             <InputGroups
-                                                                name={`group_variants[${indexRowTable}][sku]`}
+                                                                name={`sku_${indexRowTable}`}
                                                                 placeholder="SKU"
                                                                 onChange={handleChange}
                                                                 required
@@ -876,7 +945,7 @@ export default function AddProduct() {
                                                                     <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">------</p>
                                                             }
                                                             <InputGroups
-                                                                name={`group_variants[${indexRowTable}][weight]`}
+                                                                name={`weight_${indexRowTable}`}
                                                                 placeholder="Weight"
                                                                 onChange={handleChange}
                                                                 required
@@ -890,23 +959,21 @@ export default function AddProduct() {
                                                                     <p  className="text-md font-medium leading-normal mt-3 mb-3 text-blueGray-800">------</p>
                                                             }
 
-                                                            <Toggle
-                                                                id='cheese-status'
-                                                                defaultChecked={true}
-                                                                name={`group_variants[${indexRowTable}][is_active]`}
-                                                                onChange={handleChange}
+                                                            <SelectGroup
+                                                                options={optionStatus}
+                                                                name={`status`}
+                                                                onChange={handleToggle(indexRowTable)}
+                                                                required
                                                             />
-                                                            <label htmlFor='cheese-status'></label>
                                                         </div>
                                                         {
                                                             indexRowTable === 0 ?
                                                                     <div hidden>
                                                                         <InputGroups
                                                                             hidden
-                                                                            name={`group_variants[${indexRowTable}][is_default]`}
+                                                                            name={`is_default_${indexRowTable}`}
                                                                             defaultValue={0}
                                                                             onChange={handleChange}
-                                                                            disabled={true}
                                                                             required
                                                                         />
                                                                     </div>
@@ -918,7 +985,6 @@ export default function AddProduct() {
                                                     <InputGroups
                                                         label="Min Order *"
                                                         name="min_order"
-                                                        defaultValue={1}
                                                         onChange={handleChange}
                                                         placeholder="Min Order"
                                                         required
@@ -931,7 +997,7 @@ export default function AddProduct() {
                                 }
                             </div>
                             {
-                                !isTableVariant  ? <div>
+                                listVariants.length === 0  ? <div>
                                     <div className="p-4 pb-6 bg-white shadow-md rounded mt-6">
                                         <h6 className="text-xl font-normal leading-normal mt-0 mb-2 text-blueGray-800">
                                             Product Price
@@ -940,7 +1006,6 @@ export default function AddProduct() {
                                             <InputGroups
                                                 label="Min Order *"
                                                 name="min_order"
-                                                defaultValue={1}
                                                 onChange={handleChange}
                                                 placeholder="Min Order"
                                                 required
@@ -989,7 +1054,7 @@ export default function AddProduct() {
                                             <div hidden>
                                                 <InputGroups
                                                     hidden
-                                                    name={`group_variants[0][is_default]`}
+                                                    name="is_default_single"
                                                     defaultValue={0}
                                                     onChange={handleChange}
                                                     disabled={true}
@@ -997,7 +1062,7 @@ export default function AddProduct() {
                                                 />
                                             </div>
                                             <InputGroups
-                                                name="group_variants[0][weight]"
+                                                name="weight_single"
                                                 label="Weight *"
                                                 placeholder="Weight..."
                                                 type="number"
@@ -1005,7 +1070,7 @@ export default function AddProduct() {
                                                 required
                                             />
                                             <InputGroups
-                                                name="group_variants[0][stock]"
+                                                name="stock_single"
                                                 label="Stock *"
                                                 placeholder="Stock..."
                                                 type="number"
@@ -1013,7 +1078,7 @@ export default function AddProduct() {
                                                 required
                                             />
                                             <InputGroups
-                                                name="group_variants[0][sku]"
+                                                name="sku_single"
                                                 onChange={handleChange}
                                                 label="SKU *"
                                                 placeholder="Stock Keeping Unit"
@@ -1034,5 +1099,6 @@ export default function AddProduct() {
         </>
     );
 }
+
 
 AddProduct.layout = Admin;
