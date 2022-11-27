@@ -80,7 +80,6 @@ export default function AddProduct() {
     // Array Carterius
     useEffect(() => {
         if (listVariants.length === 2){
-            //  cartesian
             const result = productCartesian(selectedValueVariantOne, selectedValueVariantTwo)
             setVariantCartesian(result)
         } else {
@@ -93,7 +92,8 @@ export default function AddProduct() {
         selectedValueVariantOne,
         selectedValueVariantTwo,
         selectedKeyVariantOne,
-        selectedKeyVariantTwo
+        selectedKeyVariantTwo,
+        imageVariant
     ]);
 
 
@@ -148,13 +148,15 @@ export default function AddProduct() {
     const addImageVariant = () => {
         setImgVariant(!isImgVariant)
         setImageVariant([])
+        const result = productCartesian(selectedValueVariantOne, selectedValueVariantTwo)
     }
 
     const addVariants = () => {
         if(listVariants.length < 2){
-            setListVariants(current => [...current, ''])
             setNonVariantCartesian([])
             setVariantCartesian([])
+            setKeyVariantTwo([])
+            setListVariants(current => [...current, ''])
         }
         setVariantCartesian([])
     }
@@ -163,7 +165,7 @@ export default function AddProduct() {
         const arrayCartesian = []
         arrayOne.map((element, index) => {
             arrayTwo.map((elemetj, indexj) => {
-                arrayCartesian.push({value1: arrayOne[index].value, value2: arrayTwo[indexj].value})
+                arrayCartesian.push({value1: arrayOne[index].value, image: imageVariant[index] ?? '', value2: arrayTwo[indexj].value})
             })
         })
         return arrayCartesian
@@ -172,7 +174,7 @@ export default function AddProduct() {
     const nonProductCartesian = (arrayOne) => {
         const arrayNonCartesian = []
         arrayOne.map((element, index) => {
-            arrayNonCartesian.push({value: arrayOne[index].value,})
+            arrayNonCartesian.push({value: arrayOne[index].value, image: imageVariant[index] ?? '',})
         })
         return arrayNonCartesian
     }
@@ -184,13 +186,14 @@ export default function AddProduct() {
             setListVariants([])
             setImageVariant([])
             setKeyVariantOne([])
-            setKeyVariantTwo([])
             setValueVariantOne([])
             setVariantCartesian([])
             setNonVariantCartesian([])
             setShowTableCartesian(false)
             setShowNonTableCartesian(false)
         } else {
+            setKeyVariantTwo([])
+            setValueVariantTwo([])
             setVariantCartesian([])
             setNonVariantCartesian([])
             setShowTableCartesian(false)
@@ -223,13 +226,13 @@ export default function AddProduct() {
 
     const changeSelectedKey = (index) => (e) => {
         if (index === 0) {
-            setKeyVariantOne(e);
+            setKeyVariantOne(e)
             setShowNonTableCartesian(true)
             setShowTableCartesian(false)
         } else {
+            setKeyVariantTwo(e);
             setShowNonTableCartesian(false)
             setShowTableCartesian(true)
-            setKeyVariantTwo(e);
         }
     }
 
@@ -269,64 +272,61 @@ export default function AddProduct() {
         formData.append("detail[1][key]", 'Minimum Order')
         formData.append("detail[1][value]", dataState.min_order)
         formData.append("partner_id", selectData.partner_id)
-        formData.append("group_images[0][is_default]", 1)
         // Separator ==============================================
-        // Image Product
         if (imageList.length !== 0) {
             imageList.map((value, index) => {
-                formData.append(`group_images[${index}][file]`, imageProduct[index].file);
+                if (imageProduct[index]?.file) {
+                    formData.append(`group_images[${index}][file]`, imageProduct[index]?.file ?? '');
+                    formData.append(`group_images[${index}][is_default]`, index === 0 ? 1 : 0);
+                }
             })
         } else {
             formData.append(`group_images[0][file]`, '');
         }
+
         // Separator ==============================================
-        selectedValueVariantOne.map((element, index) => {
-            formData.append(`group_variants[${index}][attribute1]`, element.value);
-        })
-        selectedValueVariantTwo.map((element, index) => {
-            formData.append(`group_variants[${index}][attribute2]`, element.value);
-        })
+        if (showTableCartesian) {
+            variantCartesian.map((element, index) => {
+                formData.append(`group_variants[${index}][attribute1]`, element.value1);
+                formData.append(`group_variants[${index}][attribute2]`, element.value2);
+                formData.append(`group_variants[${index}][file]`, element.image.file);
+            })
+        } else {
+            variantNonCartesian.map((element, index) => {
+                formData.append(`group_variants[${index}][attribute1]`, element.value);
+                formData.append(`group_variants[${index}][attribute2]`, '');
+                formData.append(`group_variants[${index}][file]`, element.image.file);
+            })
+        }
+
         if(listVariants.length === 0) {
             formData.append("group_variants[0][sku]", dataState.sku_single)
             formData.append("group_variants[0][price]", dataState.price)
             formData.append("group_variants[0][stock]", dataState.stock_single)
             formData.append("group_variants[0][weight]", dataState.weight_single)
-            formData.append("group_variants[0][is_default]", 0)
-            formData.append("group_variants[0][is_active]", selectData.status_product)
+            formData.append("group_variants[0][is_default]", 1)
+            formData.append(`group_variants[0][is_active]`, 1)
         }
 
         if(showTableCartesian) {
             variantCartesian.map((element, index) => {
-                index === 0 ?
-                    formData.append(`group_variants[0][is_default]`, '0')
-                    :
-                    ''
                 formData.append(`group_variants[${index}][sku]`, dataState[`sku_${index}`])
                 formData.append(`group_variants[${index}][price]`, dataState[`price_${index}`])
                 formData.append(`group_variants[${index}][stock]`, dataState[`stock_${index}`])
                 formData.append(`group_variants[${index}][weight]`, dataState[`weight_${index}`])
                 formData.append(`group_variants[${index}][is_active]`, toggle[index])
+                formData.append(`group_variants[${index}][is_default]`, index === 0 ? 1 : 0)
             })
         } else {
             variantNonCartesian.map((element, index) => {
-                index === 0 ?
-                    formData.append(`group_variants[0][is_default]`, '0')
-                    :
-                    ''
                 formData.append(`group_variants[${index}][sku]`, dataState[`sku_${index}`])
                 formData.append(`group_variants[${index}][price]`, dataState[`price_${index}`])
                 formData.append(`group_variants[${index}][stock]`, dataState[`stock_${index}`])
                 formData.append(`group_variants[${index}][weight]`, dataState[`weight_${index}`])
                 formData.append(`group_variants[${index}][is_active]`, toggle[index])
+                formData.append(`group_variants[${index}][is_default]`, index === 0 ? 1 : 0)
             })
         }
-
-        // Image Variants
-       if(imageVariant.length !== 0) {
-           selectedValueVariantOne.map((value, index) => {
-               formData.append(`group_images[${index}][file]`, imageVariant[index].file);
-           })
-       }
 
         const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/product`,{
             method: 'POST',
@@ -339,7 +339,7 @@ export default function AddProduct() {
                     swal("Poof! Product data successfully saved!", {
                         icon: "success",
                     });
-                    router.push('/product')
+                    // router.push('/product')
                 }else{
                     swal("Oops! " + res.msg, {
                         icon: "warning",
@@ -459,7 +459,7 @@ export default function AddProduct() {
                                         required
                                     />
                                     <SelectGroup
-                                        label="Partner ID *"
+                                        label="Partner*"
                                         options={partnerData}
                                         name={`partner_id`}
                                         onChange={option => {
@@ -689,15 +689,14 @@ export default function AddProduct() {
                                                                         <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">------</p>
                                                                 }
                                                                 {
-                                                                    imageVariant[indexRowTable] !== undefined ?
-                                                                        <img  src={imageVariant[indexRowTable] !== undefined ? imageVariant[indexRowTable].objectUrl : ''} style={{width: "50px", height: "50px"}}  className="shadow object-cover rounded border-none" alt="aaa"/>
+                                                                    el.image !== '' ?
+                                                                        <img  src={el.image.objectUrl} style={{width: "50px", height: "50px"}}  className="shadow object-cover rounded border-none" alt="aaa"/>
                                                                         : <label>
                                                                             <div className="box-content border-dashed border-2 border-sky-500 rounded grid place-items-center" style={{width: "50px", height: "50px"}} >
                                                                                 <i className="fa fa-image"></i>
                                                                             </div>
                                                                         </label>
                                                                 }
-                                                                {/*<img style={{width: "50px", height: "50px"}} src={imageVariant[indexRowTable] !== undefined ? imageVariant[indexRowTable].objectUrl : ''} alt="..." className="shadow object-cover rounded border-none" />*/}
                                                             </div>
                                                             : ''
                                                     }
@@ -794,19 +793,6 @@ export default function AddProduct() {
                                                         />
 
                                                     </div>
-                                                    {
-                                                        indexRowTable === 0 ?
-                                                                <div hidden>
-                                                                    <InputGroups
-                                                                        hidden
-                                                                        name={`is_default_${indexRowTable}`}
-                                                                        defaultValue={0}
-                                                                        onChange={handleChange}
-                                                                        required
-                                                                    />
-                                                                </div>
-                                                            : ''
-                                                    }
                                                 </div>
                                             })}
                                             <div className="mt-16">
@@ -852,15 +838,14 @@ export default function AddProduct() {
                                                                             <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">------</p>
                                                                     }
                                                                     {
-                                                                        imageVariant[indexRowTable] !== undefined ?
-                                                                            <img  src={imageVariant[indexRowTable] !== undefined ? imageVariant[indexRowTable].objectUrl : ''} style={{width: "50px", height: "50px"}}  className="shadow object-cover rounded border-none" alt="aaa"/>
+                                                                        el.image !== '' ?
+                                                                            <img  src={el.image.objectUrl} style={{width: "50px", height: "50px"}}  className="shadow object-cover rounded border-none" alt="aaa"/>
                                                                             : <label>
                                                                                 <div className="box-content border-dashed border-2 border-sky-500 rounded grid place-items-center" style={{width: "50px", height: "50px"}} >
                                                                                     <i className="fa fa-image"></i>
                                                                                 </div>
                                                                             </label>
                                                                     }
-                                                                    {/*<img style={{width: "50px", height: "50px"}} src={imageVariant[indexRowTable] !== undefined ? imageVariant[indexRowTable].objectUrl : ''} alt="..." className="shadow object-cover rounded border-none" />*/}
                                                                 </div>
                                                                 : ''
                                                         }
@@ -973,19 +958,6 @@ export default function AddProduct() {
                                                                 required
                                                             />
                                                         </div>
-                                                        {
-                                                            indexRowTable === 0 ?
-                                                                    <div hidden>
-                                                                        <InputGroups
-                                                                            hidden
-                                                                            name={`is_default_${indexRowTable}`}
-                                                                            defaultValue={0}
-                                                                            onChange={handleChange}
-                                                                            required
-                                                                        />
-                                                                    </div>
-                                                                : ''
-                                                        }
                                                     </div>
                                                 })}
                                                 <div className="mt-16">
@@ -1031,21 +1003,21 @@ export default function AddProduct() {
                                             Manage Product
                                         </h6>
                                         <div>
-                                            <SelectGroup
-                                                label="Status Product *"
-                                                name={`group_variants[0][is_active]`}
-                                                defaultValue={{label: "Active",value: 1}}
-                                                options={[{label: "Nonactive",
-                                                    value: 0},{label: "Active",
-                                                    value: 1}]}
-                                                onChange={option => {
-                                                    setSelectData({
-                                                        ...selectData,
-                                                        status_product : option.value
-                                                    })
-                                                }}
-                                                required
-                                            />
+                                            {/*<SelectGroup*/}
+                                            {/*    label="Status Product *"*/}
+                                            {/*    name={`group_variants[0][is_active]`}*/}
+                                            {/*    defaultValue={{label: "Active",value: 1}}*/}
+                                            {/*    options={[{label: "Nonactive",*/}
+                                            {/*        value: 0},{label: "Active",*/}
+                                            {/*        value: 1}]}*/}
+                                            {/*    onChange={option => {*/}
+                                            {/*        setSelectData({*/}
+                                            {/*            ...selectData,*/}
+                                            {/*            status_product : option.value*/}
+                                            {/*        })*/}
+                                            {/*    }}*/}
+                                            {/*    required*/}
+                                            {/*/>*/}
                                             <div hidden>
                                                 <InputGroups
                                                     hidden
