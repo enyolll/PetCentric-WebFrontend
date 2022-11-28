@@ -63,8 +63,6 @@ export default function AddProduct() {
         variant2: '',
     });
 
-
-    // New fungction
     const [variantCartesian, setVariantCartesian] = useState([]);
     const [variantNonCartesian, setNonVariantCartesian] = useState([]);
     const [showTableCartesian, setShowTableCartesian] = useState(false);
@@ -179,6 +177,26 @@ export default function AddProduct() {
         return arrayNonCartesian
     }
 
+    const deleteAllVariant = () => {
+        setTableVariant(false)
+        setImgVariant(false)
+        setListVariants([])
+        setImageVariant([])
+        setKeyVariantOne([])
+        setValueVariantOne([])
+        setVariantCartesian([])
+        setNonVariantCartesian([])
+        setShowTableCartesian(false)
+        setShowNonTableCartesian(false)
+        setKeyVariantTwo([])
+        setValueVariantTwo([])
+        setVariantCartesian([])
+        setNonVariantCartesian([])
+        setShowTableCartesian(false)
+        setShowNonTableCartesian(false)
+        setListVariants([])
+    }
+
     const deleteVariant = (val) => {
         if (listVariants.length === 1) {
             setTableVariant(false)
@@ -256,8 +274,8 @@ export default function AddProduct() {
     const handleSubmit = async e => {
         e.preventDefault()
         setIsLoading(true)
-
         var formData = new FormData()
+
         formData.append("title", dataState.title)
         formData.append("description", dataState.description)
         formData.append("product_category_id", selectData.product_category_id)
@@ -284,7 +302,6 @@ export default function AddProduct() {
             formData.append(`group_images[0][file]`, '');
         }
 
-        // Separator ==============================================
         if (showTableCartesian) {
             variantCartesian.map((element, index) => {
                 formData.append(`group_variants[${index}][attribute1]`, element.value1);
@@ -339,7 +356,7 @@ export default function AddProduct() {
                     swal("Poof! Product data successfully saved!", {
                         icon: "success",
                     });
-                    // router.push('/product')
+                    router.push('/product')
                 }else{
                     swal("Oops! " + res.msg, {
                         icon: "warning",
@@ -494,8 +511,14 @@ export default function AddProduct() {
                                     <h6 className="text-xl font-normal leading-normal mt-0 mb-2 text-blueGray-800">
                                         Product Variant
                                     </h6>
-                                    <button onClick={addVariants} className="text-blueGray-500 bg-transparent border border-solid border-blueGray-500 hover:bg-blueGray-500 hover:text-white active:bg-blueGray-600 font-bold uppercase text-xs px-4 py-2 rounded outline-none focus:outline-none mr-1 mb-1 ease-linear transition-all duration-150" type="button">
-                                        Add Variant
+                                    <button
+                                        onClick={listVariants.length < 1 ? addVariants : deleteAllVariant}
+                                        className="text-blueGray-500 bg-transparent border border-solid border-blueGray-500 hover:bg-blueGray-500 hover:text-white active:bg-blueGray-600 font-bold uppercase text-xs px-4 py-2 rounded outline-none focus:outline-none mr-1 mb-1 ease-linear transition-all duration-150"
+                                        type="button"
+                                    >
+                                        {
+                                            listVariants.length < 1 ? 'Add Variant' : 'Delete Variant'
+                                        }
                                     </button>
                                 </div>
                                 <div>
@@ -534,7 +557,23 @@ export default function AddProduct() {
                                                                         isMulti
                                                                     />
                                                                     <div>
-                                                                        <button disabled={selectedValueVariantOne.length > 0 ? false : true} onClick={addImageVariant} className={`${isImgVariant  && selectedValueVariantOne.length > 0 ? 'bg-emerald-500 text-white active:bg-emerald-500 border border-solid border-emerald-500' : 'text-blueGray-500 bg-transparent border border-solid border-blueGray-500 ' } font-bold uppercase text-xs px-4 py-2 rounded shadow hover:shadow-md outline-none focus:outline-none mr-1 mb-1 ease-linear transition-all duration-150`} type="button">[{ isImgVariant && selectedValueVariantOne.length > 0 ? 'On' : 'Off' }] Variant photo</button>
+                                                                        <button
+                                                                            disabled={selectedValueVariantOne.length > 0 ? false : true}
+                                                                            onClick={addImageVariant}
+                                                                            className={`${isImgVariant  && selectedValueVariantOne.length > 0 
+                                                                                ?
+                                                                                'bg-emerald-500 text-white active:bg-emerald-500 border border-solid border-emerald-500' 
+                                                                                :
+                                                                                'text-blueGray-500 bg-transparent border border-solid border-blueGray-500 ' ? selectedValueVariantOne.length > 0 
+                                                                                    ? 
+                                                                                    'text-blueGray-500 bg-transparent border border-solid border-blueGray-500 ' 
+                                                                                    :
+                                                                                    'text-blueGray-400 bg-transparent border border-solid border-blueGray-400' 
+                                                                                    :
+                                                                                    ''} 
+                                                                                    font-bold uppercase text-xs px-4 py-2 rounded shadow hover:shadow-md outline-none focus:outline-none mr-1 mb-1 ease-linear transition-all duration-150`}
+                                                                            type="button">[{ isImgVariant && selectedValueVariantOne.length > 0 ? 'On' : 'Off' }] Variant photo
+                                                                        </button>
                                                                         {
                                                                             isImgVariant && selectedValueVariantOne.length !== 0 ?
                                                                                 <div className="grid grid-cols-6 gap-4 border border-solid rounded-md p-3 mt-2">
@@ -542,8 +581,13 @@ export default function AddProduct() {
                                                                                         selectedValueVariantOne.map((nameVariant, indexImgProduct) => {
                                                                                             return <div className="mr-3">
                                                                                                 {
-                                                                                                    imageVariant[indexImgProduct] !== undefined ? <label
-                                                                                                            htmlFor={`group_variants[${indexImgProduct}][file]`}> <img  src={imageVariant[indexImgProduct] !== undefined ? imageVariant[indexImgProduct].objectUrl : ''} className="shadow w-full object-cover rounded h-24 border-none" alt="aaa"/> </label>
+                                                                                                    imageVariant[indexImgProduct] !== undefined ?
+                                                                                                        <label htmlFor={`group_variants[${indexImgProduct}][file]`}>
+                                                                                                            <img
+                                                                                                                src={imageVariant[indexImgProduct] !== undefined ? imageVariant[indexImgProduct].objectUrl : ''}
+                                                                                                                className="shadow w-full object-cover rounded h-24 border-none"
+                                                                                                                alt="aaa"/>
+                                                                                                        </label>
                                                                                                         : <label
                                                                                                             htmlFor={`group_variants[${indexImgProduct}][file]`}>
                                                                                                             <div
@@ -570,7 +614,13 @@ export default function AddProduct() {
                                                                     </div>
                                                                 </div>
                                                                 <div className="mt-6 flex-none ml-3">
-                                                                    <button onClick={() => deleteVariant(index)} className="text-blueGray-500 bg-transparent  hover:bg-blueGray-500 hover:text-white active:bg-blueGray-600 font-bold uppercase text-xs px-4 py-2 rounded outline-none focus:outline-none mr-1 mb-1 ease-linear transition-all duration-150" type="button"><i className="fa fa-trash "></i></button>
+                                                                    <button
+                                                                        onClick={() => deleteVariant(index)}
+                                                                        className="text-blueGray-500 bg-transparent  hover:bg-blueGray-500 hover:text-white active:bg-blueGray-600 font-bold uppercase text-xs px-4 py-2 rounded outline-none focus:outline-none mr-1 mb-1 ease-linear transition-all duration-150"
+                                                                        type="button"
+                                                                    >
+                                                                        <i className="fa fa-trash "/>
+                                                                    </button>
                                                                 </div>
                                                             </div> :
                                                             <div className="flex flex-auto">
@@ -583,7 +633,24 @@ export default function AddProduct() {
                                                                         isMulti
                                                                     />
                                                                     <div>
-                                                                        <button disabled={selectedValueVariantOne.length > 0 ? false : true} onClick={addImageVariant} className={`${isImgVariant  && selectedValueVariantOne.length > 0 ? 'bg-emerald-500 text-white active:bg-emerald-500 border border-solid border-emerald-500' : 'text-blueGray-500 bg-transparent border border-solid border-blueGray-500 ' } font-bold uppercase text-xs px-4 py-2 rounded shadow hover:shadow-md outline-none focus:outline-none mr-1 mb-1 ease-linear transition-all duration-150`} type="button">[{ isImgVariant && selectedValueVariantOne.length > 0 ? 'On' : 'Off' }] Variant photo</button>
+                                                                        <button
+                                                                            disabled={selectedValueVariantOne.length > 0 ? false : true}
+                                                                            onClick={addImageVariant}
+                                                                            className={`${isImgVariant  && selectedValueVariantOne.length > 0
+                                                                                ?
+                                                                                'bg-emerald-500 text-white active:bg-emerald-500 border border-solid border-emerald-500'
+                                                                                :
+                                                                                'text-blueGray-500 bg-transparent border border-solid border-blueGray-500 ' ? selectedValueVariantOne.length > 0
+                                                                                        ?
+                                                                                        'text-blueGray-500 bg-transparent border border-solid border-blueGray-500 '
+                                                                                        :
+                                                                                        'text-blueGray-400 bg-transparent border border-solid border-blueGray-400'
+                                                                                    :
+                                                                                    ''} 
+                                                                                    font-bold uppercase text-xs px-4 py-2 rounded shadow hover:shadow-md outline-none focus:outline-none mr-1 mb-1 ease-linear transition-all duration-150`}
+                                                                            type="button">[{ isImgVariant && selectedValueVariantOne.length > 0 ? 'On' : 'Off' }]
+                                                                            Variant photo
+                                                                        </button>
                                                                         {
                                                                             isImgVariant && selectedValueVariantOne.length !== 0 ?
                                                                                 <div className="grid grid-cols-6 gap-4 border border-solid rounded-md p-3 mt-2">
@@ -591,8 +658,12 @@ export default function AddProduct() {
                                                                                         selectedValueVariantOne.map((nameVariant, indexImgProduct) => {
                                                                                             return <div className="mr-3">
                                                                                                 {
-                                                                                                    imageVariant[indexImgProduct] !== undefined ? <label
-                                                                                                            htmlFor={`group_variants[${indexImgProduct}][file]`}> <img  src={imageVariant[indexImgProduct] !== undefined ? imageVariant[indexImgProduct].objectUrl : ''} className="shadow w-full object-cover rounded h-24 border-none" alt="aaa"/> </label>
+                                                                                                    imageVariant[indexImgProduct] !== undefined ?
+                                                                                                        <label htmlFor={`group_variants[${indexImgProduct}][file]`}>
+                                                                                                            <img
+                                                                                                                src={imageVariant[indexImgProduct] !== undefined ? imageVariant[indexImgProduct].objectUrl : ''}
+                                                                                                                className="shadow w-full object-cover rounded h-24 border-none" alt="aaa"/>
+                                                                                                        </label>
                                                                                                         : <label
                                                                                                             htmlFor={`group_variants[${indexImgProduct}][file]`}>
                                                                                                             <div
@@ -619,7 +690,13 @@ export default function AddProduct() {
                                                                     </div>
                                                                 </div>
                                                                 <div className="mt-6 flex-none ml-3">
-                                                                    <button onClick={() => deleteVariant(index)} className="text-blueGray-500 bg-transparent  hover:bg-blueGray-500 hover:text-white active:bg-blueGray-600 font-bold uppercase text-xs px-4 py-2 rounded outline-none focus:outline-none mr-1 mb-1 ease-linear transition-all duration-150" type="button"><i className="fa fa-trash "></i></button>
+                                                                    <button
+                                                                        onClick={() => deleteVariant(index)}
+                                                                        className="text-blueGray-500 bg-transparent  hover:bg-blueGray-500 hover:text-white active:bg-blueGray-600 font-bold uppercase text-xs px-4 py-2 rounded outline-none focus:outline-none mr-1 mb-1 ease-linear transition-all duration-150"
+                                                                        type="button"
+                                                                    >
+                                                                        <i className="fa fa-trash "/>
+                                                                    </button>
                                                                 </div>
                                                             </div>
                                                         : ''
@@ -637,7 +714,11 @@ export default function AddProduct() {
                                                                     />
                                                                 </div>
                                                                 <div className="mt-6 flex-none ml-3">
-                                                                    <button onClick={() => deleteVariant(index)} className="text-blueGray-500 bg-transparent  hover:bg-blueGray-500 hover:text-white active:bg-blueGray-600 font-bold uppercase text-xs px-4 py-2 rounded outline-none focus:outline-none mr-1 mb-1 ease-linear transition-all duration-150" type="button"><i className="fa fa-trash "></i></button>
+                                                                    <button
+                                                                        onClick={() => deleteVariant(index)}
+                                                                        className="text-blueGray-500 bg-transparent  hover:bg-blueGray-500 hover:text-white active:bg-blueGray-600 font-bold uppercase text-xs px-4 py-2 rounded outline-none focus:outline-none mr-1 mb-1 ease-linear transition-all duration-150" type="button">
+                                                                        <i className="fa fa-trash "/>
+                                                                    </button>
                                                                 </div>
                                                             </div> :
                                                             <div className="flex flex-auto">
@@ -651,21 +732,41 @@ export default function AddProduct() {
                                                                     />
                                                                 </div>
                                                                 <div className="mt-6 flex-none ml-3">
-                                                                    <button onClick={() => deleteVariant(index)} className="text-blueGray-500 bg-transparent  hover:bg-blueGray-500 hover:text-white active:bg-blueGray-600 font-bold uppercase text-xs px-4 py-2 rounded outline-none focus:outline-none mr-1 mb-1 ease-linear transition-all duration-150" type="button"><i className="fa fa-trash "></i></button>
+                                                                    <button
+                                                                        onClick={() => deleteVariant(index)}
+                                                                        className="text-blueGray-500 bg-transparent  hover:bg-blueGray-500 hover:text-white active:bg-blueGray-600 font-bold uppercase text-xs px-4 py-2 rounded outline-none focus:outline-none mr-1 mb-1 ease-linear transition-all duration-150"
+                                                                        type="button"
+                                                                    >
+                                                                        <i className="fa fa-trash "/>
+                                                                    </button>
                                                                 </div>
                                                             </div>
                                                         : ''
                                             }
-
                                         </div>
                                     })}
+                                    {
+                                        listVariants.length > 0 ?
+                                            <div hidden={listVariants.length === 2}>
+                                                <hr className="mt-3"/>
+                                                <button
+                                                    onClick={selectedValueVariantOne.length > 0 ? addVariants : ''}
+                                                    disabled={selectedValueVariantOne.length > 0 ? false : true}
+                                                    className={selectedValueVariantOne.length > 0 ? 'text-blueGray-500 mt-4 bg-transparent border border-solid border-blueGray-500 hover:bg-blueGray-500 hover:text-white active:bg-blueGray-600 font-bold uppercase text-xs px-4 py-2 rounded outline-none focus:outline-none mr-1 mb-1 ease-linear transition-all duration-150' : 'text-blueGray-400 mt-2 bg-transparent border border-solid border-blueGray-400 hover:bg-blueGray-400 hover:text-white active:bg-blueGray-400 font-bold uppercase text-xs px-4 py-2 rounded outline-none focus:outline-none mr-1 mb-1 ease-linear transition-all duration-150'}
+                                                    type="button"
+                                                >
+                                                    Add Variant Product
+                                                </button>
+                                            </div>
+                                            : ''
+                                    }
                                 </div>
 
                                 { showTableNonCartesian ?
                                     <div >
                                         <hr className="mt-4"/>
                                         <h6 className="text-xl font-normal leading-normal mt-3 mb-2 text-blueGray-800">
-                                            Tabel Variant
+                                            Table Variant
                                         </h6>
                                         <div>
                                             {variantNonCartesian.map((el, indexRowTable) => {
@@ -814,7 +915,7 @@ export default function AddProduct() {
                                         <div >
                                             <hr className="mt-4"/>
                                             <h6 className="text-xl font-normal leading-normal mt-3 mb-2 text-blueGray-800">
-                                                Tabel Variant
+                                                Table Variant
                                             </h6>
                                             <div>
                                                 {variantCartesian.map((el, indexRowTable) => {
