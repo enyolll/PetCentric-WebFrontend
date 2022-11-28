@@ -7,6 +7,8 @@ import InputGroups from "components/Input/InputGroup";
 import SelectGroup from "components/Input/SelectGroup";
 import swal from 'sweetalert'
 import TextareaGroup from "../../../components/Input/TextareaGroup";
+import UserContext from "contexts/UserContext";
+
 
 
 const HEADER = {
@@ -35,6 +37,8 @@ const optionStatus = [
 
 export default function AddProduct() {
     const color = "light"
+
+    const user = useContext(UserContext);
 
     const [isImgVariant, setImgVariant] = useState(false)
     const [isTableVariant, setTableVariant] = useState(false)
@@ -475,18 +479,20 @@ export default function AddProduct() {
                                         }}
                                         required
                                     />
-                                    <SelectGroup
-                                        label="Partner*"
-                                        options={partnerData}
-                                        name={`partner_id`}
-                                        onChange={option => {
-                                            setSelectData({
-                                                ...selectData,
-                                                partner_id: option.value
-                                            })
-                                        }}
-                                        required
-                                    />
+                                    {!(user?.partner?.id) &&
+                                        <SelectGroup
+                                            label="Partner*"
+                                            options={partnerData}
+                                            name={`partner_id`}
+                                            onChange={option => {
+                                                setSelectData({
+                                                    ...selectData,
+                                                    partner_id: option.value
+                                                })
+                                            }}
+                                            required
+                                        />
+                                    }
                                     <TextareaGroup
                                         label="Description *"
                                         name="description"
