@@ -67,6 +67,64 @@ export default function Product() {
         .catch(err => console.error(err))
   }
 
+  const handleDeleteConfirmation = (id) => {
+    swal({
+      title: "Are you sure?",
+      text: "Once deleted, you will not be able to recover this data!",
+      icon: "warning",
+      buttons: true,
+      dangerMode: true,
+    })
+        .then(async (willDelete) => {
+          if (willDelete) {
+            try {
+              const deletedUser = await handleDelete(id)
+              // console.log(await deletedUser)
+              swal("Poof! Your data has been deleted!", {
+                icon: "success",
+              });
+            } catch (error) {
+              console.error(error)
+              swal("Oops! Something wrong with our server!", {
+                icon: "warning",
+              });
+            }
+          } else {
+            swal("Your data is safe!");
+          }
+        });
+
+  }
+
+
+  const handleDelete = async(id)  => {
+
+    const cookies = parseCookies()
+
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/product/${id}`,{
+      method: 'DELETE',
+      headers: HEADER
+    })
+        .then(res => {
+          if(res.status !== 200)
+            throw Error
+          return res.json()
+        })
+        .then(res => {
+          if(res.code === 200){
+            fetchProducts()
+          }else{
+            setError(res.msg)
+            if(res.code === 401){
+              router.push('/auth/login')
+            }
+          }
+        })
+        .finally(() => {
+          setIsLoading(false)
+        })
+  }
+
 
   return (
       <>
@@ -108,6 +166,10 @@ export default function Product() {
                     columns={columnsTable}
                     rows={products}
                     setRows={setProducts}
+                    onDeleteCallback={checkPermission(user, 'delete product')
+                        ? (itemId) => handleDeleteConfirmation(itemId)
+                        : undefined
+                    }
                 />
               </div>
             </div>

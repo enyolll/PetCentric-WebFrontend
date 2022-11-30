@@ -80,6 +80,8 @@ export default function AddProduct() {
     const [variantNonCartesian, setNonVariantCartesian] = useState([]);
     const [showTableCartesian, setShowTableCartesian] = useState(false);
     const [showTableNonCartesian, setShowNonTableCartesian] = useState(false);
+    const [inputValueOne, setinputValueOne] = useState("")
+    const [inputValueTwo, setInputValueTwo] = useState("")
     const [toggle, setToggle] = useState(false);
 
     useEffect(() => {
@@ -319,13 +321,13 @@ export default function AddProduct() {
             variantCartesian.map((element, index) => {
                 formData.append(`group_variants[${index}][attribute1]`, element.value1);
                 formData.append(`group_variants[${index}][attribute2]`, element.value2);
-                formData.append(`group_variants[${index}][file]`, element.image.file);
+                formData.append(`group_variants[${index}][file]`, element?.image.file ?? '');
             })
         } else {
             variantNonCartesian.map((element, index) => {
                 formData.append(`group_variants[${index}][attribute1]`, element.value);
                 formData.append(`group_variants[${index}][attribute2]`, '');
-                formData.append(`group_variants[${index}][file]`, element.image.file);
+                formData.append(`group_variants[${index}][file]`, element?.image.file ?? '');
             })
         }
 
@@ -383,10 +385,6 @@ export default function AddProduct() {
                 setIsLoading(false)
             })
     }
-
-    const [inputValueOne, setinputValueOne] = useState("")
-    const [inputValueTwo, setInputValueTwo] = useState("")
-    const [value, setValue] = useState([])
 
     const handleKeyDownOne = event => {
         if (!inputValueOne) return
@@ -863,6 +861,9 @@ export default function AddProduct() {
                                     }
                                 </div>
 
+
+
+
                                 { showTableNonCartesian ?
                                     <div >
                                         <hr className="mt-4"/>
@@ -870,133 +871,95 @@ export default function AddProduct() {
                                             Table Variant
                                         </h6>
                                         <div>
-                                            {variantNonCartesian.map((el, indexRowTable) => {
-                                                return <div className="flex justify-between">
-                                                    <div className="flex-none">
-                                                        {
-                                                            indexRowTable === 0 ?
-                                                                <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">No</p>
-                                                                :
-                                                                <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">---</p>
-                                                        }
-                                                        <p>{indexRowTable+1}</p>
-                                                    </div>
-                                                    {
-                                                        isImgVariant ?
-                                                            <div>
-                                                                {
-                                                                    indexRowTable === 0 ?
-                                                                        <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">Photos</p>
-                                                                        :
-                                                                        <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">------</p>
-                                                                }
-                                                                {
-                                                                    el.image !== '' ?
-                                                                        <img  src={el.image.objectUrl} style={{width: "50px", height: "50px"}}  className="shadow object-cover rounded border-none" alt="aaa"/>
-                                                                        : <label>
-                                                                            <div className="box-content border-dashed border-2 border-sky-500 rounded grid place-items-center" style={{width: "50px", height: "50px"}} >
-                                                                                <i className="fa fa-image"></i>
-                                                                            </div>
-                                                                        </label>
-                                                                }
-                                                            </div>
-                                                            : ''
-                                                    }
-
-                                                    <div className="flex justify-between">
-                                                        <div className="w-24 h-24">
+                                            <div className="relative rounded-xl overflow-auto">
+                                                <div className="shadow-sm overflow-hidden my-8">
+                                                    <table className="border-collapse table-auto w-full text-sm">
+                                                        <thead>
+                                                        <tr className="text-left mb-3">
+                                                            <th>No</th>
                                                             {
-                                                                indexRowTable === 0 ?
-                                                                    <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">Variant 1</p>
+                                                                isImgVariant ?
+                                                                    <th>Image</th>
                                                                     :
-                                                                    <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">-----</p>
+                                                                    ''
                                                             }
-                                                            <InputGroups
-                                                                name={`variant1_${indexRowTable}`}
-                                                                defaultValue={el.value}
-                                                                disabled={true}
-                                                                onChange={handleChange}
-                                                                placeholder="Variant 1"
-                                                                required
-                                                            />
-                                                        </div>
-                                                    </div>
+                                                            <th>{selectedKeyVariantOne.label}</th>
+                                                            <th>Price *</th>
+                                                            <th>Stock *</th>
+                                                            <th>SKU *</th>
+                                                            <th>Weight *</th>
+                                                            <th>Status *</th>
+                                                        </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                        {variantNonCartesian.map((valNonCartesian, indexTableNonCartesian) => {
+                                                            return <tr>
+                                                                <td>{indexTableNonCartesian  + 1}</td>
+                                                                {
+                                                                    isImgVariant ?
+                                                                    <td>
+                                                                        <div>
+                                                                            {
+                                                                                valNonCartesian.image !== '' ?
+                                                                                    <img  src={valNonCartesian.image.objectUrl} style={{width: "50px", height: "50px"}}  className="shadow object-cover rounded border-none" alt="aaa"/>
+                                                                                    : <label>
+                                                                                        <div className="box-content border-dashed border-2 border-sky-500 rounded grid place-items-center" style={{width: "50px", height: "50px"}} >
+                                                                                            <i className="fa fa-image"></i>
+                                                                                        </div>
+                                                                                    </label>
+                                                                            }
+                                                                        </div>
+                                                                    </td>
+                                                                    : ''
+                                                                }
+                                                                <td>{valNonCartesian.value}</td>
+                                                                <td>
+                                                                    <InputGroups
+                                                                        name={`price_${indexTableNonCartesian}`}
+                                                                        onChange={handleChange}
+                                                                        placeholder="Rp. 64.000"
+                                                                        required
+                                                                    />
+                                                                </td>
+                                                                <td>
+                                                                    <InputGroups
+                                                                        name={`stock_${indexTableNonCartesian}`}
+                                                                        placeholder="Stock"
+                                                                        onChange={handleChange}
+                                                                        required
+                                                                    />
+                                                                </td>
+                                                                <td>
+                                                                    <InputGroups
+                                                                        name={`sku_${indexTableNonCartesian}`}
+                                                                        placeholder="SKU"
+                                                                        onChange={handleChange}
+                                                                        required
+                                                                    />
+                                                                </td>
+                                                                <td>
+                                                                    <InputGroups
+                                                                        name={`weight_${indexTableNonCartesian}`}
+                                                                        placeholder="Weight"
+                                                                        onChange={handleChange}
+                                                                        required
+                                                                    />
+                                                                </td>
+                                                                <td>
+                                                                    <SelectGroup
+                                                                        options={optionStatus}
+                                                                        name={`status`}
+                                                                        onChange={handleToggle(indexTableNonCartesian)}
+                                                                        required
+                                                                    />
+                                                                </td>
+                                                            </tr>
 
-
-                                                    <div className="w-24 h-24">
-                                                        {
-                                                            indexRowTable === 0 ?
-                                                                <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">Price</p>
-                                                                :
-                                                                <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">-----</p>
-                                                        }
-                                                        <InputGroups
-                                                            name={`price_${indexRowTable}`}
-                                                            placeholder="Rp. 64.000"
-                                                            onChange={handleChange}
-                                                            required
-                                                        />
-                                                    </div>
-                                                    <div className="w-24 h-24">
-                                                        {
-                                                            indexRowTable === 0 ?
-                                                                <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">Stock</p>
-                                                                :
-                                                                <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">-----</p>
-                                                        }
-                                                        <InputGroups
-                                                            name={`stock_${indexRowTable}`}
-                                                            placeholder="Stock"
-                                                            onChange={handleChange}
-                                                            required
-                                                        />
-                                                    </div>
-                                                    <div className="w-24 h-24">
-                                                        {
-                                                            indexRowTable === 0 ?
-                                                                <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">SKU</p>
-                                                                :
-                                                                <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">---</p>
-                                                        }
-                                                        <InputGroups
-                                                            name={`sku_${indexRowTable}`}
-                                                            placeholder="SKU"
-                                                            onChange={handleChange}
-                                                            required
-                                                        />
-                                                    </div>
-                                                    <div className="w-24 h-24">
-                                                        {
-                                                            indexRowTable === 0 ?
-                                                                <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">Weight</p>
-                                                                :
-                                                                <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">------</p>
-                                                        }
-                                                        <InputGroups
-                                                            name={`weight_${indexRowTable}`}
-                                                            placeholder="Weight"
-                                                            onChange={handleChange}
-                                                            required
-                                                        />
-                                                    </div>
-                                                    <div className="w-24 h-24">
-                                                        {
-                                                            indexRowTable === 0 ?
-                                                                <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">Status</p>
-                                                                :
-                                                                <p  className="text-md font-medium leading-normal mt-3 mb-3 text-blueGray-800">------</p>
-                                                        }
-
-                                                        <SelectGroup
-                                                            options={optionStatus}
-                                                            name={`status`}
-                                                            onChange={handleToggle(indexRowTable)}
-                                                            required
-                                                        />
-
-                                                    </div>
+                                                        })}
+                                                        </tbody>
+                                                    </table>
                                                 </div>
-                                            })}
+                                            </div>
                                             <div className="mt-16">
                                                 <InputGroups
                                                     label="Min Order *"
@@ -1010,7 +973,6 @@ export default function AddProduct() {
                                     </div>
                                     : ''
                                 }
-
                                 {
                                     showTableCartesian ?
                                         <div >
@@ -1019,149 +981,97 @@ export default function AddProduct() {
                                                 Table Variant
                                             </h6>
                                             <div>
-                                                {variantCartesian.map((el, indexRowTable) => {
-                                                    return <div className="flex justify-between">
-                                                        <div className="flex-none">
-                                                            {
-                                                                indexRowTable === 0 ?
-                                                                    <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">No</p>
-                                                                    :
-                                                                    <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">---</p>
-                                                            }
-                                                            <p>{indexRowTable+1}</p>
-                                                        </div>
-                                                        {
-                                                            isImgVariant ?
-                                                                <div>
+                                                <div className="relative rounded-xl overflow-auto">
+                                                    <div className="shadow-sm overflow-hidden my-8">
+                                                        <table className="border-collapse table-auto w-full text-sm">
+                                                            <thead>
+                                                            <tr className="text-left">
+                                                                <th>No</th>
+                                                                {
+                                                                    isImgVariant ?
+                                                                        <th>Image</th>
+                                                                        :
+                                                                        ''
+                                                                }
+                                                                <th>{selectedKeyVariantOne.label}</th>
+                                                                <th>{selectedKeyVariantTwo.label}</th>
+                                                                <th>Price *</th>
+                                                                <th>Stock *</th>
+                                                                <th>SKU *</th>
+                                                                <th>Weight *</th>
+                                                                <th>Status *</th>
+                                                            </tr>
+                                                            </thead>
+                                                            <tbody>
+                                                            {variantCartesian.map((valCartesian, indexTableCartesian) => {
+                                                                return <tr>
+                                                                    <td>{indexTableCartesian  + 1}</td>
                                                                     {
-                                                                        indexRowTable === 0 ?
-                                                                            <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">Photos</p>
-                                                                            :
-                                                                            <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">------</p>
-                                                                    }
-                                                                    {
-                                                                        el.image !== '' ?
-                                                                            <img  src={el.image.objectUrl} style={{width: "50px", height: "50px"}}  className="shadow object-cover rounded border-none" alt="aaa"/>
-                                                                            : <label>
-                                                                                <div className="box-content border-dashed border-2 border-sky-500 rounded grid place-items-center" style={{width: "50px", height: "50px"}} >
-                                                                                    <i className="fa fa-image"></i>
+                                                                        isImgVariant ?
+                                                                            <td>
+                                                                                <div>
+                                                                                    {
+                                                                                        valCartesian.image !== '' ?
+                                                                                            <img  src={valCartesian.image.objectUrl} style={{width: "50px", height: "50px"}}  className="shadow object-cover rounded border-none" alt="aaa"/>
+                                                                                            : <label>
+                                                                                                <div className="box-content border-dashed border-2 border-sky-500 rounded grid place-items-center" style={{width: "50px", height: "50px"}} >
+                                                                                                    <i className="fa fa-image"></i>
+                                                                                                </div>
+                                                                                            </label>
+                                                                                    }
                                                                                 </div>
-                                                                            </label>
+                                                                            </td>
+                                                                            : ''
                                                                     }
-                                                                </div>
-                                                                : ''
-                                                        }
+                                                                    <td>{valCartesian.value1}</td>
+                                                                    <td>{valCartesian.value2}</td>
+                                                                    <td>
+                                                                        <InputGroups
+                                                                            name={`price_${indexTableCartesian}`}
+                                                                            onChange={handleChange}
+                                                                            placeholder="Rp. 64.000"
+                                                                            required
+                                                                        />
+                                                                    </td>
+                                                                    <td>
+                                                                        <InputGroups
+                                                                            name={`stock_${indexTableCartesian}`}
+                                                                            placeholder="Stock"
+                                                                            onChange={handleChange}
+                                                                            required
+                                                                        />
+                                                                    </td>
+                                                                    <td>
+                                                                        <InputGroups
+                                                                            name={`sku_${indexTableCartesian}`}
+                                                                            placeholder="SKU"
+                                                                            onChange={handleChange}
+                                                                            required
+                                                                        />
+                                                                    </td>
+                                                                    <td>
+                                                                        <InputGroups
+                                                                            name={`weight_${indexTableCartesian}`}
+                                                                            placeholder="Weight"
+                                                                            onChange={handleChange}
+                                                                            required
+                                                                        />
+                                                                    </td>
+                                                                    <td>
+                                                                        <SelectGroup
+                                                                            options={optionStatus}
+                                                                            name={`status`}
+                                                                            onChange={handleToggle(indexTableCartesian)}
+                                                                            required
+                                                                        />
+                                                                    </td>
+                                                                </tr>
 
-                                                        <div className="flex justify-between">
-                                                            <div className="w-24 h-24">
-                                                                {
-                                                                    indexRowTable === 0 ?
-                                                                        <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">Variant 1</p>
-                                                                        :
-                                                                        <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">-----</p>
-                                                                }
-                                                                <InputGroups
-                                                                    name={`variant1_${indexRowTable}`}
-                                                                    defaultValue={el.value1}
-                                                                    disabled={true}
-                                                                    placeholder="Variant 1"
-                                                                    required
-                                                                />
-                                                            </div>
-                                                        </div>
-
-                                                        <div className="flex justify-between">
-                                                            <div className="w-24 h-24">
-                                                                {
-                                                                    indexRowTable === 0 ?
-                                                                        <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">Variant 2</p>
-                                                                        :
-                                                                        <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">-----</p>
-                                                                }
-                                                                <InputGroups
-                                                                    name={`variant2_${indexRowTable}`}
-                                                                    defaultValue={el.value2}
-                                                                    disabled={true}
-                                                                    placeholder="Variant 2"
-                                                                    required
-                                                                />
-                                                            </div>
-                                                        </div>
-
-
-                                                        <div className="w-24 h-24">
-                                                            {
-                                                                indexRowTable === 0 ?
-                                                                    <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">Price</p>
-                                                                    :
-                                                                    <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">-----</p>
-                                                            }
-                                                            <InputGroups
-                                                                name={`price_${indexRowTable}`}
-                                                                onChange={handleChange}
-                                                                placeholder="Rp. 64.000"
-                                                                required
-                                                            />
-                                                        </div>
-                                                        <div className="w-24 h-24">
-                                                            {
-                                                                indexRowTable === 0 ?
-                                                                    <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">Stock</p>
-                                                                    :
-                                                                    <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">-----</p>
-                                                            }
-                                                            <InputGroups
-                                                                name={`stock_${indexRowTable}`}
-                                                                placeholder="Stock"
-                                                                onChange={handleChange}
-                                                                required
-                                                            />
-                                                        </div>
-                                                        <div className="w-24 h-24">
-                                                            {
-                                                                indexRowTable === 0 ?
-                                                                    <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">SKU</p>
-                                                                    :
-                                                                    <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">---</p>
-                                                            }
-                                                            <InputGroups
-                                                                name={`sku_${indexRowTable}`}
-                                                                placeholder="SKU"
-                                                                onChange={handleChange}
-                                                                required
-                                                            />
-                                                        </div>
-                                                        <div className="w-24 h-24">
-                                                            {
-                                                                indexRowTable === 0 ?
-                                                                    <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">Weight</p>
-                                                                    :
-                                                                    <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">------</p>
-                                                            }
-                                                            <InputGroups
-                                                                name={`weight_${indexRowTable}`}
-                                                                placeholder="Weight"
-                                                                onChange={handleChange}
-                                                                required
-                                                            />
-                                                        </div>
-                                                        <div className="w-24 h-24">
-                                                            {
-                                                                indexRowTable === 0 ?
-                                                                    <p  className="text-md font-medium leading-normal mt-3 mb-2 text-blueGray-800">Status</p>
-                                                                    :
-                                                                    <p  className="text-md font-medium leading-normal mt-3 mb-3 text-blueGray-800">------</p>
-                                                            }
-
-                                                            <SelectGroup
-                                                                options={optionStatus}
-                                                                name={`status`}
-                                                                onChange={handleToggle(indexRowTable)}
-                                                                required
-                                                            />
-                                                        </div>
+                                                            })}
+                                                            </tbody>
+                                                        </table>
                                                     </div>
-                                                })}
+                                                </div>
                                                 <div className="mt-16">
                                                     <InputGroups
                                                         label="Min Order *"
