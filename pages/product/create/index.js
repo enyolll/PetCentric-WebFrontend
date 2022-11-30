@@ -8,6 +8,7 @@ import SelectGroup from "components/Input/SelectGroup";
 import swal from 'sweetalert'
 import TextareaGroup from "../../../components/Input/TextareaGroup";
 import UserContext from "contexts/UserContext";
+import CreatableSelect from "react-select/creatable"
 
 
 
@@ -34,6 +35,14 @@ const optionStatus = [
     { label: "InActive", value: '0'},
 ];
 
+const components = {
+    DropdownIndicator: null
+}
+
+const createOption = label => ({
+    label,
+    value: label
+})
 
 export default function AddProduct() {
     const color = "light"
@@ -375,6 +384,32 @@ export default function AddProduct() {
             })
     }
 
+    const [inputValueOne, setinputValueOne] = useState("")
+    const [inputValueTwo, setInputValueTwo] = useState("")
+    const [value, setValue] = useState([])
+
+    const handleKeyDownOne = event => {
+        if (!inputValueOne) return
+        switch (event.key) {
+            case "Enter":
+            case "Tab":
+                setValueVariantOne(prev => [...prev, createOption(inputValueOne)])
+                setinputValueOne("")
+                event.preventDefault()
+        }
+    }
+
+    const handleKeyDownTwo = event => {
+        if (!inputValueTwo) return
+        switch (event.key) {
+            case "Enter":
+            case "Tab":
+                setValueVariantTwo(prev => [...prev, createOption(inputValueTwo)])
+                setInputValueTwo("")
+                event.preventDefault()
+        }
+    }
+
     return (
         <>
             <div className="flex flex-wrap mt-4">
@@ -555,14 +590,29 @@ export default function AddProduct() {
                                                         selectedKeyVariantOne.value === 'color' ?
                                                             <div className="flex flex-auto">
                                                                 <div className="flex-auto w-full">
-                                                                    <SelectGroup
-                                                                        label={`Color Variant`}
-                                                                        onChange={changeSelectedValue(index)}
-                                                                        options={colorOptions}
-                                                                        required
+                                                                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                                                                        Color Variant
+                                                                    </label>
+                                                                    <CreatableSelect
+                                                                        components={components}
+                                                                        inputValue={inputValueOne}
+                                                                        isClearable
                                                                         isMulti
+                                                                        menuIsOpen={false}
+                                                                        onChange={newValue => setValueVariantOne(newValue)}
+                                                                        onInputChange={newValue => setinputValueOne(newValue)}
+                                                                        onKeyDown={handleKeyDownOne}
+                                                                        placeholder="Type colors variant and press enter..."
+                                                                        value={selectedValueVariantOne}
                                                                     />
-                                                                    <div>
+                                                                    {/*<SelectGroup*/}
+                                                                    {/*    label={`Color Variant`}*/}
+                                                                    {/*    onChange={changeSelectedValue(index)}*/}
+                                                                    {/*    options={colorOptions}*/}
+                                                                    {/*    required*/}
+                                                                    {/*    isMulti*/}
+                                                                    {/*/>*/}
+                                                                    <div className="mt-2">
                                                                         <button
                                                                             disabled={selectedValueVariantOne.length > 0 ? false : true}
                                                                             onClick={addImageVariant}
@@ -631,14 +681,29 @@ export default function AddProduct() {
                                                             </div> :
                                                             <div className="flex flex-auto">
                                                                 <div className="flex-auto w-full">
-                                                                    <SelectGroup
-                                                                        label={`Size Variant`}
-                                                                        onChange={changeSelectedValue(index)}
-                                                                        options={sizeOptions}
-                                                                        required
+                                                                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                                                                        Size Variant
+                                                                    </label>
+                                                                    <CreatableSelect
+                                                                        components={components}
+                                                                        inputValue={inputValueOne}
+                                                                        isClearable
                                                                         isMulti
+                                                                        menuIsOpen={false}
+                                                                        onChange={newValue => setValueVariantOne(newValue)}
+                                                                        onInputChange={newValue => setinputValueOne(newValue)}
+                                                                        onKeyDown={handleKeyDownOne}
+                                                                        placeholder="Type size variant and press enter..."
+                                                                        value={selectedValueVariantOne}
                                                                     />
-                                                                    <div>
+                                                                    {/*<SelectGroup*/}
+                                                                    {/*    label={`Size Variant`}*/}
+                                                                    {/*    onChange={changeSelectedValue(index)}*/}
+                                                                    {/*    options={sizeOptions}*/}
+                                                                    {/*    required*/}
+                                                                    {/*    isMulti*/}
+                                                                    {/*/>*/}
+                                                                    <div className="mt-2">
                                                                         <button
                                                                             disabled={selectedValueVariantOne.length > 0 ? false : true}
                                                                             onClick={addImageVariant}
@@ -711,13 +776,28 @@ export default function AddProduct() {
                                                         selectedKeyVariantTwo.value === 'color' ?
                                                             <div className="flex flex-auto">
                                                                 <div className="flex-auto w-full">
-                                                                    <SelectGroup
-                                                                        label={`Color Variant`}
-                                                                        onChange={changeSelectedValue(index)}
-                                                                        options={colorOptions}
-                                                                        required
+                                                                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                                                                        Color Variant
+                                                                    </label>
+                                                                    <CreatableSelect
+                                                                        components={components}
+                                                                        inputValue={inputValueTwo}
+                                                                        isClearable
                                                                         isMulti
+                                                                        menuIsOpen={false}
+                                                                        onChange={newValue => setValueVariantTwo(newValue)}
+                                                                        onInputChange={newValue => setInputValueTwo(newValue)}
+                                                                        onKeyDown={handleKeyDownTwo}
+                                                                        placeholder="Type colors variant and press enter..."
+                                                                        value={selectedValueVariantTwo}
                                                                     />
+                                                                    {/*<SelectGroup*/}
+                                                                    {/*    label={`Color Variant`}*/}
+                                                                    {/*    onChange={changeSelectedValue(index)}*/}
+                                                                    {/*    options={colorOptions}*/}
+                                                                    {/*    required*/}
+                                                                    {/*    isMulti*/}
+                                                                    {/*/>*/}
                                                                 </div>
                                                                 <div className="mt-6 flex-none ml-3">
                                                                     <button
@@ -729,13 +809,28 @@ export default function AddProduct() {
                                                             </div> :
                                                             <div className="flex flex-auto">
                                                                 <div className="flex-auto w-full">
-                                                                    <SelectGroup
-                                                                        label={`Size Variant`}
-                                                                        onChange={changeSelectedValue(index)}
-                                                                        options={sizeOptions}
-                                                                        required
+                                                                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                                                                        Size Variant
+                                                                    </label>
+                                                                    <CreatableSelect
+                                                                        components={components}
+                                                                        inputValue={inputValueTwo}
+                                                                        isClearable
                                                                         isMulti
+                                                                        menuIsOpen={false}
+                                                                        onChange={newValue => setValueVariantTwo(newValue)}
+                                                                        onInputChange={newValue => setInputValueTwo(newValue)}
+                                                                        onKeyDown={handleKeyDownTwo}
+                                                                        placeholder="Type size variant and press enter..."
+                                                                        value={selectedValueVariantTwo}
                                                                     />
+                                                                    {/*<SelectGroup*/}
+                                                                    {/*    label={`Size Variant`}*/}
+                                                                    {/*    onChange={changeSelectedValue(index)}*/}
+                                                                    {/*    options={sizeOptions}*/}
+                                                                    {/*    required*/}
+                                                                    {/*    isMulti*/}
+                                                                    {/*/>*/}
                                                                 </div>
                                                                 <div className="mt-6 flex-none ml-3">
                                                                     <button
