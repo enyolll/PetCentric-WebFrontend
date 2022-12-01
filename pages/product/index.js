@@ -9,6 +9,8 @@ import Table from "components/Table/Table";
 import UserContext from "contexts/UserContext";
 import swal from 'sweetalert'
 import FormatDateYMD from "Utils/Date/FormatDateYMD";
+import TextareaGroup from "../../components/Input/TextareaGroup";
+import SelectGroup from "../../components/Input/SelectGroup";
 
 
 const HEADER = {
@@ -18,11 +20,27 @@ const HEADER = {
 
 const columnsTable = [
   {name: 'no', text: 'No.'},
+  {name: 'status', text: 'Status', render: item => Status(item)},
   {name: 'title', text: 'Name'},
   {name: 'product_category.name', text: 'Category'},
   {name: 'partner.partner_name', text: 'Partner'},
   {name: 'description', text: 'Description'},
   {name: 'created_at', text: 'Created At', render: item => FormatDateYMD(item.created_at)},
+]
+
+const conditionOptions = [
+    {label: "New", value: "new"}, {label: "Secondhand", value: "secondhand"}
+]
+
+const variantOptions = [
+  {label: "Color", value: "color"}, {label: "Size", value: "size"}
+]
+
+const statusOption = [
+  {label: "Draft", value: 0},
+  {label: "Pending", value:  1},
+  {label: "Approved", value:  2},
+  {label: "Rejected", value: 3},
 ]
 
 export default function Product() {
@@ -33,7 +51,12 @@ export default function Product() {
   const [dataState, setDataState] = useState([]);
   const [error, setError] = useState('')
   const [isLoading, setIsLoading] = useState(false);
+  const [modalEditIsOpen, setModalEditIsOpen] = useState(false);
+  const [modalStatusIsOpen, setModaStatusIsOpen] = useState(false);
   const [products, setProducts] = useState([])
+  const [categoryData, setCategoryData] = useState([]);
+  const [partnerData, setPartnerData] = useState([]);
+  const [keyVariantOptions, setKeyVariant] = useState([]);
 
   const checkPermission = (userContext, permissionName) => {
     return (userContext?.roles[0]?.name === 'Super Admin' || userContext?.permissions.map(item => item.name).includes(permissionName))
@@ -41,7 +64,96 @@ export default function Product() {
 
   useEffect(() => {
     fetchProducts()
+    fetchCategory()
+    fetchPartners()
   }, []);
+
+
+  const handleChangeField = e => {
+    setDataState({
+      ...dataState,
+      [e.target.name]: e.target.value
+    })
+  }
+
+  const openModalStatus = async (product) => {
+    setDataState({id: product.id, title: product.title, status: product.status})
+    setModaStatusIsOpen(true)
+  }
+
+  const openEditModal = (product) => {
+    const  variantsTemp = []
+    if (typeof product.variants !== 'object') {
+      JSON.parse(product.variants).map((val, index) => {
+        variantsTemp.push({value: val, label: val})
+      })
+    } else {
+      product.variants.map((val, index) => {
+        variantsTemp.push({value: val, label: val})
+      })
+    }
+    setKeyVariant(variantsTemp)
+    setDataState({
+      id: product.id,
+      title: product.title,
+      description: product.description,
+      product_category_id: product.product_category.id,
+      variant1: typeof product.variants !== 'object' ? JSON.parse(product.variants)[0] : product.variants[0],
+      variant2: typeof product.variants !== 'object' ? JSON.parse(product.variants)[1] : product.variants[1],
+      condition: typeof product.variants !== 'object' ? JSON.parse(product.detail)[0].value : product.detail[0].value,
+      minimum: typeof product.variants !== 'object' ? JSON.parse(product.detail)[1].value : product.detail[1].value,
+      partner_id: product.partner.id,
+    })
+    setModalEditIsOpen(true)
+  }
+
+  const fetchPartners = async () => {
+    setIsLoading(true)
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/partner`, {
+      method: 'GET',
+      headers: HEADER
+    })
+        .then(res => {
+          if(res.status === 200){
+            setIsLoading(false)
+            return res.json()
+          }else{
+            console.log('not 200')
+          }
+        })
+        .then(res => {
+          const partners = []
+          res.data.map((element, index) => {
+            partners.push({ label: element.partner_name, value: element.id })
+          })
+          setPartnerData(partners)
+        })
+        .catch(err => console.error(err))
+  }
+
+  const fetchCategory = async () => {
+    setIsLoading(true)
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/product_category`, {
+      method: 'GET',
+      headers: HEADER
+    })
+        .then(res => {
+          if(res.status === 200){
+            setIsLoading(false)
+            return res.json()
+          }else{
+            console.log('not 200')
+          }
+        })
+        .then(res => {
+          const categories = []
+          res.data.map((element, index) => {
+            categories.push({ label: element.name, value: element.id })
+          })
+          setCategoryData(categories)
+        })
+        .catch(err => console.error(err))
+  }
 
   const fetchProducts = async () => {
     setIsLoading(true)
@@ -67,6 +179,86 @@ export default function Product() {
         .catch(err => console.error(err))
   }
 
+  const handleSubmitStatus = async e => {
+    e.preventDefault()
+    setIsLoading(true)
+    setError('')
+
+    var formData = new FormData();
+    formData.append("_method", "PUT");
+    formData.append("status", dataState.status);
+    formData.append("description", dataState.descriptionReject);
+
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/product/${dataState.id}/status`,{
+      method: 'POST',
+      body: formData,
+      headers: HEADER
+    })
+        .then(res => res.json())
+        .then(res => {
+          if(res.code === 200){
+            fetchProducts()
+            setModaStatusIsOpen(false)
+            swal("Poof! Your product status has been update!", {
+              icon: "success",
+            });
+          }else{
+            document?.querySelector('div[type=modal]')?.scrollIntoView({behavior: "smooth"})// window.scroll(0,0)
+            setError(res.msg)
+            if(res.code === 401){
+              router.push('/auth/login')
+            }
+          }
+        })
+        .finally(() => {
+          setIsLoading(false)
+        })
+  }
+
+  const handleSubmitEdit = async e  => {
+    e.preventDefault()
+
+    setIsLoading(true)
+    setError('')
+
+    var formData = new FormData();
+    formData.append("title", dataState.title);
+    formData.append("description", dataState.description)
+    formData.append("product_category_id", dataState.product_category_id)
+    formData.append("partner_id", dataState.partner_id);
+    formData.append(`variants[0]`, dataState.variant1)
+    formData.append(`variants[1]`, dataState.variant2)
+    formData.append("detail[0][key]", 'Condition')
+    formData.append("detail[1][key]", 'Minimum Order')
+    formData.append("detail[0][value]", dataState.condition)
+    formData.append("detail[1][value]", dataState.minimum)
+
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/product/${dataState.id}`,{
+      method: 'POST',
+      body: formData,
+      headers: HEADER
+    })
+        .then(res => res.json())
+        .then(res => {
+          if(res.code === 200){
+            fetchProducts()
+            setModalEditIsOpen(false)
+            swal("Poof! Your data has been update!", {
+              icon: "success",
+            });
+          }else{
+            document?.querySelector('div[type=modal]')?.scrollIntoView({behavior: "smooth"})// window.scroll(0,0)
+            setError(res.msg)
+            if(res.code === 401){
+              router.push('/auth/login')
+            }
+          }
+        })
+        .finally(() => {
+          setIsLoading(false)
+        })
+  }
+
   const handleDeleteConfirmation = (id) => {
     swal({
       title: "Are you sure?",
@@ -79,7 +271,6 @@ export default function Product() {
           if (willDelete) {
             try {
               const deletedUser = await handleDelete(id)
-              // console.log(await deletedUser)
               swal("Poof! Your data has been deleted!", {
                 icon: "success",
               });
@@ -166,17 +357,236 @@ export default function Product() {
                     columns={columnsTable}
                     rows={products}
                     setRows={setProducts}
+                    onEditCallback={checkPermission(user, 'edit product')
+                        ? (item) =>  openEditModal(item)
+                        : undefined
+                    }
                     onDeleteCallback={checkPermission(user, 'delete product')
                         ? (itemId) => handleDeleteConfirmation(itemId)
                         : undefined
                     }
+                    onShowCallback={checkPermission(user, 'update status')
+                        ? (itemId) => openModalStatus(itemId)
+                        : undefined
+                    }
                 />
               </div>
+
+              {/* status modal */}
+              <RegularModal
+                  isOpen={modalStatusIsOpen}
+                  setIsOpen={setModaStatusIsOpen}
+                  title="Change Status Product"
+              >
+                <div className="text-center text-red-500">
+                  {error && (<span>{error}</span>)}
+                </div>
+                <form autoComplete="off" onSubmit={handleSubmitStatus}>
+
+                  <h6 className="text-lg font-normal leading-normal mt-0 mb-2 text-blueGray-800 mb-4">
+                    { dataState.title }
+                  </h6>
+
+                  <SelectGroup
+                      label="Update Status Product *"
+                      name="statusProduct"
+                      defaultValue={statusOption.find(statusProduct => statusProduct.value === dataState?.status)}
+                      options={statusOption}
+                      onChange={option => {
+                        setDataState({
+                          ...dataState,
+                          status: option.value
+                        })
+                      }}
+                      required
+                  />
+
+                  {
+                    dataState?.status === 3 ?
+                        <InputGroups
+                            name="descriptionReject"
+                            label="Reason Rejected"
+                            defaultValue={dataState.descriptionReject}
+                            placeholder="For example, because the product contains sara"
+                            onChange={handleChangeField}
+                            required
+                            autoFocus
+                        />
+                        : ''
+                  }
+
+                  <Button
+                      type="submit"
+                      disabled={isLoading}
+                  >Submit</Button>
+
+                </form>
+              </RegularModal>
+
+              {/* edit modal */}
+              <RegularModal
+                  isOpen={modalEditIsOpen}
+                  setIsOpen={setModalEditIsOpen}
+                  title="Edit color"
+              >
+                <div className="text-center text-red-500">
+                  {error && (<span>{error}</span>)}
+                </div>
+                <form autoComplete="off" onSubmit={handleSubmitEdit} className="">
+                  <InputGroups
+                      name="title"
+                      label="Title Product"
+                      defaultValue={dataState.title}
+                      placeholder="Title Product"
+                      onChange={handleChangeField}
+                      required
+                      autoFocus
+                  />
+
+                  <SelectGroup
+                      label="Category *"
+                      name="category_id"
+                      defaultValue={categoryData.find(category => category.value === dataState?.product_category_id)}
+                      options={categoryData}
+                      onChange={option => {
+                        setDataState({
+                          ...dataState,
+                          product_category_id: option.value
+                        })
+                      }}
+                      required
+                  />
+
+                  <SelectGroup
+                      label="Condition *"
+                      name="condition"
+                      defaultValue={conditionOptions.find(condition => condition.value === dataState?.condition)}
+                      options={conditionOptions}
+                      onChange={option => {
+                        setDataState({
+                          ...dataState,
+                          condition: option.value
+                        })
+                      }}
+                      required
+                  />
+
+                  <TextareaGroup
+                      label="Description *"
+                      defaultValue={dataState.description}
+                      name="description"
+                      onChange={handleChangeField}
+                      rows="10"
+                      placeholder={'Royal Canin Kitten in Gravy Makanan Anak Kucing Wet 3x85gr\n' +
+                          '\n' +
+                          'IMMUNE SYSTEM SUPPORT\n' +
+                          'Helps support the 2nd age kitten’s natural defences by maintaining health.\n' +
+                          '\n' +
+                          'EASY CHEWING\n' +
+                          'Small chunks in gravy.\n' +
+                          '\n' +
+                          'INSTINCTIVELY PREFERRED\n' +
+                          'Formulated to match the optimal Macro Nutritional Profile instinctively preferred by kittens.\n\n'}
+                      required
+                  />
+
+                  <SelectGroup
+                      label="Variant 1 *"
+                      name="variant1"
+                      defaultValue={variantOptions.find(variant => variant.value === dataState?.variant1)}
+                      options={variantOptions}
+                      onChange={option => {
+                        setDataState({
+                          ...dataState,
+                          variant1: option.value
+                        })
+                      }}
+                      required
+                  />
+
+                  {
+                    dataState?.variant2 !== undefined ?
+                        <SelectGroup
+                            label="Variant 2 *"
+                            name="variant2"
+                            defaultValue={variantOptions.find(variant => variant.value === dataState?.variant2)}
+                            options={variantOptions}
+                            onChange={option => {
+                              setDataState({
+                                ...dataState,
+                                variant2: option.value
+                              })
+                            }}
+                            required
+                        />
+                        :
+                        ''
+                  }
+
+                  <InputGroups
+                      name="minimum"
+                      label="Minimum Order"
+                      defaultValue={dataState.minimum}
+                      placeholder="Minimum Order"
+                      onChange={handleChangeField}
+                      required
+                      autoFocus
+                  />
+
+
+                  {!(user?.partner?.id) &&
+                      <SelectGroup
+                          label="Partner*"
+                          options={partnerData}
+                          name={`partner_id`}
+                          defaultValue={partnerData.find(partner => partner.value === dataState?.partner_id)}
+                          onChange={option => {
+                            setDataState({
+                              ...dataState,
+                              partner_id: option.value
+                            })
+                          }}
+                          required
+                      />
+                  }
+
+                  <Button
+                      type="submit"
+                      disabled={isLoading}
+                  >Submit</Button>
+
+                </form>
+              </RegularModal>
+
             </div>
           </div>
         </div>
       </>
   );
+}
+
+function Status(props) {
+  return <span className={`text-xs font-semibold inline-block py-1 px-2 uppercase rounded uppercase last:mr-0 mr-1 ${props.status === 0 ? 
+      'text-blueGray-600 bg-blueGray-200' : 
+      props.status === 1 ? 
+          'text-orange-600 bg-orange-200' : 
+          props.status ===  2 ? 
+              'text-emerald-600 bg-emerald-200' : 
+              props.status ===  3 ? 
+                  'text-red-600 bg-red-200' : 
+                  ''} 
+                  `}>{
+    props.status === 0 ?
+        'Draft' :
+        props.status === 1 ?
+            'Pending' :
+            props.status ===  2 ?
+                'Approved' :
+                props.status ===  3 ?
+                    'Rejected' :
+                    ''
+  }
+  </span> ;
 }
 
 Product.layout = Admin;
