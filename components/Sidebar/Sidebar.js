@@ -480,6 +480,12 @@ export default function Sidebar() {
                       pathname="/treatment-category"
                     />
                   )}
+                  {checkPermission(user, "read product category") && (
+                    <MenuItem
+                      name="Product Category"
+                      pathname="/product-category"
+                    />
+                  )}
                   {checkPermission(user, "read memberships") && (
                     <MenuItem name="Membership" pathname="/membership" />
                   )}
