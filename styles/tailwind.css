@@ -2117,6 +2117,10 @@ select {
   height: 6rem;
 }
 
+.h-30 {
+  height: 9rem;
+}
+
 .h-auto {
   height: auto;
 }
@@ -3714,6 +3718,10 @@ select {
   width: 4rem;
 }
 
+.w-20 {
+  width: 8rem;
+}
+
 .w-52 {
   width: 13rem;
 }
@@ -3766,6 +3774,14 @@ select {
   z-index: 50;
 }
 
+.gap-4 {
+  gap: 0.1rem;
+}
+
+.gap-5 {
+  gap: 0.5rem;
+}
+
 .gap-6 {
   gap: 1.5rem;
 }
@@ -3800,6 +3816,10 @@ select {
 
 .grid-cols-4 {
   grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.grid-cols-6 {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
 }
 
 .transform {

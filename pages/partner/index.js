@@ -252,7 +252,6 @@ export default function Partner({
 
       const cookies = parseCookies()
       // console.log(cookies)
-
       var formData = new FormData();
       formData.append("partner_name", dataState.partner_name);
       formData.append("address", dataState.address);

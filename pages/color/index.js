@@ -196,7 +196,6 @@ export default function Color() {
                 if (willDelete) {
                     try {
                         const deletedUser = await handleDelete(id)
-                        // console.log(await deletedUser)
                         swal("Poof! Your data has been deleted!", {
                             icon: "success",
                         });
