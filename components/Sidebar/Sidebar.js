@@ -70,7 +70,7 @@ export default function Sidebar() {
     partner: false,
     master: false,
     menu: false,
-    seller: false,
+    marketplaceManagement: false,
     petInformation: false,
     transaction: false,
     userManagement: false,
@@ -81,7 +81,7 @@ export default function Sidebar() {
       if([ '/user', '/role', '/privilege', '/customer',].includes(window.location.pathname)) 
         setIsMenuOpen({...isMenuOpen, userManagement: true});
     if(['/product', '/product/create',].includes(window.location.pathname))
-      setIsMenuOpen({...isMenuOpen, seller: true});
+      setIsMenuOpen({...isMenuOpen, marketplaceManagement: true});
       if([ '/partner', '/treatment', '/groomer', '/doctor', '/schedule'].includes(window.location.pathname)) 
         setIsMenuOpen({...isMenuOpen, partner: true}); 
       if(['/service', '/membership', 'treatment-category'].includes(window.location.pathname))
@@ -256,12 +256,12 @@ export default function Sidebar() {
                 <div
                     className="inline-flex justify-between w-full cursor-pointer"
                     onClick={() =>{
-                      setIsMenuOpen({ ...isMenuOpen, seller: !isMenuOpen.seller })
-                      window.location.hash = 'seller'
+                      setIsMenuOpen({ ...isMenuOpen, marketplaceManagement: !isMenuOpen.marketplaceManagement })
+                      window.location.hash = 'marketplaceManagement'
                     }}
                 >
                   <span className="text-xs uppercase py-3 font-bold block text-blueGray-700 ">
-                    Seller
+                    Marketplace Management
                   </span>
                   {/* <span className="text-xs uppercase py-3 font-bold block text-blueGray-700 ">^</span> */}
                   <svg
@@ -280,7 +280,7 @@ export default function Sidebar() {
                 </div>
                 <ul
                     className={`${
-                        !isMenuOpen.seller && "hidden"
+                        !isMenuOpen.marketplaceManagement && "hidden"
                     } ml-2 md:flex-col md:min-w-full flex flex-col list-none`}
                 >
                   {checkPermission(user, "read product") && (
