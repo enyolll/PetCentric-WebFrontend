@@ -21,9 +21,7 @@ export async function getServerSideProps(ctx) {
         transactionId: transaction_id
       },
     }
-  
-  
-  }
+}
 
 const getTransactionsData = async (transactionId, callback) => {
   const cookies = parseCookies()

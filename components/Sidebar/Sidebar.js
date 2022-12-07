@@ -289,6 +289,9 @@ export default function Sidebar() {
                   {checkPermission(user, "create product") && (
                       <MenuItem name="Add Product" pathname="/product/create" />
                   )}
+                  {checkPermission(user, "create product") && (
+                      <MenuItem name="Variant Product" pathname="/product/variants" />
+                  )}
                 </ul>
               </li>
 
