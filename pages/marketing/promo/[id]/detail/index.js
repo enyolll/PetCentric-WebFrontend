@@ -10,6 +10,7 @@ import Table from "components/Table/Table";
 import UserContext from "contexts/UserContext";
 import swal from 'sweetalert'
 import FormatDateYMD from "Utils/Date/FormatDateYMD";
+import CheckboxGroup from "../../../../../components/Input/CheckboxGroup";
 
 
 const HEADER = {
@@ -313,20 +314,24 @@ export default function MarketingPromotion() {
                                         <table className="border-collapse table-auto w-full text-sm">
                                             <thead>
                                             <tr className="text-left mb-3">
-                                                <th>No</th>
-                                                <th className="w-3/12">Product Info </th>
-                                                <th>Price</th>
-                                                <th>Promo Price</th>
-                                                <th>Discount (%)</th>
-                                                <th>Qty</th>
-                                                <th>Max Purchase</th>
-                                                <th>Highlight</th>
+                                                <th style={{'width': '5%'}}>No</th>
+                                                <th style={{'width': '5%'}}>Check</th>
+                                                <th style={{'width': '20%'}}>Product Info </th>
+                                                <th style={{'width': '10%'}}>Price</th>
+                                                <th style={{'width': '10%'}}>Promo Price</th>
+                                                <th style={{'width': '10%'}}>Discount (%)</th>
+                                                <th style={{'width': '10%'}}>Qty</th>
+                                                <th style={{'width': '10%'}}>Max Purchase</th>
+                                                <th style={{'width': '10%'}}>Highlight</th>
                                             </tr>
                                             </thead>
                                             <tbody>
                                             {products.map((valProducts, index) => {
                                                 return <tr>
                                                     <td>{index  + 1}</td>
+                                                    <td>
+                                                        <input type="checkbox"/>
+                                                    </td>
                                                     <td>
                                                         <div className="flex">
                                                             <div>
