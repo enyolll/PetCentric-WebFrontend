@@ -24,11 +24,11 @@ const checkPermission = (userContext, permissionName) => {
 
 const columnsTable = [
     {name: 'no', text: 'No.'},
-    {name: 'code', text: 'Code'},
-    {name: 'ekspedisi.ekspedisi_namme', text: 'Expedition Name'},
+    {name: 'ekspedisi.code', text: 'Code'},
+    {name: 'ekspedisi.ekspedisi_name', text: 'Expedition Name'},
     {name: 'partner.partner_name', text: 'Partner Name'},
     {name: 'partner.address', text: 'Partner Address'},
-    {name: 'partner.123456', text: 'Partner Telp'},
+    {name: 'partner.telp', text: 'Partner Telp'},
     {name: 'created_at', text: 'Created At', render: item => FormatDateYMD(item.created_at)},
 ]
 
@@ -172,9 +172,9 @@ export default function Shipping() {
             .then(res => res.json())
             .then(res => {
                 if(res.code === 200){
-                    updateServiceData()
                     console.log('success')
                     setModalCreateIsOpen(false)
+                    getExpeditionsData()
                 }else{
                     document?.querySelector('div[type=modal]')?.scrollIntoView({behavior: "smooth"})// window.scroll(0,0)
                     setError(res.msg)
@@ -316,7 +316,7 @@ export default function Shipping() {
                         <div className="relative w-full">
 
                             <hr />
-                            {/* Projects table */}
+                             {/*Projects table */}
                             <Table
                                 columns={columnsTable}
                                 rows={shipping}
