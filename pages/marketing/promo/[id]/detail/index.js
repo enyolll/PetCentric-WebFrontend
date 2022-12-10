@@ -2,7 +2,7 @@ import {useState, useEffect, useContext} from "react";
 import Admin from "layouts/Admin.js";
 import Button from "components/Atoms/Button";
 import nookies, { parseCookies } from "nookies";
-import router from "next/router";
+import router, {useRouter} from "next/router";
 import RegularModal from "components/Modal/RegularModal";
 import InputGroups from "components/Input/InputGroup";
 import SelectGroup from "components/Input/SelectGroup";
@@ -40,11 +40,15 @@ export default function MarketingPromotion() {
     const color = "light"
 
     const user = useContext(UserContext)
+    const router = useRouter()
+    const idPromo  = router.query.id
     const [promotionProducts, setPromotionProduct] = useState([])
-    const [promo, setPromo] = useState([])
+    const [promoDetail, setPromoDetail] = useState([])
     const [products, setProducts] = useState([]);
     const [modalCreateIsOpen, setModalCreateIsOpen] = useState(false);
     const [modalEditIsOpen, setModalEditIsOpen] = useState(false);
+    const [toggle, setToggle] = useState(false);
+
 
     const [dataState, setDataState] = useState({
         promo_id: '',
@@ -59,7 +63,7 @@ export default function MarketingPromotion() {
 
     useEffect(() => {
         fetchProducts()
-        // fetchPromo()
+        fetchPromo()
         // fetchPromotionProducts()
     }, []);
 
@@ -75,6 +79,10 @@ export default function MarketingPromotion() {
             ...dataState,
             [e.target.name]: e.target.value
         })
+    }
+
+    const handleToggle =  index => e => {
+        setToggle({...toggle, [index]: e.value})
     }
 
 
@@ -93,18 +101,14 @@ export default function MarketingPromotion() {
                 }
             })
             .then(res => {
-                const products = []
-                res.data.map((element, index) => {
-                    products.push({ label: element.title, value: element.id })
-                })
-                setProducts(products)
+                setProducts(res.data)
             })
             .catch(err => console.error(err))
     }
 
     const fetchPromo = async () => {
         setIsLoading(true)
-        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/promo`, {
+        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/promo/${idPromo}`, {
             method: 'GET',
             headers: HEADER
         })
@@ -117,11 +121,8 @@ export default function MarketingPromotion() {
                 }
             })
             .then(res => {
-                const promo = []
-                res.data.map((element, index) => {
-                    promo.push({ label: element.title, value: element.id })
-                })
-                setPromo(promo)
+                setPromoDetail(res.data)
+                console.log()
             })
             .catch(err => console.error(err))
     }
@@ -266,33 +267,146 @@ export default function MarketingPromotion() {
                                             (color === "light" ? "text-blueGray-700" : "text-white")
                                         }
                                     >
-                                        Marketing Ads Data
+                                        New Discount Data
                                     </h3>
-                                    <div className="">
-                                        {checkPermission(user, 'create ads') &&
-                                            <Button
-                                                onClick={() => setModalCreateIsOpen(true)}
-                                            >
-                                                Create
-                                            </Button>
-                                        }
-                                    </div>
                                 </div>
                             </div>
                         </div>
-                        <div className="relative w-full">
-
-                            <hr />
+                        <div className="relative w-full p-8">
+                            <div className="flex justify-between">
+                                <div className="w-full">
+                                    <InputGroups
+                                        name="title"
+                                        label="Promotion Name *"
+                                        placeholder="Diskon kemerdekaan"
+                                        defaultValue={promoDetail.title}
+                                        onChange={handleChangeField}
+                                        required
+                                    />
+                                </div>
+                                <div className="w-full ml-3">
+                                    <InputGroups
+                                        name="start_date"
+                                        label="Start Date *"
+                                        type="datetime-local"
+                                        defaultValue={promoDetail.start_date}
+                                        onChange={handleChangeField}
+                                        required
+                                    />
+                                </div>
+                                <div className="w-full ml-3">
+                                    <InputGroups
+                                        name="end_date"
+                                        label="End Date *"
+                                        type="datetime-local"
+                                        defaultValue={promoDetail.end_date}
+                                        onChange={handleChangeField}
+                                        required
+                                    />
+                                </div>
+                            </div>
+                            <hr className="mb-3" />
                             {/* Projects table */}
-                            <Table
-                                columns={columnsTable}
-                                rows={promotionProducts}
-                                setRows={setPromotionProduct}
-                                onDeleteCallback={checkPermission(user, 'delete promotion products')
-                                    ? (itemId) => handleDeleteConfirmation(itemId)
-                                    : undefined
-                                }
-                            />
+                            <form>
+                                <div className=" relative rounded-xl overflow-auto">
+                                    <div className="shadow-sm overflow-hidden my-8">
+                                        <table className="border-collapse table-auto w-full text-sm">
+                                            <thead>
+                                            <tr className="text-left mb-3">
+                                                <th>No</th>
+                                                <th className="w-3/12">Product Info </th>
+                                                <th>Price</th>
+                                                <th>Promo Price</th>
+                                                <th>Discount (%)</th>
+                                                <th>Qty</th>
+                                                <th>Max Purchase</th>
+                                                <th>Highlight</th>
+                                            </tr>
+                                            </thead>
+                                            <tbody>
+                                            {products.map((valProducts, index) => {
+                                                return <tr>
+                                                    <td>{index  + 1}</td>
+                                                    <td>
+                                                        <div className="flex">
+                                                            <div>
+                                                                {
+                                                                    valProducts.product_galleries[index].is_default === 1 &&
+                                                                    valProducts.product_galleries[index].is_variant === 0 ?
+                                                                        <img className="shadow object-cover rounded h-20 w-20 border-none" src={valProducts.product_galleries[index].image_url} alt={valProducts.product_galleries[index].image_url} />
+                                                                        :
+                                                                        ''
+                                                                }
+                                                            </div>
+                                                            <div className="ml-2">
+                                                                <p className="block text-sm font-medium text-gray-700 mb-1">
+                                                                    { valProducts.title }
+                                                                </p>
+                                                                <p className="block text-sm text-gray-700 mb-1">
+                                                                    Stock
+                                                                </p>
+                                                                <p className="block text-sm text-gray-700 mb-1">
+                                                                    SKU
+                                                                </p>
+                                                            </div>
+                                                        </div>
+                                                    </td>
+                                                    <td>
+                                                        <td>Rp. 220.200</td>
+                                                    </td>
+                                                    <td>
+                                                        <InputGroups
+                                                            name={`promo_price_${index}`}
+                                                            placeholder="Rp. 50.000"
+                                                            onChange={handleChangeField}
+                                                            required
+                                                        />
+                                                    </td>
+                                                    <td>
+                                                        <InputGroups
+                                                            name={`discount_${index}`}
+                                                            placeholder="50%"
+                                                            onChange={handleChangeField}
+                                                            required
+                                                        />
+                                                    </td>
+                                                    <td>
+                                                        <InputGroups
+                                                            name={`quantity_${index}`}
+                                                            placeholder="5"
+                                                            onChange={handleChangeField}
+                                                            required
+                                                        />
+                                                    </td>
+                                                    <td>
+                                                        <InputGroups
+                                                            name={`max_purchase_${index}`}
+                                                            placeholder="10"
+                                                            onChange={handleChangeField}
+                                                            required
+                                                        />
+                                                    </td>
+                                                    <td>
+                                                        <SelectGroup
+                                                            options={optionHighlight}
+                                                            name={`status`}
+                                                            onChange={handleToggle(index)}
+                                                            required
+                                                        />
+                                                    </td>
+                                                </tr>
+
+                                            })}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                                <hr className="mt-3"/>
+                                <div className="flex mt-4">
+                                    <Button>Save Draft</Button>
+                                    <Button>Apply</Button>
+                                </div>
+                            </form>
                         </div>
                     </div>
                 </div>
@@ -310,17 +424,17 @@ export default function MarketingPromotion() {
                 </div>
                 <form autoComplete="off" onSubmit={handleSubmitCreate} className="">
 
-                    <SelectGroup
-                        label="Promo *"
-                        name="promo"
-                        options={promo}
-                        onChange={option => {
-                            setDataState({
-                                ...dataState,
-                                promo_id: option.value
-                            })
-                        }}
-                    />
+                    {/*<SelectGroup*/}
+                    {/*    label="Promo *"*/}
+                    {/*    name="promo"*/}
+                    {/*    options={promo}*/}
+                    {/*    onChange={option => {*/}
+                    {/*        setDataState({*/}
+                    {/*            ...dataState,*/}
+                    {/*            promo_id: option.value*/}
+                    {/*        })*/}
+                    {/*    }}*/}
+                    {/*/>*/}
 
                     <SelectGroup
                         label="Product *"

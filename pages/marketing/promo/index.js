@@ -33,7 +33,7 @@ const columnsTable = [
     {name: 'end_date', text: 'End Date'},
     {name: 'partner.partner_name', text: 'Partner Name'},
     {name: 'partner.address', text: 'Partner Address'},
-    {name: 'partner.123456', text: 'Partner Telp'},
+    {name: 'partner.telp', text: 'Partner Telp'},
     {name: 'status', text: 'Status'},
     {name: 'created_at', text: 'Created At', render: item => FormatDateYMD(item.created_at)},
 ]
@@ -126,7 +126,7 @@ export default function MarketingAds() {
                     if(res.status === 401){
                         router.push('/auth/login')
                     }else{
-                        router.push('/500')
+                        // router.push('/500')
                     }
                 }
             })
@@ -291,7 +291,7 @@ export default function MarketingAds() {
                                             (color === "light" ? "text-blueGray-700" : "text-white")
                                         }
                                     >
-                                        Marketing Ads Data
+                                        Marketing Promo Data
                                     </h3>
                                     <div className="">
                                         {checkPermission(user, 'create ads') &&
@@ -313,6 +313,7 @@ export default function MarketingAds() {
                                 columns={columnsTable}
                                 rows={promotions}
                                 setRows={setPromotions}
+                                onShowCallback={(item) =>  router.push(`/marketing/promo/${item.id}/detail`)}
                                 onEditCallback={checkPermission(user, 'edit promotions')
                                     ? (item) =>  openEditModal(item)
                                     : undefined

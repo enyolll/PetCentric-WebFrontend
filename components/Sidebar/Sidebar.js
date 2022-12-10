@@ -88,7 +88,7 @@ export default function Sidebar() {
         setIsMenuOpen({...isMenuOpen, master: true});
       if(['/city', '/district', '/expedition',].includes(window.location.pathname))
         setIsMenuOpen({...isMenuOpen, menu: true});
-      if(['/marketing/ads', '/marketing/promotion'].includes(window.location.pathname))
+      if(['/marketing/promo'].includes(window.location.pathname))
       setIsMenuOpen({...isMenuOpen, marketing: true});
       if(['/pet-category', '/breed', '/color', 'hair-type', 'health-status'].includes(window.location.pathname))
         setIsMenuOpen({...isMenuOpen, petInformation: true});
@@ -480,11 +480,8 @@ export default function Sidebar() {
                         !isMenuOpen.marketing && "hidden"
                     } ml-2 md:flex-col md:min-w-full flex flex-col list-none`}
                 >
-                  {checkPermission(user, "read ads") && (
-                      <MenuItem name="Ads" pathname="/marketing/ads" />
-                  )}
-                  {checkPermission(user, "read promotion") && (
-                      <MenuItem name="Promotion" pathname="/marketing/promotion" />
+                  {checkPermission(user, "read promo") && (
+                      <MenuItem name="Promo" pathname="/marketing/promo" />
                   )}
                 </ul>
               </li>
