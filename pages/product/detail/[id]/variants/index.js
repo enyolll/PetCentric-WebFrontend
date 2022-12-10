@@ -53,6 +53,7 @@ export default function ProductDetail() {
     const [variants, setVariants] = useState([])
     const [imageGallery, setImageGallery] = useState([])
     const [modalEditIsOpen, setModalEditIsOpen] = useState(false)
+    const [modalCreateVariantIsOpen, setModalCreateVariantIsOpen] = useState(false)
     const [error, setError] = useState('')
     const [isLoading, setIsLoading] = useState(false)
 
@@ -148,6 +149,7 @@ export default function ProductDetail() {
                 setIsLoading(false)
             })
     }
+
 
     const handleVariantDeleteConfirmation = (idVariant) => {
         swal({
@@ -332,7 +334,7 @@ export default function ProductDetail() {
                                     <div className="">
                                         {checkPermission(user, 'create color') &&
                                             <Button
-                                                onClick={() =>  router.push('/product/create')}
+                                                onClick={() =>  setModalCreateVariantIsOpen(true)}
                                             >
                                                 Create Variants
                                             </Button>
