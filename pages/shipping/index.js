@@ -161,7 +161,7 @@ export default function Shipping() {
         setError('')
 
         const formData = new FormData();
-        formData.append("partner_id", dataState.partner_id !== null ? user.partner_id : dataState.partner_id);
+        formData.append("partner_id", dataState.partner_id === '' ? user.partner_id : dataState.partner_id);
         formData.append("ekspedisi_id", dataState.ekspedisi_id);
 
         const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/partner_has_ekspedisi`,{
@@ -198,7 +198,7 @@ export default function Shipping() {
         const cookies = parseCookies()
 
         const formData = new FormData();
-        formData.append("partner_id", dataState.partner_id !== null ? user.partner_id : dataState.partner_id);
+        formData.append("partner_id", dataState.partner_id === '' ? user.partner_id : dataState.partner_id);
         formData.append("ekspedisi_id", dataState.ekspedisi_id);
 
         const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/partner_has_ekspedisi/${dataState.id}`,{
