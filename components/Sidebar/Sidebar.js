@@ -78,7 +78,7 @@ export default function Sidebar() {
   
   useEffect(() => {
     // window.location.hash = keys(isMenuOpen.find(item => item === true))[0]  
-      if([ '/user', '/role', '/privilege', '/customer',].includes(window.location.pathname)) 
+      if([ '/user', '/operator', '/role', '/privilege', '/customer',].includes(window.location.pathname))
         setIsMenuOpen({...isMenuOpen, userManagement: true});
     if(['/product', '/product/create',].includes(window.location.pathname))
       setIsMenuOpen({...isMenuOpen, marketplaceManagement: true});
@@ -241,6 +241,9 @@ export default function Sidebar() {
                 >
                   {checkPermission(user, "read user") && (
                     <MenuItem name="User" pathname="/user" />
+                  )}
+                  {checkPermission(user, "read user") && (
+                      <MenuItem name="Operator" pathname="/operator" />
                   )}
                   {checkPermission(user, "read role") && (
                     <MenuItem name="Role" pathname="/role" />
