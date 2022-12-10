@@ -161,7 +161,7 @@ export default function Shipping() {
         setError('')
 
         const formData = new FormData();
-        formData.append("partner_id", dataState.partner_id);
+        formData.append("partner_id", dataState.partner_id !== null ? user.partner_id : dataState.partner_id);
         formData.append("ekspedisi_id", dataState.ekspedisi_id);
 
         const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/partner_has_ekspedisi`,{
@@ -198,7 +198,7 @@ export default function Shipping() {
         const cookies = parseCookies()
 
         const formData = new FormData();
-        formData.append("partner_id", dataState.partner_id);
+        formData.append("partner_id", dataState.partner_id !== null ? user.partner_id : dataState.partner_id);
         formData.append("ekspedisi_id", dataState.ekspedisi_id);
 
         const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/partner_has_ekspedisi/${dataState.id}`,{
@@ -302,13 +302,13 @@ export default function Shipping() {
                                         Shiping Data
                                     </h3>
                                     <div className="">
-                                        {checkPermission(user, 'create expeditions') &&
+                                        {/*{checkPermission(user, 'create expeditions') &&*/}
                                             <Button
                                                 onClick={() => setModalCreateIsOpen(true)}
                                             >
                                                 Create
                                             </Button>
-                                        }
+                                        {/*}*/}
                                     </div>
                                 </div>
                             </div>
@@ -321,14 +321,8 @@ export default function Shipping() {
                                 columns={columnsTable}
                                 rows={shipping}
                                 setRows={setShipping}
-                                onEditCallback={checkPermission(user, 'edit shipping')
-                                    ? (item) =>  openEditModal(item)
-                                    : undefined
-                                }
-                                onDeleteCallback={checkPermission(user, 'delete shipping')
-                                    ? (itemId) => handleDeleteConfirmation(itemId)
-                                    : undefined
-                                }
+                                onEditCallback={(item) =>  openEditModal(item)}
+                                onDeleteCallback={(itemId) => handleDeleteConfirmation(itemId)}
                             />
                         </div>
                     </div>
