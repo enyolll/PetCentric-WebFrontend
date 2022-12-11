@@ -24,7 +24,7 @@ const columnsTable = [
   {name: 'title', text: 'Name'},
   {name: 'product_category.name', text: 'Category'},
   {name: 'partner.partner_name', text: 'Partner'},
-  // {name: 'description', text: 'Description'},
+  {name: 'published_at', text: 'Published At', render: item => Published(item)},
   {name: 'created_at', text: 'Created At', render: item => FormatDateYMD(item.created_at)},
 ]
 
@@ -182,6 +182,38 @@ export default function Product() {
           setProducts(addedIndex)
         })
         .catch(err => console.error(err))
+  }
+
+
+  const handlePublished = async (e, product) => {
+    e.preventDefault()
+    setIsLoading(true)
+    setError('')
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/product/${product.id}/publish-toggle`,{
+      method: 'PUT',
+      headers: HEADER
+    })
+        .then(res => res.json())
+        .then(res => {
+          if(res.code === 200){
+            fetchProducts()
+            swal("Poof! Your product status has been update!", {
+              icon: "success",
+            });
+          }else{
+            document?.querySelector('div[type=modal]')?.scrollIntoView({behavior: "smooth"})// window.scroll(0,0)
+            setError(res.msg)
+            swal(res.msg, {
+              icon: "error",
+            });
+            if(res.code === 401){
+              router.push('/auth/login')
+            }
+          }
+        })
+        .finally(() => {
+          setIsLoading(false)
+        })
   }
 
   const handleSubmitStatus = async e => {
@@ -374,14 +406,16 @@ export default function Product() {
                         ? (item) =>  router.push(`/product/detail/${item.id}/variants`)//openEditModal(item)
                         : undefined
                     }
-                    otherRawAction={checkPermission(user, 'update status')
-                        ? item => [
+                    otherRawAction={ item => [
                           <button
                               onClick={e  => openModalStatus(e, item)}
                               className={`bg-emerald-400 text-white active:bg-blueGray-600 text-sm font-bold uppercase px-2 py-1 rounded shadow  mr-1 my-auto  ease-linear transition-all duration-150`}
-                          ><i className="fas fa-lightbulb"></i></button>
+                          ><i className="fas fa-lightbulb"></i></button>,
+                      <button
+                          onClick={e  => handlePublished(e, item)}
+                          className={`bg-lightBlue-500 text-white active:bg-blueGray-600 text-sm font-bold uppercase px-2 py-1 rounded shadow  mr-1 my-auto  ease-linear transition-all duration-150`}
+                      ><i className="fas fa-cloud-arrow-up"></i></button>
                         ]
-                        : undefined
                     }
                 />
               </div>
@@ -585,6 +619,18 @@ export default function Product() {
         </div>
       </>
   );
+}
+
+function Published(props) {
+  return <span className={`text-xs font-semibold inline-block py-1 px-2 uppercase rounded uppercase last:mr-0 mr-1 ${props.published_at === null ?
+      'text-blueGray-600 bg-blueGray-200' :
+          'text-emerald-600 bg-emerald-200'}
+          `}>{
+    props.published_at === null ?
+        'UNPUBLISHED' :
+            'PUBLISHED'
+  }
+  </span> ;
 }
 
 function Status(props) {
