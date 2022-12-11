@@ -7,6 +7,10 @@ import Table from "components/Table/Table";
 import UserContext from "contexts/UserContext";
 import swal from 'sweetalert'
 import FormatDateYMD from "Utils/Date/FormatDateYMD";
+import RegularModal from "../../../../../components/Modal/RegularModal";
+import InputGroups from "../../../../../components/Input/InputGroup";
+import SelectGroup from "../../../../../components/Input/SelectGroup";
+import TextareaGroup from "../../../../../components/Input/TextareaGroup";
 
 
 const HEADER = {
@@ -36,6 +40,15 @@ const tableGallery = [
     {name: 'created_at', text: 'Created At', render: item => FormatDateYMD(item.created_at)},
 ]
 
+const activeOptions = [
+    {label: "Active", value: 1},
+    {label: "Nonactive", value:  0},
+]
+
+const defaultOptions = [
+    {label: "Yes", value: 1},
+    {label: "No", value:  0},
+]
 
 const checkPermission = (userContext, permissionName) => {
     return (userContext?.roles[0]?.name === 'Super Admin' || userContext?.permissions.map(item => item.name).includes(permissionName))
@@ -52,7 +65,7 @@ export default function ProductDetail() {
     const [detailProduct, setDetailProduct] = useState([])
     const [variants, setVariants] = useState([])
     const [imageGallery, setImageGallery] = useState([])
-    const [modalEditIsOpen, setModalEditIsOpen] = useState(false)
+    const [modalEditVariantIsOpen, setModalEditVariantIsOpen] = useState(false)
     const [modalCreateVariantIsOpen, setModalCreateVariantIsOpen] = useState(false)
     const [error, setError] = useState('')
     const [isLoading, setIsLoading] = useState(false)
@@ -98,6 +111,72 @@ export default function ProductDetail() {
                 setImageGallery(addedIndexGallery)
             })
             .catch(err => console.error(err))
+    }
+
+    const handleChangeField = e => {
+        setDataState({
+            ...dataState,
+            [e.target.name]: e.target.value
+        })
+    }
+
+    const openEditVariantModal = (variant) => {
+        setDataState({
+            id: variant.id,
+            attribute1: variant.attribute1,
+            attribute2: variant.attribute2,
+            sku: variant.sku,
+            price: variant.price,
+            stock: variant.stock,
+            weight: variant.weight,
+            is_default: variant.is_default,
+            is_active: variant.is_active,
+            file: variant.file,
+        })
+        setModalEditVariantIsOpen(true)
+    }
+
+    const handleSubmitEditVariant = async e  => {
+        e.preventDefault()
+
+        setIsLoading(true)
+        setError('')
+
+        const formData = new FormData();
+        formData.append("attribute1", dataState.attribute1)
+        formData.append("attribute2", dataState.attribute2)
+        formData.append("sku", dataState.sku)
+        formData.append("price", dataState.price)
+        formData.append("stock", dataState.stock)
+        formData.append("weight", dataState.weight)
+        formData.append("is_default", dataState.is_default)
+        formData.append("is_active", dataState.is_active)
+        formData.append("file", dataState.file)
+
+        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/product/${dataState.id}/variant`,{
+            method: 'POST',
+            body: formData,
+            headers: HEADER
+        })
+            .then(res => res.json())
+            .then(res => {
+                if(res.code === 200){
+                    fetchDetailProducts()
+                    setModalEditVariantIsOpen(false)
+                    swal("Poof! Your data has been update!", {
+                        icon: "success",
+                    });
+                }else{
+                    document?.querySelector('div[type=modal]')?.scrollIntoView({behavior: "smooth"})// window.scroll(0,0)
+                    setError(res.msg)
+                    if(res.code === 401){
+                        router.push('/auth/login')
+                    }
+                }
+            })
+            .finally(() => {
+                setIsLoading(false)
+            })
     }
 
     const handleDeleteVariant = async(idVariant)  => {
@@ -350,14 +429,9 @@ export default function ProductDetail() {
                                 columns={tableVariants}
                                 rows={variants}
                                 setRows={setVariants}
-                                onDeleteCallback={checkPermission(user, 'delete product')
-                                    ? (itemId) => handleVariantDeleteConfirmation(itemId)
-                                    : undefined
+                                onDeleteCallback={(itemId) => handleVariantDeleteConfirmation(itemId)}
+                                onEditCallback={(item) =>  openEditVariantModal(item)
                                 }
-                                // onShowCallback={checkPermission(user, 'edit variants')
-                                //     ? (item) =>  router.push(`/product/detail/${item.id}/variants`)//openEditModal(item)
-                                //     : undefined
-                                // }
                             />
                         </div>
 
@@ -403,9 +477,235 @@ export default function ProductDetail() {
                                 }
                             />
                         </div>
-
                     </div>
                 </div>
+                {/* creaate variant modal */}
+                <RegularModal
+                    isOpen={modalCreateVariantIsOpen}
+                    setIsOpen={setModalCreateVariantIsOpen}
+                    title="Create Variant"
+                >
+                    <div className="text-center text-red-500">
+                        {error && (<span>{error}</span>)}
+                    </div>
+                    <form autoComplete="off" onSubmit={handleSubmitEditVariant} className="">
+                        <InputGroups
+                            name="attribute1"
+                            label="Variant 1"
+                            placeholder="Variant 1"
+                            onChange={handleChangeField}
+                            autoFocus
+                        />
+
+                        <InputGroups
+                            name="attribute2"
+                            label="Variant 2"
+                            placeholder="Variant 2"
+                            onChange={handleChangeField}
+                            autoFocus
+                        />
+
+                        <InputGroups
+                            name="sku"
+                            label="SKU"
+                            placeholder="SKU"
+                            onChange={handleChangeField}
+                            required
+                            autoFocus
+                        />
+
+                        <InputGroups
+                            name="price"
+                            label="Price"
+                            type="number"
+                            placeholder="Price"
+                            onChange={handleChangeField}
+                            required
+                            autoFocus
+                        />
+
+                        <InputGroups
+                            name="stock"
+                            label="Stock"
+                            type="number"
+                            placeholder="Stock"
+                            onChange={handleChangeField}
+                            required
+                            autoFocus
+                        />
+
+
+                        <InputGroups
+                            name="weight"
+                            label="Weight"
+                            type="number"
+                            placeholder="Weight"
+                            onChange={handleChangeField}
+                            required
+                            autoFocus
+                        />
+
+                        <InputGroups
+                            name="file"
+                            label="Photos"
+                            type="file"
+                            placeholder="FIle"
+                            onChange={handleChangeField}
+                            required
+                            autoFocus
+                        />
+
+                        <SelectGroup
+                            label="Is Default *"
+                            name="is_default"
+                            options={defaultOptions}
+                            onChange={option => {
+                                setDataState({
+                                    ...dataState,
+                                    is_default: option.value
+                                })
+                            }}
+                            required
+                        />
+
+                        <SelectGroup
+                            label="Is Active *"
+                            name="is_active"
+                            options={defaultOptions}
+                            onChange={option => {
+                                setDataState({
+                                    ...dataState,
+                                    is_active: option.value
+                                })
+                            }}
+                            required
+                        />
+
+                        <Button
+                            type="submit"
+                            disabled={isLoading}
+                        >Submit</Button>
+
+                    </form>
+                </RegularModal>
+
+                {/* edit variant modal */}
+                <RegularModal
+                    isOpen={modalEditVariantIsOpen}
+                    setIsOpen={setModalEditVariantIsOpen}
+                    title="Edit Variant"
+                >
+                    <div className="text-center text-red-500">
+                        {error && (<span>{error}</span>)}
+                    </div>
+                    <form autoComplete="off" onSubmit={handleSubmitEditVariant} className="">
+                        <InputGroups
+                            name="attribute1"
+                            label="Variant 1"
+                            defaultValue={dataState.attribute1}
+                            placeholder="Variant 1"
+                            onChange={handleChangeField}
+                            autoFocus
+                        />
+
+                        <InputGroups
+                            name="attribute2"
+                            label="Variant 2"
+                            defaultValue={dataState.attribute2}
+                            placeholder="Variant 2"
+                            onChange={handleChangeField}
+                            autoFocus
+                        />
+
+                        <InputGroups
+                            name="sku"
+                            label="SKU"
+                            defaultValue={dataState.sku}
+                            placeholder="SKU"
+                            onChange={handleChangeField}
+                            required
+                            autoFocus
+                        />
+
+                        <InputGroups
+                            name="price"
+                            label="Price"
+                            type="number"
+                            defaultValue={dataState.price}
+                            placeholder="Price"
+                            onChange={handleChangeField}
+                            required
+                            autoFocus
+                        />
+
+                        <InputGroups
+                            name="stock"
+                            label="Stock"
+                            type="number"
+                            defaultValue={dataState.stock}
+                            placeholder="Stock"
+                            onChange={handleChangeField}
+                            required
+                            autoFocus
+                        />
+
+
+                        <InputGroups
+                            name="weight"
+                            label="Weight"
+                            type="number"
+                            defaultValue={dataState.weight}
+                            placeholder="Weight"
+                            onChange={handleChangeField}
+                            required
+                            autoFocus
+                        />
+
+                        <InputGroups
+                            name="file"
+                            label="Photos"
+                            type="file"
+                            defaultValue={dataState.file}
+                            placeholder="File"
+                            onChange={handleChangeField}
+                            autoFocus
+                        />
+
+                        <SelectGroup
+                            label="Is Default *"
+                            name="is_default"
+                            defaultValue={defaultOptions.find(defaultOption => defaultOption.value === dataState?.is_default)}
+                            options={defaultOptions}
+                            onChange={option => {
+                                setDataState({
+                                    ...dataState,
+                                    is_default: option.value
+                                })
+                            }}
+                            required
+                        />
+
+                        <SelectGroup
+                            label="Is Active *"
+                            name="is_active"
+                            defaultValue={activeOptions.find(activeOption => activeOption.value === dataState?.is_active)}
+                            options={defaultOptions}
+                            onChange={option => {
+                                setDataState({
+                                    ...dataState,
+                                    is_active: option.value
+                                })
+                            }}
+                            required
+                        />
+
+                        <Button
+                            type="submit"
+                            disabled={isLoading}
+                        >Submit</Button>
+
+                    </form>
+                </RegularModal>
             </div>
         </>
     );
