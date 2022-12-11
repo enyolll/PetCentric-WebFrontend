@@ -103,10 +103,10 @@ export default function Product() {
       title: product.title,
       description: product.description,
       product_category_id: product.product_category.id,
-      variant1: typeof product.variants !== 'object' ? JSON.parse(product.variants)[0] : product.variants[0],
-      variant2: typeof product.variants !== 'object' ? JSON.parse(product.variants)[1] : product.variants[1],
-      condition: typeof product.variants !== 'object' ? JSON.parse(product.detail)[0].value : product.detail[0].value,
-      minimum: typeof product.variants !== 'object' ? JSON.parse(product.detail)[1].value : product.detail[1].value,
+      variant1: product.variants.length === 0 ? '' : typeof product.variants !== 'object' ? JSON.parse(product.variants)[0] : product.variants[0],
+      variant2: product.variants.length === 0 ? '' : typeof product.variants !== 'object' ? JSON.parse(product.variants)[1] : product.variants[1],
+      condition: product.variants.length === 0 ? '' : typeof product.variants !== 'object' ? JSON.parse(product.detail)[0].value : product.detail[0].value,
+      minimum: product.variants.length === 0 ? '' : typeof product.variants !== 'object' ? JSON.parse(product.detail)[1].value : product.detail[1].value,
       partner_id: product.partner.id,
     })
     setModalEditIsOpen(true)
@@ -503,41 +503,47 @@ export default function Product() {
                           'Formulated to match the optimal Macro Nutritional Profile instinctively preferred by kittens.\n\n'}
                       required
                   />
-
-                  <SelectGroup
-                      label="Variant 1 *"
-                      name="variant1"
-                      defaultValue={variantOptions.find(variant => variant.value === dataState?.variant1)}
-                      options={variantOptions}
-                      onChange={option => {
-                        setDataState({
-                          ...dataState,
-                          variant1: option.value
-                        })
-                      }}
-                      isDisabled
-                      required
-                  />
-
                   {
-                    dataState?.variant2 !== undefined ?
-                        <SelectGroup
-                            label="Variant 2 *"
-                            name="variant2"
-                            defaultValue={variantOptions.find(variant => variant.value === dataState?.variant2)}
-                            options={variantOptions}
-                            onChange={option => {
-                              setDataState({
-                                ...dataState,
-                                variant2: option.value
-                              })
-                            }}
-                            isDisabled
-                            required
-                        />
-                        :
-                        ''
+                    dataState.variant1 !== '' ?
+                        <div>
+                          <SelectGroup
+                              label="Variant 1 *"
+                              name="variant1"
+                              defaultValue={variantOptions.find(variant => variant.value === dataState?.variant1)}
+                              options={variantOptions}
+                              onChange={option => {
+                                setDataState({
+                                  ...dataState,
+                                  variant1: option.value
+                                })
+                              }}
+                              isDisabled
+                              required
+                          />
+
+                          {
+                            dataState?.variant2 !== undefined ?
+                                <SelectGroup
+                                    label="Variant 2 *"
+                                    name="variant2"
+                                    defaultValue={variantOptions.find(variant => variant.value === dataState?.variant2)}
+                                    options={variantOptions}
+                                    onChange={option => {
+                                      setDataState({
+                                        ...dataState,
+                                        variant2: option.value
+                                      })
+                                    }}
+                                    isDisabled
+                                    required
+                                />
+                                :
+                                ''
+                          }
+                        </div>
+                        : ''
                   }
+
 
                   <InputGroups
                       name="minimum"
