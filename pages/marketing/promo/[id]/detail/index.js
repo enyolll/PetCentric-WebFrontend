@@ -311,9 +311,9 @@ export default function MarketingPromotion() {
                             <form>
                                 <div className=" relative rounded-xl overflow-auto">
                                     <div className="shadow-sm overflow-hidden my-8">
-                                        <table className="border-collapse table-auto w-full text-sm">
-                                            <thead>
-                                            <tr className="text-left mb-3">
+                                        <table className="border-collapse table-auto w-full text-sm ">
+                                            <thead className="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+                                            <tr className="text-left">
                                                 <th style={{'width': '5%'}}>No</th>
                                                 <th style={{'width': '5%'}}>Check</th>
                                                 <th style={{'width': '20%'}}>Product Info </th>
@@ -328,23 +328,23 @@ export default function MarketingPromotion() {
                                             <tbody>
                                             {products.map((valProducts, index) => {
                                                 return <tr>
-                                                    <td>{index  + 1}</td>
+                                                    <td  className="py-4">{index  + 1}</td>
                                                     <td>
                                                         <input type="checkbox"/>
                                                     </td>
-                                                    <td>
+                                                    <td className="py-2">
                                                         <div className="flex">
-                                                            <div>
+                                                            <div style={{'width': '30%'}} >
                                                                 {
-                                                                    valProducts.product_galleries[index].is_default === 1 &&
-                                                                    valProducts.product_galleries[index].is_variant === 0 ?
-                                                                        <img className="shadow object-cover rounded h-20 w-20 border-none" src={valProducts.product_galleries[index].image_url} alt={valProducts.product_galleries[index].image_url} />
+                                                                    valProducts.product_galleries[0]?.is_default === 1 &&
+                                                                    valProducts.product_galleries[0].is_variant === 0 ?
+                                                                        <img className="shadow object-cover rounded border-none h-20" style={{'width': '100px !important', 'height': '100px !important'}} src={valProducts.product_galleries[0].image_url} alt={valProducts.product_galleries[0].image_url} />
                                                                         :
                                                                         ''
                                                                 }
                                                             </div>
-                                                            <div className="ml-2">
-                                                                <p className="block text-sm font-medium text-gray-700 mb-1">
+                                                            <div style={{'width': '70%'}} className="ml-2">
+                                                                <p className="block text-sm font-medium text-gray-700 mb-1" style={{'line-height': '1.5em', 'height': '3em', 'overflow': 'hidden', 'text-overflow': 'ellipsis'}}>
                                                                     { valProducts.title }
                                                                 </p>
                                                                 <p className="block text-sm text-gray-700 mb-1">
@@ -356,10 +356,10 @@ export default function MarketingPromotion() {
                                                             </div>
                                                         </div>
                                                     </td>
-                                                    <td>
+                                                    <td className="py-4">
                                                         <td>Rp. 220.200</td>
                                                     </td>
-                                                    <td>
+                                                    <td className="py-4">
                                                         <InputGroups
                                                             name={`promo_price_${index}`}
                                                             placeholder="Rp. 50.000"
@@ -367,7 +367,7 @@ export default function MarketingPromotion() {
                                                             required
                                                         />
                                                     </td>
-                                                    <td>
+                                                    <td className="py-4">
                                                         <InputGroups
                                                             name={`discount_${index}`}
                                                             placeholder="50%"
@@ -375,7 +375,7 @@ export default function MarketingPromotion() {
                                                             required
                                                         />
                                                     </td>
-                                                    <td>
+                                                    <td className="py-4">
                                                         <InputGroups
                                                             name={`quantity_${index}`}
                                                             placeholder="5"
@@ -383,7 +383,7 @@ export default function MarketingPromotion() {
                                                             required
                                                         />
                                                     </td>
-                                                    <td>
+                                                    <td className="py-4">
                                                         <InputGroups
                                                             name={`max_purchase_${index}`}
                                                             placeholder="10"
@@ -391,7 +391,7 @@ export default function MarketingPromotion() {
                                                             required
                                                         />
                                                     </td>
-                                                    <td>
+                                                    <td className="py-4">
                                                         <SelectGroup
                                                             options={optionHighlight}
                                                             name={`status`}
