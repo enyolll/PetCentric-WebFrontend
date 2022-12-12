@@ -78,7 +78,7 @@ export default function Sidebar() {
   
   useEffect(() => {
     // window.location.hash = keys(isMenuOpen.find(item => item === true))[0]  
-      if([ '/user', '/role', '/privilege', '/customer',].includes(window.location.pathname)) 
+      if([ '/user', '/operator', '/role', '/privilege', '/customer',].includes(window.location.pathname))
         setIsMenuOpen({...isMenuOpen, userManagement: true});
     if(['/product', '/product/create',].includes(window.location.pathname))
       setIsMenuOpen({...isMenuOpen, marketplaceManagement: true});
@@ -86,8 +86,10 @@ export default function Sidebar() {
         setIsMenuOpen({...isMenuOpen, partner: true}); 
       if(['/service', '/membership', 'treatment-category'].includes(window.location.pathname))
         setIsMenuOpen({...isMenuOpen, master: true});
-      if(['/city', '/district', '/expedition'].includes(window.location.pathname))
+      if(['/city', '/district', '/expedition',].includes(window.location.pathname))
         setIsMenuOpen({...isMenuOpen, menu: true});
+      if(['/marketing/promo'].includes(window.location.pathname))
+      setIsMenuOpen({...isMenuOpen, marketing: true});
       if(['/pet-category', '/breed', '/color', 'hair-type', 'health-status'].includes(window.location.pathname))
         setIsMenuOpen({...isMenuOpen, petInformation: true});
       if(['/booking', '/transaction', '/transaction-membership'].includes(window.location.pathname)) 
@@ -240,6 +242,9 @@ export default function Sidebar() {
                   {checkPermission(user, "read user") && (
                     <MenuItem name="User" pathname="/user" />
                   )}
+                  {checkPermission(user, "read user") && (
+                      <MenuItem name="Operator" pathname="/operator" />
+                  )}
                   {checkPermission(user, "read role") && (
                     <MenuItem name="Role" pathname="/role" />
                   )}
@@ -288,6 +293,9 @@ export default function Sidebar() {
                   )}
                   {checkPermission(user, "create product") && (
                       <MenuItem name="Add Product" pathname="/product/create" />
+                  )}
+                  {checkPermission(user, "create product") && (
+                      <MenuItem name="Variant Product" pathname="/product/variants" />
                   )}
                 </ul>
               </li>
@@ -440,6 +448,44 @@ export default function Sidebar() {
                 </ul>
               </li>
 
+
+              <li className="items-center">
+                <div
+                    className="inline-flex justify-between w-full cursor-pointer"
+                    onClick={() =>{
+                      setIsMenuOpen({ ...isMenuOpen, marketing: !isMenuOpen.marketing })
+                      window.location.hash = 'marketing'
+                    }}
+                >
+                  <span className="text-xs uppercase py-3 font-bold block text-blueGray-700 ">
+                    Marketing
+                  </span>
+                  {/* <span className="text-xs uppercase py-3 font-bold block text-blueGray-700 ">^</span> */}
+                  <svg
+                      sidebar-toggle-item=""
+                      className="w-6 h-6 my-auto"
+                      fill="currentColor"
+                      viewBox="0 0 20 20"
+                      xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                        fill-rule="evenodd"
+                        d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
+                        clip-rule="evenodd"
+                    ></path>
+                  </svg>
+                </div>
+                <ul
+                    className={`${
+                        !isMenuOpen.marketing && "hidden"
+                    } ml-2 md:flex-col md:min-w-full flex flex-col list-none`}
+                >
+                  {checkPermission(user, "read promo") && (
+                      <MenuItem name="Promo" pathname="/marketing/promo" />
+                  )}
+                </ul>
+              </li>
+
               <li className="items-center">
                 <div
                   className="inline-flex justify-between w-full cursor-pointer"
@@ -548,7 +594,7 @@ export default function Sidebar() {
                   )}
                 </ul>
               </li>
-
+              <MenuItem name="Shipping" pathname="/shipping" />
               {checkPermission(user, "read news") && (
                 <MenuItem name="News" pathname="/news" />
               )}

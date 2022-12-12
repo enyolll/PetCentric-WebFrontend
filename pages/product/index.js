@@ -24,7 +24,7 @@ const columnsTable = [
   {name: 'title', text: 'Name'},
   {name: 'product_category.name', text: 'Category'},
   {name: 'partner.partner_name', text: 'Partner'},
-  {name: 'description', text: 'Description'},
+  {name: 'published_at', text: 'Published At', render: item => Published(item)},
   {name: 'created_at', text: 'Created At', render: item => FormatDateYMD(item.created_at)},
 ]
 
@@ -36,11 +36,16 @@ const variantOptions = [
   {label: "Color", value: "color"}, {label: "Size", value: "size"}
 ]
 
-const statusOption = [
+const statusOptionForAdmin = [
   {label: "Draft", value: 0},
   {label: "Pending", value:  1},
   {label: "Approved", value:  2},
   {label: "Rejected", value: 3},
+]
+
+const statusOptionForPartner = [
+  {label: "Draft", value: 0},
+  {label: "Pending", value:  1},
 ]
 
 export default function Product() {
@@ -76,8 +81,8 @@ export default function Product() {
     })
   }
 
-  const openModalStatus = async (product) => {
-    setDataState({id: product.id, title: product.title, status: product.status})
+  const openModalStatus = async (e, product) => {
+    setDataState({id: product.id, title: product.title, status: product.status, descriptionReject: product.product_status.description})
     setModaStatusIsOpen(true)
   }
 
@@ -98,10 +103,10 @@ export default function Product() {
       title: product.title,
       description: product.description,
       product_category_id: product.product_category.id,
-      variant1: typeof product.variants !== 'object' ? JSON.parse(product.variants)[0] : product.variants[0],
-      variant2: typeof product.variants !== 'object' ? JSON.parse(product.variants)[1] : product.variants[1],
-      condition: typeof product.variants !== 'object' ? JSON.parse(product.detail)[0].value : product.detail[0].value,
-      minimum: typeof product.variants !== 'object' ? JSON.parse(product.detail)[1].value : product.detail[1].value,
+      variant1: product.variants.length === 0 ? '' : typeof product.variants !== 'object' ? JSON.parse(product.variants)[0] : product.variants[0],
+      variant2: product.variants.length === 0 ? '' : typeof product.variants !== 'object' ? JSON.parse(product.variants)[1] : product.variants[1],
+      condition: product.variants.length === 0 ? '' : typeof product.variants !== 'object' ? JSON.parse(product.detail)[0].value : product.detail[0].value,
+      minimum: product.variants.length === 0 ? '' : typeof product.variants !== 'object' ? JSON.parse(product.detail)[1].value : product.detail[1].value,
       partner_id: product.partner.id,
     })
     setModalEditIsOpen(true)
@@ -177,6 +182,38 @@ export default function Product() {
           setProducts(addedIndex)
         })
         .catch(err => console.error(err))
+  }
+
+
+  const handlePublished = async (e, product) => {
+    e.preventDefault()
+    setIsLoading(true)
+    setError('')
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/product/${product.id}/publish-toggle`,{
+      method: 'PUT',
+      headers: HEADER
+    })
+        .then(res => res.json())
+        .then(res => {
+          if(res.code === 200){
+            fetchProducts()
+            swal("Poof! Your product status has been update!", {
+              icon: "success",
+            });
+          }else{
+            document?.querySelector('div[type=modal]')?.scrollIntoView({behavior: "smooth"})// window.scroll(0,0)
+            setError(res.msg)
+            swal(res.msg, {
+              icon: "error",
+            });
+            if(res.code === 401){
+              router.push('/auth/login')
+            }
+          }
+        })
+        .finally(() => {
+          setIsLoading(false)
+        })
   }
 
   const handleSubmitStatus = async e => {
@@ -365,9 +402,20 @@ export default function Product() {
                         ? (itemId) => handleDeleteConfirmation(itemId)
                         : undefined
                     }
-                    onShowCallback={checkPermission(user, 'update status')
-                        ? (itemId) => openModalStatus(itemId)
+                    onShowCallback={checkPermission(user, 'edit variants')
+                        ? (item) =>  router.push(`/product/detail/${item.id}/variants`)//openEditModal(item)
                         : undefined
+                    }
+                    otherRawAction={ item => [
+                          <button
+                              onClick={e  => openModalStatus(e, item)}
+                              className={`bg-emerald-400 text-white active:bg-blueGray-600 text-sm font-bold uppercase px-2 py-1 rounded shadow  mr-1 my-auto  ease-linear transition-all duration-150`}
+                          ><i className="fas fa-lightbulb"></i></button>,
+                      <button
+                          onClick={e  => handlePublished(e, item)}
+                          className={`bg-lightBlue-500 text-white active:bg-blueGray-600 text-sm font-bold uppercase px-2 py-1 rounded shadow  mr-1 my-auto  ease-linear transition-all duration-150`}
+                      ><i className="fas fa-cloud-arrow-up"></i></button>
+                        ]
                     }
                 />
               </div>
@@ -390,8 +438,8 @@ export default function Product() {
                   <SelectGroup
                       label="Update Status Product *"
                       name="statusProduct"
-                      defaultValue={statusOption.find(statusProduct => statusProduct.value === dataState?.status)}
-                      options={statusOption}
+                      defaultValue={statusOptionForAdmin.find(statusProduct => statusProduct.value === dataState?.status)}
+                      options={(user?.partner?.id) ? statusOptionForPartner : statusOptionForAdmin}
                       onChange={option => {
                         setDataState({
                           ...dataState,
@@ -427,7 +475,7 @@ export default function Product() {
               <RegularModal
                   isOpen={modalEditIsOpen}
                   setIsOpen={setModalEditIsOpen}
-                  title="Edit color"
+                  title="Edit Product"
               >
                 <div className="text-center text-red-500">
                   {error && (<span>{error}</span>)}
@@ -489,39 +537,47 @@ export default function Product() {
                           'Formulated to match the optimal Macro Nutritional Profile instinctively preferred by kittens.\n\n'}
                       required
                   />
-
-                  <SelectGroup
-                      label="Variant 1 *"
-                      name="variant1"
-                      defaultValue={variantOptions.find(variant => variant.value === dataState?.variant1)}
-                      options={variantOptions}
-                      onChange={option => {
-                        setDataState({
-                          ...dataState,
-                          variant1: option.value
-                        })
-                      }}
-                      required
-                  />
-
                   {
-                    dataState?.variant2 !== undefined ?
-                        <SelectGroup
-                            label="Variant 2 *"
-                            name="variant2"
-                            defaultValue={variantOptions.find(variant => variant.value === dataState?.variant2)}
-                            options={variantOptions}
-                            onChange={option => {
-                              setDataState({
-                                ...dataState,
-                                variant2: option.value
-                              })
-                            }}
-                            required
-                        />
-                        :
-                        ''
+                    dataState.variant1 !== '' ?
+                        <div>
+                          <SelectGroup
+                              label="Variant 1 *"
+                              name="variant1"
+                              defaultValue={variantOptions.find(variant => variant.value === dataState?.variant1)}
+                              options={variantOptions}
+                              onChange={option => {
+                                setDataState({
+                                  ...dataState,
+                                  variant1: option.value
+                                })
+                              }}
+                              isDisabled
+                              required
+                          />
+
+                          {
+                            dataState?.variant2 !== undefined ?
+                                <SelectGroup
+                                    label="Variant 2 *"
+                                    name="variant2"
+                                    defaultValue={variantOptions.find(variant => variant.value === dataState?.variant2)}
+                                    options={variantOptions}
+                                    onChange={option => {
+                                      setDataState({
+                                        ...dataState,
+                                        variant2: option.value
+                                      })
+                                    }}
+                                    isDisabled
+                                    required
+                                />
+                                :
+                                ''
+                          }
+                        </div>
+                        : ''
                   }
+
 
                   <InputGroups
                       name="minimum"
@@ -563,6 +619,18 @@ export default function Product() {
         </div>
       </>
   );
+}
+
+function Published(props) {
+  return <span className={`text-xs font-semibold inline-block py-1 px-2 uppercase rounded uppercase last:mr-0 mr-1 ${props.published_at === null ?
+      'text-blueGray-600 bg-blueGray-200' :
+          'text-emerald-600 bg-emerald-200'}
+          `}>{
+    props.published_at === null ?
+        'UNPUBLISHED' :
+            'PUBLISHED'
+  }
+  </span> ;
 }
 
 function Status(props) {
