@@ -20,6 +20,7 @@ const HEADER = {
 
 const columnsTable = [
   {name: 'no', text: 'No.'},
+  {name: 'title', text: 'Image', render: item => Images(item.product_galleries.find(item2 => (item2.is_default === 1)).image_url)},
   {name: 'status', text: 'Status', render: item => Status(item)},
   {name: 'title', text: 'Name'},
   {name: 'product_category.name', text: 'Category'},
@@ -619,6 +620,14 @@ export default function Product() {
         </div>
       </>
   );
+}
+
+function Images(props) {
+  return <img
+      src={props}
+      className="shadow object-cover rounded h-16 w-16 border-none"
+      alt={props}/>
+      ;
 }
 
 function Published(props) {

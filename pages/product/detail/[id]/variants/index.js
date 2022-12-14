@@ -1,8 +1,8 @@
 import {useState, useEffect, useContext} from "react";
 import Admin from "layouts/Admin.js";
 import Button from "components/Atoms/Button";
-import nookies, { parseCookies } from "nookies";
-import router, { useRouter } from "next/router";
+import nookies, {parseCookies} from "nookies";
+import router, {useRouter} from "next/router";
 import Table from "components/Table/Table";
 import UserContext from "contexts/UserContext";
 import swal from 'sweetalert'
@@ -18,34 +18,34 @@ const HEADER = {
 }
 
 const tableVariants = [
-  {name: 'no', text: 'No.'},
-  {name: `product_gallery?.image_url`, text: 'Image',  render: item => Images(item)},
-  {name: 'attribute1', text: 'variant 1'},
-  {name: `attribute2`, text: 'Variant 2'},
-  {name: 'sku', text: 'SKU'},
-  {name: 'price', text: 'Price'},
-  {name: 'stock', text: 'Stock'},
-  {name: 'weight', text: 'Weight'},
-  {name: 'is_default', text: 'Is Default', render: item => IsDefault(item)},
-  {name: 'is_active', text: 'Is Active', render: item => Status(item)},
-  {name: 'created_at', text: 'Created At', render: item => FormatDateYMD(item.created_at)},
+    {name: 'no', text: 'No.'},
+    {name: `product_gallery?.image_url`, text: 'Image', render: item => Images(item.product_gallery?.image_url)},
+    {name: 'attribute1', text: 'variant 1'},
+    {name: `attribute2`, text: 'Variant 2'},
+    {name: 'sku', text: 'SKU'},
+    {name: 'price', text: 'Price'},
+    {name: 'stock', text: 'Stock'},
+    {name: 'weight', text: 'Weight'},
+    {name: 'is_default', text: 'Is Default', render: item => IsDefault(item)},
+    {name: 'is_active', text: 'Is Active', render: item => Status(item)},
+    {name: 'created_at', text: 'Created At', render: item => FormatDateYMD(item.created_at)},
 ]
 
 const tableGallery = [
     {name: 'no', text: 'No.'},
-    {name: `image_url`, text: 'Image',  render: item => Images(item)},
+    {name: `image_url`, text: 'Image', render: item => Images(item.image_url)},
     {name: 'is_default', text: 'Is Default', render: item => IsDefault(item)},
     {name: 'created_at', text: 'Created At', render: item => FormatDateYMD(item.created_at)},
 ]
 
 const activeOptions = [
     {label: "Active", value: 1},
-    {label: "Nonactive", value:  0},
+    {label: "Nonactive", value: 0},
 ]
 
 const isDefaultOptions = [
     {label: "Yes", value: 1},
-    {label: "No", value:  0},
+    {label: "No", value: 0},
 ]
 
 const checkPermission = (userContext, permissionName) => {
@@ -57,7 +57,7 @@ export default function ProductDetail() {
 
     const user = useContext(UserContext)
     const router = useRouter()
-    const idProduct  = router.query.id
+    const idProduct = router.query.id
 
     const [dataState, setDataState] = useState([])
     const [detailProduct, setDetailProduct] = useState([])
@@ -79,10 +79,10 @@ export default function ProductDetail() {
             headers: HEADER
         })
             .then(res => {
-                if(res.status === 200){
+                if (res.status === 200) {
                     setIsLoading(false)
                     return res.json()
-                }else{
+                } else {
                     console.log('not 200')
                 }
             })
@@ -133,7 +133,7 @@ export default function ProductDetail() {
         setModalEditVariantIsOpen(true)
     }
 
-    const handleSubmitCreateGallery = async e  => {
+    const handleSubmitCreateGallery = async e => {
         e.preventDefault()
 
         setIsLoading(true)
@@ -143,23 +143,23 @@ export default function ProductDetail() {
         formData.append("file", dataState.file)
         formData.append("is_default", dataState.is_default)
 
-        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/product/${idProduct}/gallery`,{
+        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/product/${idProduct}/gallery`, {
             method: 'POST',
             body: formData,
             headers: HEADER
         })
             .then(res => res.json())
             .then(res => {
-                if(res.code === 200){
+                if (res.code === 200) {
                     fetchDetailProducts()
                     setModalCreateGalleryIsOpen(false)
                     swal("Poof! Your data has been created!", {
                         icon: "success",
                     });
-                }else{
+                } else {
                     document?.querySelector('div[type=modal]')?.scrollIntoView({behavior: "smooth"})// window.scroll(0,0)
                     setError(res.msg)
-                    if(res.code === 401){
+                    if (res.code === 401) {
                         router.push('/auth/login')
                     }
                 }
@@ -169,7 +169,7 @@ export default function ProductDetail() {
             })
     }
 
-    const handleSubmitCreateVariant = async e  => {
+    const handleSubmitCreateVariant = async e => {
         e.preventDefault()
 
         setIsLoading(true)
@@ -184,27 +184,25 @@ export default function ProductDetail() {
         formData.append("weight", dataState.weight)
         formData.append("is_default", dataState.is_default)
         formData.append("is_active", dataState.is_active)
-        if (dataState.file !== null) {
-            formData.append("file", dataState.file)
-        }
+        formData.append("file", dataState?.file ?? '')
 
-        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/product/${idProduct}/variant`,{
+        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/product/${idProduct}/variant`, {
             method: 'POST',
             body: formData,
             headers: HEADER
         })
             .then(res => res.json())
             .then(res => {
-                if(res.code === 200){
+                if (res.code === 200) {
                     fetchDetailProducts()
                     setModalCreateVariantIsOpen(false)
                     swal("Poof! Your data has been created!", {
                         icon: "success",
                     });
-                }else{
+                } else {
                     document?.querySelector('div[type=modal]')?.scrollIntoView({behavior: "smooth"})// window.scroll(0,0)
                     setError(res.msg)
-                    if(res.code === 401){
+                    if (res.code === 401) {
                         router.push('/auth/login')
                     }
                 }
@@ -214,7 +212,7 @@ export default function ProductDetail() {
             })
     }
 
-    const handleSubmitEditVariant = async e  => {
+    const handleSubmitEditVariant = async e => {
         e.preventDefault()
 
         setIsLoading(true)
@@ -234,23 +232,23 @@ export default function ProductDetail() {
             formData.append("file", dataState.file)
         }
 
-        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/product/${idProduct}/variant/${dataState.id}`,{
+        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/product/${idProduct}/variant/${dataState.id}`, {
             method: 'POST',
             body: formData,
             headers: HEADER
         })
             .then(res => res.json())
             .then(res => {
-                if(res.code === 200){
+                if (res.code === 200) {
                     fetchDetailProducts()
                     setModalEditVariantIsOpen(false)
                     swal("Poof! Your data has been update!", {
                         icon: "success",
                     });
-                }else{
+                } else {
                     document?.querySelector('div[type=modal]')?.scrollIntoView({behavior: "smooth"})// window.scroll(0,0)
                     setError(res.msg)
-                    if(res.code === 401){
+                    if (res.code === 401) {
                         router.push('/auth/login')
                     }
                 }
@@ -260,22 +258,22 @@ export default function ProductDetail() {
             })
     }
 
-    const handleDeleteVariant = async(idVariant)  => {
-        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/product/${idProduct}/variant/${idVariant}`,{
+    const handleDeleteVariant = async (idVariant) => {
+        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/product/${idProduct}/variant/${idVariant}`, {
             method: 'DELETE',
             headers: HEADER
         })
             .then(res => {
-                if(res.status !== 200)
+                if (res.status !== 200)
                     throw Error
                 return res.json()
             })
             .then(res => {
-                if(res.code === 200){
+                if (res.code === 200) {
                     fetchDetailProducts()
-                }else{
+                } else {
                     setError(res.msg)
-                    if(res.code === 401){
+                    if (res.code === 401) {
                         router.push('/auth/login')
                     }
                 }
@@ -285,25 +283,25 @@ export default function ProductDetail() {
             })
     }
 
-    const handleDeleteGallery = async(idGallery)  => {
+    const handleDeleteGallery = async (idGallery) => {
         console.log("Hallo")
-        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/product/${idProduct}/gallery/${idGallery}`,{
+        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/product/${idProduct}/gallery/${idGallery}`, {
             method: 'DELETE',
             headers: HEADER
         })
             .then(res => {
-                if(res.status !== 200)
+                if (res.status !== 200)
                     throw Error
                 return res.json()
             })
             .then(res => {
                 console.log("Hallo")
-                if(res.code === 200){
+                if (res.code === 200) {
                     fetchDetailProducts()
-                }else{
+                } else {
                     setError(res.msg)
                     console.log(res.msg)
-                    if(res.code === 401){
+                    if (res.code === 401) {
                         router.push('/auth/login')
                     }
                 }
@@ -392,7 +390,7 @@ export default function ProductDetail() {
                             {
                                 detailProduct.length !== 0 ?
                                     <div className="relative w-full">
-                                        <hr />
+                                        <hr/>
                                         <div className="p-8">
                                             <table className="table-responsive w-full">
                                                 <tr>
@@ -403,7 +401,7 @@ export default function ProductDetail() {
                                                     </td>
                                                     <td style={{'width': '90%'}}>
                                                         <h6 className="text-md font-normal leading-normal mt-0 mb-2 text-blueGray-800">
-                                                            { detailProduct.title }
+                                                            {detailProduct.title}
                                                         </h6>
                                                     </td>
                                                 </tr>
@@ -415,7 +413,7 @@ export default function ProductDetail() {
                                                     </td>
                                                     <td style={{'width': '90%'}}>
                                                         <h6 className="text-md font-normal leading-normal mt-0 mb-2 text-blueGray-800">
-                                                            { detailProduct.partner }
+                                                            {detailProduct.partner}
                                                         </h6>
                                                     </td>
                                                 </tr>
@@ -427,7 +425,7 @@ export default function ProductDetail() {
                                                     </td>
                                                     <td style={{'width': '90%'}}>
                                                         <h6 className="text-md font-normal leading-normal mt-0 mb-2 text-blueGray-800">
-                                                            { detailProduct.category }
+                                                            {detailProduct.category}
                                                         </h6>
                                                     </td>
                                                 </tr>
@@ -439,7 +437,7 @@ export default function ProductDetail() {
                                                     </td>
                                                     <td style={{'width': '90%'}}>
                                                         <h6 className="text-md font-normal leading-normal mt-0 mb-2 text-blueGray-800">
-                                                            { detailProduct.description }
+                                                            {detailProduct.description}
                                                         </h6>
                                                     </td>
                                                 </tr>
@@ -451,7 +449,7 @@ export default function ProductDetail() {
                                                     </td>
                                                     <td style={{'width': '90%'}}>
                                                         <h6 className="text-md font-normal leading-normal mt-0 mb-2 text-blueGray-800">
-                                                            { detailProduct.publishedAt === null ? 'Product not yet published' : detailProduct.publishedAt }
+                                                            {detailProduct.publishedAt === null ? 'Product not yet published' : detailProduct.publishedAt}
                                                         </h6>
                                                     </td>
                                                 </tr>
@@ -466,7 +464,7 @@ export default function ProductDetail() {
                                                             StatusProduct(detailProduct.status)
                                                         }
                                                         <h6 className="text-sm font-normal leading-normal mt-0 mb-2 text-blueGray-500">
-                                                            { detailProduct.statusDesc }
+                                                            {detailProduct.status == 3 ? detailProduct.statusDesc : ''}
                                                         </h6>
                                                     </td>
                                                 </tr>
@@ -506,7 +504,7 @@ export default function ProductDetail() {
                                         </h3>
                                         <div className="">
                                             <Button
-                                                onClick={() =>  setModalCreateVariantIsOpen(true)}
+                                                onClick={() => setModalCreateVariantIsOpen(true)}
                                             >
                                                 Create Variants
                                             </Button>
@@ -516,13 +514,13 @@ export default function ProductDetail() {
                             </div>
                             <div className="relative w-full">
 
-                                <hr />
+                                <hr/>
                                 <Table
                                     columns={tableVariants}
                                     rows={variants}
                                     setRows={setVariants}
                                     onDeleteCallback={(itemId) => handleVariantDeleteConfirmation(itemId)}
-                                    onEditCallback={(item) =>  openEditVariantModal(item)}
+                                    onEditCallback={(item) => openEditVariantModal(item)}
                                 />
                             </div>
 
@@ -546,7 +544,7 @@ export default function ProductDetail() {
                                         </h3>
                                         <div className="">
                                             <Button
-                                                onClick={() =>  setModalCreateGalleryIsOpen(true)}
+                                                onClick={() => setModalCreateGalleryIsOpen(true)}
 
                                             >
                                                 Create Gallery
@@ -556,7 +554,7 @@ export default function ProductDetail() {
                                 </div>
                             </div>
                             <div className="relative w-full">
-                                <hr />
+                                <hr/>
                                 <Table
                                     columns={tableGallery}
                                     rows={imageGallery}
@@ -576,7 +574,7 @@ export default function ProductDetail() {
                         <div className="text-center text-red-500">
                             {error && (<span>{error}</span>)}
                         </div>
-                        <form autoComplete="off" onSubmit={handleSubmitCreateGallery} >
+                        <form autoComplete="off" onSubmit={handleSubmitCreateGallery}>
 
                             <InputGroups
                                 name="file"
@@ -586,7 +584,7 @@ export default function ProductDetail() {
                                 onChange={(e) => {
                                     setDataState({
                                         ...dataState,
-                                        file : e.target.files[0]
+                                        file: e.target.files[0]
                                     })
                                 }}
                                 autoFocus
@@ -622,7 +620,7 @@ export default function ProductDetail() {
                         <div className="text-center text-red-500">
                             {error && (<span>{error}</span>)}
                         </div>
-                        <form autoComplete="off" onSubmit={handleSubmitCreateVariant} >
+                        <form autoComplete="off" onSubmit={handleSubmitCreateVariant}>
                             <InputGroups
                                 name="attribute1"
                                 label="Variant 1"
@@ -687,7 +685,7 @@ export default function ProductDetail() {
                                 onChange={(e) => {
                                     setDataState({
                                         ...dataState,
-                                        file : e.target.files[0]
+                                        file: e.target.files[0]
                                     })
                                 }}
                                 autoFocus
@@ -736,7 +734,7 @@ export default function ProductDetail() {
                         <div className="text-center text-red-500">
                             {error && (<span>{error}</span>)}
                         </div>
-                        <form autoComplete="off" onSubmit={handleSubmitEditVariant} >
+                        <form autoComplete="off" onSubmit={handleSubmitEditVariant}>
                             <InputGroups
                                 name="attribute1"
                                 label="Variant 1"
@@ -805,23 +803,20 @@ export default function ProductDetail() {
                                 autoFocus
                             />
 
-                            {
-                                dataState.file === '' ?  <InputGroups
-                                    name="file"
-                                    label="Photos"
-                                    type="file"
-                                    defaultValue={dataState.file}
-                                    placeholder="File"
-                                    onChange={(e) => {
-                                        setDataState({
-                                            ...dataState,
-                                            file : e.target.files[0]
-                                        })
-                                    }}
-                                    autoFocus
-                                /> : ''
-                            }
-
+                            <InputGroups
+                                name="file"
+                                label="Photos"
+                                type="file"
+                                defaultValue={dataState.file}
+                                placeholder="File"
+                                onChange={(e) => {
+                                    setDataState({
+                                        ...dataState,
+                                        file: e.target.files[0]
+                                    })
+                                }}
+                                autoFocus
+                            />
 
                             <SelectGroup
                                 label="Is Default *"
@@ -864,21 +859,21 @@ export default function ProductDetail() {
     );
 }
 
-function Images(props) {
-    return <img
-        src={props.product_gallery?.image_url || props.image_url}
-        className="shadow object-cover rounded h-16 w-16 border-none"
-        alt={props.product_gallery?.image_ur || props.image_url}/>
-    ;
+function Images(image_url = null) {
+    return image_url != null ? <img
+            src={image_url}
+            className="shadow object-cover rounded h-16 w-16 border-none"
+            alt={image_url}/>
+        : <i>No Image</i>
 }
 
 
 function Status(props) {
     return <span className={`text-xs font-semibold inline-block py-1 px-2 uppercase rounded uppercase last:mr-0 mr-1 ${
         props.is_active === 0 ?
-        'text-white-500 bg-red-500' : 
-            props.is_active === 1 ? 
-                'text-white-500 bg-emerald-500' : 
+            'text-white-500 bg-red-500' :
+            props.is_active === 1 ?
+                'text-white-500 bg-emerald-500' :
                 ''} 
                   `}>{
         props.is_active === 0 ?
@@ -887,7 +882,7 @@ function Status(props) {
                 'Active' :
                 ''
     }
-  </span> ;
+  </span>;
 }
 
 function IsDefault(props) {
@@ -904,31 +899,32 @@ function IsDefault(props) {
                 'Set Default' :
                 ''
     }
-  </span> ;
+  </span>;
 }
 
 function StatusProduct(props) {
-    return <span className={`text-xs font-semibold inline-block py-1 px-2 uppercase rounded uppercase last:mr-0 mr-1 ${props === 0 ?
-        'text-blueGray-600 bg-blueGray-200' :
-        props === 1 ?
-            'text-orange-600 bg-orange-200' :
-            props ===  2 ?
-                'text-emerald-600 bg-emerald-200' :
-                props ===  3 ?
-                    'text-red-600 bg-red-200' :
-                    ''} 
+    return <span
+        className={`text-xs font-semibold inline-block py-1 px-2 uppercase rounded uppercase last:mr-0 mr-1 ${props === 0 ?
+            'text-blueGray-600 bg-blueGray-200' :
+            props === 1 ?
+                'text-orange-600 bg-orange-200' :
+                props === 2 ?
+                    'text-emerald-600 bg-emerald-200' :
+                    props === 3 ?
+                        'text-red-600 bg-red-200' :
+                        ''} 
                   `}>{
         props === 0 ?
             'Draft' :
             props === 1 ?
                 'Pending' :
-                props ===  2 ?
+                props === 2 ?
                     'Approved' :
-                    props ===  3 ?
+                    props === 3 ?
                         'Rejected' :
                         ''
     }
-  </span> ;
+  </span>;
 }
 
 ProductDetail.layout = Admin;
