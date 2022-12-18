@@ -26,7 +26,7 @@ const tableVariants = [
     {name: 'price', text: 'Price'},
     {name: 'stock', text: 'Stock'},
     {name: 'weight', text: 'Weight'},
-    {name: 'is_default', text: 'Is Default', render: item => IsDefault(item)},
+    {name: 'is_default', text: 'Is Main', render: item => IsDefault(item)},
     {name: 'is_active', text: 'Is Active', render: item => Status(item)},
     {name: 'created_at', text: 'Created At', render: item => FormatDateYMD(item.created_at)},
 ]
@@ -34,7 +34,7 @@ const tableVariants = [
 const tableGallery = [
     {name: 'no', text: 'No.'},
     {name: `image_url`, text: 'Image', render: item => Images(item.image_url)},
-    {name: 'is_default', text: 'Is Default', render: item => IsDefault(item)},
+    {name: 'is_default', text: 'Is Main', render: item => IsDefault(item)},
     {name: 'created_at', text: 'Created At', render: item => FormatDateYMD(item.created_at)},
 ]
 
@@ -518,6 +518,7 @@ export default function ProductDetail() {
                                 <Table
                                     columns={tableVariants}
                                     rows={variants}
+                                    customClass={'pt-5'}
                                     setRows={setVariants}
                                     onDeleteCallback={(itemId) => handleVariantDeleteConfirmation(itemId)}
                                     onEditCallback={(item) => openEditVariantModal(item)}
@@ -557,6 +558,7 @@ export default function ProductDetail() {
                                 <hr/>
                                 <Table
                                     columns={tableGallery}
+                                    customClass={'pt-5'}
                                     rows={imageGallery}
                                     setRows={setImageGallery}
                                     onDeleteCallback={(itemId) => handleGalleryDeleteConfirmation(itemId)}
@@ -591,7 +593,7 @@ export default function ProductDetail() {
                             />
 
                             <SelectGroup
-                                label="Is Default *"
+                                label="Is Main *"
                                 name="is_default"
                                 options={isDefaultOptions}
                                 onChange={option => {
@@ -692,7 +694,7 @@ export default function ProductDetail() {
                             />
 
                             <SelectGroup
-                                label="Is Default *"
+                                label="Is Main *"
                                 name="is_default"
                                 options={isDefaultOptions}
                                 onChange={option => {
@@ -819,7 +821,7 @@ export default function ProductDetail() {
                             />
 
                             <SelectGroup
-                                label="Is Default *"
+                                label="Is Main *"
                                 name="is_default"
                                 defaultValue={isDefaultOptions.find(option => option.value === dataState?.is_default)}
                                 options={isDefaultOptions}
@@ -862,7 +864,7 @@ export default function ProductDetail() {
 function Images(image_url = null) {
     return image_url != null ? <img
             src={image_url}
-            className="shadow object-cover rounded h-16 w-16 border-none"
+            className="shadow object-cover rounded h-10 w-10 border-none"
             alt={image_url}/>
         : <i>No Image</i>
 }
@@ -894,9 +896,9 @@ function IsDefault(props) {
                 ''} 
                   `}>{
         props.is_default === 0 ?
-            'No Default' :
+            'Not Main' :
             props.is_default === 1 ?
-                'Set Default' :
+                'Main' :
                 ''
     }
   </span>;
