@@ -58,12 +58,17 @@ export default function Product() {
 
     const user = useContext(UserContext)
 
+    const [openTab, setOpenTab] = useState(1);
     const [dataState, setDataState] = useState([]);
     const [error, setError] = useState('')
     const [isLoading, setIsLoading] = useState(false);
     const [modalEditIsOpen, setModalEditIsOpen] = useState(false);
     const [modalStatusIsOpen, setModaStatusIsOpen] = useState(false);
     const [products, setProducts] = useState([])
+    const [productsActive, setProductsActive] = useState([])
+    const [productsNonActive, setProductsNonActive] = useState([])
+    const [productsWaitingApproval, setProductsWaitingApproval] = useState([])
+    const [productsRejected, setProductsRejected] = useState([])
     const [categoryData, setCategoryData] = useState([]);
     const [partnerData, setPartnerData] = useState([]);
     const [keyVariantOptions, setKeyVariant] = useState([]);
@@ -185,11 +190,58 @@ export default function Product() {
                 }
             })
             .then(res => {
-                const addedIndex = res.data.map((item, index) => ({
+                const productActive = []
+                const productNonActive = []
+                const productWaitingApproval = []
+                const productRejected = []
+
+                // 0 draf
+                // 1 pending
+                // 3 approval
+                // 4 reject
+                res.data.forEach((item, index) => {
+                    if (item.status === 0) {
+                        productNonActive.push(item)
+                    } else if (item.status === 1) {
+                        productWaitingApproval.push(item)
+                    } else if (item.status === 2) {
+                        productActive.push(item)
+                    } else {
+                        productRejected.push(item)
+                    }
+                })
+
+                const products = res.data.map((item, index) => ({
                     ...item,
                     no: index + 1,
                 }))
-                setProducts(addedIndex)
+
+                const productActiveIndex = productActive.map((item, index) => ({
+                    ...item,
+                    no: index + 1,
+                }))
+
+                const productNonActiveIndex = productNonActive.map((item, index) => ({
+                    ...item,
+                    no: index + 1,
+                }))
+
+                const productWaitingApprovalIndex = productWaitingApproval.map((item, index) => ({
+                    ...item,
+                    no: index + 1,
+                }))
+
+                const productRejectedIndex = productRejected.map((item, index) => ({
+                    ...item,
+                    no: index + 1,
+                }))
+
+                setProducts(products)
+                console.log(products)
+                setProductsActive(productActiveIndex)
+                setProductsNonActive(productNonActiveIndex)
+                setProductsWaitingApproval(productWaitingApprovalIndex)
+                setProductsRejected(productRejectedIndex)
             })
             .catch(err => console.error(err))
     }
@@ -396,40 +448,285 @@ export default function Product() {
                                 </div>
                             </div>
                         </div>
-                        <div className="relative w-full">
+                        {/*// Tabs*/}
 
-                            <hr/>
-                            <Table
-                                columns={columnsTable}
-                                rows={products}
-                                setRows={setProducts}
-                                customClass={'pt-5'}
-                                onEditCallback={checkPermission(user, 'edit product')
-                                    ? (item) => openEditModal(item)
-                                    : undefined
-                                }
-                                onDeleteCallback={checkPermission(user, 'delete product')
-                                    ? (itemId) => handleDeleteConfirmation(itemId)
-                                    : undefined
-                                }
-                                onShowCallback={checkPermission(user, 'edit variants')
-                                    ? (item) => router.push(`/product/detail/${item.id}/variants`)//openEditModal(item)
-                                    : undefined
-                                }
-                                otherRawAction={item => [
-                                    <button
-                                        onClick={e => openModalStatus(e, item)}
-                                        className={`bg-emerald-400 text-white active:bg-blueGray-600 text-sm font-bold uppercase px-2 py-1 rounded shadow  mr-1 my-auto  ease-linear transition-all duration-150`}
-                                    ><i className="fas fa-lightbulb"></i></button>,
-                                    <button
-                                        onClick={e => handlePublished(e, item)}
-                                        className={`bg-lightBlue-500 text-white active:bg-blueGray-600 text-sm font-bold uppercase px-2 py-1 rounded shadow  mr-1 my-auto  ease-linear transition-all duration-150`}
-                                    ><i className="fas fa-cloud-arrow-up"></i></button>
-                                ]
-                                }
-                            />
+                        <div className="flex flex-wrap">
+                            <div className="w-full p-4">
+                                <ul
+                                    className="flex mb-0 list-none flex-wrap pt-3 pb-4 flex-row"
+                                    role="tablist"
+                                >
+                                    <li className="-mb-px mr-2 last:mr-0 flex-auto text-center">
+                                        <a
+                                            className={
+                                                "text-xs font-bold uppercase px-5 py-3 shadow-lg rounded block leading-normal " +
+                                                (openTab === 1
+                                                    ? "text-white bg-blueGray-600"
+                                                    : "text-blueGray-600 bg-white")
+                                            }
+                                            onClick={e => {
+                                                e.preventDefault();
+                                                setOpenTab(1);
+                                            }}
+                                            data-toggle="tab"
+                                            href="#link1"
+                                            role="tablist"
+                                        >
+                                            All Product ({products.length})
+                                        </a>
+                                    </li>
+                                    <li className="-mb-px mr-2 last:mr-0 flex-auto text-center">
+                                        <a
+                                            className={
+                                                "text-xs font-bold uppercase px-5 py-3 shadow-lg rounded block leading-normal " +
+                                                (openTab === 2
+                                                    ? "text-white bg-blueGray-600"
+                                                    : "text-blueGray-600 bg-white")
+                                            }
+                                            onClick={e => {
+                                                e.preventDefault();
+                                                setOpenTab(2);
+                                            }}
+                                            data-toggle="tab"
+                                            href="#link2"
+                                            role="tablist"
+                                        >
+                                            Active ({productsActive.length})
+                                        </a>
+                                    </li>
+                                    <li className="-mb-px mr-2 last:mr-0 flex-auto text-center">
+                                        <a
+                                            className={
+                                                "text-xs font-bold uppercase px-5 py-3 shadow-lg rounded block leading-normal " +
+                                                (openTab === 3
+                                                    ? "text-white bg-blueGray-600"
+                                                    : "text-blueGray-600 bg-white")
+                                            }
+                                            onClick={e => {
+                                                e.preventDefault();
+                                                setOpenTab(3);
+                                            }}
+                                            data-toggle="tab"
+                                            href="#link3"
+                                            role="tablist"
+                                        >
+                                            Non-Active ({productsNonActive.length})
+                                        </a>
+                                    </li>
+                                    <li className="-mb-px mr-2 last:mr-0 flex-auto text-center">
+                                        <a
+                                            className={
+                                                "text-xs font-bold uppercase px-5 py-3 shadow-lg rounded block leading-normal " +
+                                                (openTab === 4
+                                                    ? "text-white bg-blueGray-600"
+                                                    : "text-blueGray-600 bg-white")
+                                            }
+                                            onClick={e => {
+                                                e.preventDefault();
+                                                setOpenTab(4);
+                                            }}
+                                            data-toggle="tab"
+                                            href="#link4"
+                                            role="tablist"
+                                        >
+                                            Waiting Approval ({productsWaitingApproval.length})
+                                        </a>
+                                    </li>
+                                    <li className="-mb-px mr-2 last:mr-0 flex-auto text-center">
+                                        <a
+                                            className={
+                                                "text-xs font-bold uppercase px-5 py-3 shadow-lg rounded block leading-normal " +
+                                                (openTab === 5
+                                                    ? "text-white bg-blueGray-600"
+                                                    : "text-blueGray-600 bg-white")
+                                            }
+                                            onClick={e => {
+                                                e.preventDefault();
+                                                setOpenTab(5);
+                                            }}
+                                            data-toggle="tab"
+                                            href="#link5"
+                                            role="tablist"
+                                        >
+                                            Rejected ({productsRejected.length})
+                                        </a>
+                                    </li>
+                                </ul>
+                                <div
+                                    className="relative flex flex-col min-w-0 break-words bg-white w-full mb-6 shadow-lg rounded">
+                                    <div className="px-4 py-5 flex-auto">
+                                        <div className="tab-content tab-space">
+                                            <div className={openTab === 1 ? "block" : "hidden"} id="link1">
+                                                <div className="relative w-full">
+                                                    <Table
+                                                        columns={columnsTable}
+                                                        rows={products}
+                                                        setRows={setProducts}
+                                                        customClass={'pt-5'}
+                                                        onEditCallback={checkPermission(user, 'edit product')
+                                                            ? (item) => openEditModal(item)
+                                                            : undefined
+                                                        }
+                                                        onDeleteCallback={checkPermission(user, 'delete product')
+                                                            ? (itemId) => handleDeleteConfirmation(itemId)
+                                                            : undefined
+                                                        }
+                                                        onShowCallback={checkPermission(user, 'edit variants')
+                                                            ? (item) => router.push(`/product/detail/${item.id}/variants`)//openEditModal(item)
+                                                            : undefined
+                                                        }
+                                                        otherRawAction={item => [
+                                                            <button
+                                                                onClick={e => openModalStatus(e, item)}
+                                                                className={`bg-emerald-400 text-white active:bg-blueGray-600 text-sm font-bold uppercase px-2 py-1 rounded shadow  mr-1 my-auto  ease-linear transition-all duration-150`}
+                                                            ><i className="fas fa-lightbulb"></i></button>,
+                                                            <button
+                                                                onClick={e => handlePublished(e, item)}
+                                                                className={`bg-lightBlue-500 text-white active:bg-blueGray-600 text-sm font-bold uppercase px-2 py-1 rounded shadow  mr-1 my-auto  ease-linear transition-all duration-150`}
+                                                            ><i className="fas fa-cloud-arrow-up"></i></button>
+                                                        ]
+                                                        }
+                                                    />
+                                                </div>
+                                            </div>
+                                            <div className={openTab === 2 ? "block" : "hidden"} id="link2">
+                                                <div className="relative w-full">
+                                                    <Table
+                                                        columns={columnsTable}
+                                                        rows={productsActive}
+                                                        setRows={setProductsActive}
+                                                        customClass={'pt-5'}
+                                                        onEditCallback={checkPermission(user, 'edit product')
+                                                            ? (item) => openEditModal(item)
+                                                            : undefined
+                                                        }
+                                                        onDeleteCallback={checkPermission(user, 'delete product')
+                                                            ? (itemId) => handleDeleteConfirmation(itemId)
+                                                            : undefined
+                                                        }
+                                                        onShowCallback={checkPermission(user, 'edit variants')
+                                                            ? (item) => router.push(`/product/detail/${item.id}/variants`)//openEditModal(item)
+                                                            : undefined
+                                                        }
+                                                        otherRawAction={item => [
+                                                            <button
+                                                                onClick={e => openModalStatus(e, item)}
+                                                                className={`bg-emerald-400 text-white active:bg-blueGray-600 text-sm font-bold uppercase px-2 py-1 rounded shadow  mr-1 my-auto  ease-linear transition-all duration-150`}
+                                                            ><i className="fas fa-lightbulb"></i></button>,
+                                                            <button
+                                                                onClick={e => handlePublished(e, item)}
+                                                                className={`bg-lightBlue-500 text-white active:bg-blueGray-600 text-sm font-bold uppercase px-2 py-1 rounded shadow  mr-1 my-auto  ease-linear transition-all duration-150`}
+                                                            ><i className="fas fa-cloud-arrow-up"></i></button>
+                                                        ]
+                                                        }
+                                                    />
+                                                </div>
+                                            </div>
+                                            <div className={openTab === 3 ? "block" : "hidden"} id="link3">
+                                                <div className="relative w-full">
+                                                    <Table
+                                                        columns={columnsTable}
+                                                        rows={productsNonActive}
+                                                        setRows={setProductsNonActive}
+                                                        customClass={'pt-5'}
+                                                        onEditCallback={checkPermission(user, 'edit product')
+                                                            ? (item) => openEditModal(item)
+                                                            : undefined
+                                                        }
+                                                        onDeleteCallback={checkPermission(user, 'delete product')
+                                                            ? (itemId) => handleDeleteConfirmation(itemId)
+                                                            : undefined
+                                                        }
+                                                        onShowCallback={checkPermission(user, 'edit variants')
+                                                            ? (item) => router.push(`/product/detail/${item.id}/variants`)//openEditModal(item)
+                                                            : undefined
+                                                        }
+                                                        otherRawAction={item => [
+                                                            <button
+                                                                onClick={e => openModalStatus(e, item)}
+                                                                className={`bg-emerald-400 text-white active:bg-blueGray-600 text-sm font-bold uppercase px-2 py-1 rounded shadow  mr-1 my-auto  ease-linear transition-all duration-150`}
+                                                            ><i className="fas fa-lightbulb"></i></button>,
+                                                            <button
+                                                                onClick={e => handlePublished(e, item)}
+                                                                className={`bg-lightBlue-500 text-white active:bg-blueGray-600 text-sm font-bold uppercase px-2 py-1 rounded shadow  mr-1 my-auto  ease-linear transition-all duration-150`}
+                                                            ><i className="fas fa-cloud-arrow-up"></i></button>
+                                                        ]
+                                                        }
+                                                    />
+                                                </div>
+                                            </div>
+                                            <div className={openTab === 4 ? "block" : "hidden"} id="link4">
+                                                <div className="relative w-full">
+                                                    <Table
+                                                        columns={columnsTable}
+                                                        rows={productsWaitingApproval}
+                                                        setRows={setProductsWaitingApproval}
+                                                        customClass={'pt-5'}
+                                                        onEditCallback={checkPermission(user, 'edit product')
+                                                            ? (item) => openEditModal(item)
+                                                            : undefined
+                                                        }
+                                                        onDeleteCallback={checkPermission(user, 'delete product')
+                                                            ? (itemId) => handleDeleteConfirmation(itemId)
+                                                            : undefined
+                                                        }
+                                                        onShowCallback={checkPermission(user, 'edit variants')
+                                                            ? (item) => router.push(`/product/detail/${item.id}/variants`)//openEditModal(item)
+                                                            : undefined
+                                                        }
+                                                        otherRawAction={item => [
+                                                            <button
+                                                                onClick={e => openModalStatus(e, item)}
+                                                                className={`bg-emerald-400 text-white active:bg-blueGray-600 text-sm font-bold uppercase px-2 py-1 rounded shadow  mr-1 my-auto  ease-linear transition-all duration-150`}
+                                                            ><i className="fas fa-lightbulb"></i></button>,
+                                                            <button
+                                                                onClick={e => handlePublished(e, item)}
+                                                                className={`bg-lightBlue-500 text-white active:bg-blueGray-600 text-sm font-bold uppercase px-2 py-1 rounded shadow  mr-1 my-auto  ease-linear transition-all duration-150`}
+                                                            ><i className="fas fa-cloud-arrow-up"></i></button>
+                                                        ]
+                                                        }
+                                                    />
+                                                </div>
+                                            </div>
+                                            <div className={openTab === 5 ? "block" : "hidden"} id="link5">
+                                                <div className="relative w-full">
+                                                    <Table
+                                                        columns={columnsTable}
+                                                        rows={productsRejected}
+                                                        setRows={setProductsRejected}
+                                                        customClass={'pt-5'}
+                                                        onEditCallback={checkPermission(user, 'edit product')
+                                                            ? (item) => openEditModal(item)
+                                                            : undefined
+                                                        }
+                                                        onDeleteCallback={checkPermission(user, 'delete product')
+                                                            ? (itemId) => handleDeleteConfirmation(itemId)
+                                                            : undefined
+                                                        }
+                                                        onShowCallback={checkPermission(user, 'edit variants')
+                                                            ? (item) => router.push(`/product/detail/${item.id}/variants`)//openEditModal(item)
+                                                            : undefined
+                                                        }
+                                                        otherRawAction={item => [
+                                                            <button
+                                                                onClick={e => openModalStatus(e, item)}
+                                                                className={`bg-emerald-400 text-white active:bg-blueGray-600 text-sm font-bold uppercase px-2 py-1 rounded shadow  mr-1 my-auto  ease-linear transition-all duration-150`}
+                                                            ><i className="fas fa-lightbulb"></i></button>,
+                                                            <button
+                                                                onClick={e => handlePublished(e, item)}
+                                                                className={`bg-lightBlue-500 text-white active:bg-blueGray-600 text-sm font-bold uppercase px-2 py-1 rounded shadow  mr-1 my-auto  ease-linear transition-all duration-150`}
+                                                            ><i className="fas fa-cloud-arrow-up"></i></button>
+                                                        ]
+                                                        }
+                                                    />
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
-
+                        {/*End Tabs*/}
                         {/* status modal */}
                         <RegularModal
                             isOpen={modalStatusIsOpen}
@@ -623,7 +920,6 @@ export default function Product() {
 
                             </form>
                         </RegularModal>
-
                     </div>
                 </div>
             </div>
