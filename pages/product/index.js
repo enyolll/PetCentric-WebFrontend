@@ -26,10 +26,10 @@ const columnsTable = [
         render: item => Images(item.product_galleries.find(item2 => (item2.is_default === 1)).image_url)
     },
     {name: 'status', text: 'Status', render: item => Status(item)},
+    {name: 'published_at', text: 'Published At', render: item => Published(item)},
     {name: 'title', text: 'Name'},
     {name: 'product_category.name', text: 'Category'},
     {name: 'partner.partner_name', text: 'Partner'},
-    {name: 'published_at', text: 'Published At', render: item => Published(item)},
     {name: 'created_at', text: 'Created At', render: item => FormatDateYMD(item.created_at)},
 ]
 
