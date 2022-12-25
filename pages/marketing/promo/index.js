@@ -313,15 +313,9 @@ export default function MarketingAds() {
                                 columns={columnsTable}
                                 rows={promotions}
                                 setRows={setPromotions}
-                                onShowCallback={(item) =>  router.push(`/marketing/promo/${item.id}/detail`)}
-                                onEditCallback={checkPermission(user, 'edit promotions')
-                                    ? (item) =>  openEditModal(item)
-                                    : undefined
-                                }
-                                onDeleteCallback={checkPermission(user, 'delete promotions')
-                                    ? (itemId) => handleDeleteConfirmation(itemId)
-                                    : undefined
-                                }
+                                onShowCallback={(item) =>  router.push(`/marketing/promo/${item.id}/detail?id_partner=${item.partner_id}`)}
+                                onEditCallback={(item) => openEditModal(item)}
+                                onDeleteCallback={(itemId) => handleDeleteConfirmation(itemId)}
                             />
                         </div>
                     </div>
