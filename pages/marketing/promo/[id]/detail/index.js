@@ -242,16 +242,15 @@ export default function MarketingPromotion() {
 
     const handleItemClick = (index, product) => {
         // menambahkan atau menghapus item dari daftar yang dipilih
-        console.log(index, product)
         if (selectedItems.includes(product.id)) {
             setSelectedItems(selectedItems.filter(i => i !== product.id));
 
-            const updatedItems = inputs.slice();            
-            updatedItems.splice(selectedItems.indexOf(product.id), 1);
-            setInputs(updatedItems);
+            const indexInputs = inputs.slice();            
+            indexInputs.splice(selectedItems.indexOf(product.id), 1);
+            setInputs(indexInputs);
         } else {
             setSelectedItems([...selectedItems, product.id]);
-            setInputs([...inputs, { harga: product.price, potongan: 0, diskon: 0 }]);
+            setInputs([...inputs, { variant: product, harga: product.price, potongan: 0, diskon: 0 }]);
         }
     }
 
@@ -322,14 +321,12 @@ export default function MarketingPromotion() {
                                                 <thead className="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
                                                     <tr className="text-left">
                                                         <th style={{ 'width': '5%' }}>No</th>
-                                                        <th style={{ 'width': '5%' }}>Check</th>
-                                                        <th style={{ 'width': '20%' }}>Product Info </th>
+                                                        <th style={{ 'width': '10%' }}>Check Promo</th>
+                                                        <th style={{ 'width': '15%' }}>Image</th>
+                                                        <th style={{ 'width': '40%' }}>Title</th>
+                                                        <th style={{ 'width': '10%' }}>SKU</th>
+                                                        <th style={{ 'width': '10%' }}>Stock</th>
                                                         <th style={{ 'width': '10%' }}>Price</th>
-                                                        <th style={{ 'width': '10%' }}>Promo Price</th>
-                                                        <th style={{ 'width': '10%' }}>Discount (%)</th>
-                                                        <th style={{ 'width': '10%' }}>Qty</th>
-                                                        <th style={{ 'width': '10%' }}>Max Purchase</th>
-                                                        <th style={{ 'width': '10%' }}>Highlight</th>
                                                     </tr>
                                                 </thead>
                                                 <tbody>
@@ -340,86 +337,29 @@ export default function MarketingPromotion() {
                                                                 <input type="checkbox" onClick={() => handleItemClick(index, valProducts)} checked={selectedItems.includes(valProducts.id)} />
                                                             </td>
                                                             <td className="py-2">
-                                                                <div className="flex">
-                                                                    <div style={{ 'width': '30%' }} >
-                                                                        <img className="shadow object-cover rounded border-none h-20" style={{ 'width': '100px !important', 'height': '100px !important' }} src={valProducts.image_path} alt={valProducts.image_path} />
-                                                                    </div>
-                                                                    <div style={{ 'width': '70%' }} className="ml-2">
-                                                                        <p className="block text-sm font-medium text-gray-700 mb-1" style={{ 'line-height': '1.5em', 'height': '3em', 'overflow': 'hidden', 'text-overflow': 'ellipsis' }}>
-                                                                            {valProducts.title}
-                                                                        </p>
-                                                                        <p className="block text-sm text-gray-700 mb-1">
-                                                                            Stock {valProducts.stock}
-                                                                        </p>
-                                                                        <p className="block text-sm text-gray-700 mb-1">
-                                                                            SKU {valProducts.sku}
-                                                                        </p>
-                                                                    </div>
-                                                                </div>
+                                                                <img className="shadow object-cover rounded border-none h-24" style={{ 'width': '200px !important', 'height': '400px !important' }} src={valProducts.image_path} alt={valProducts.image_path} />
                                                             </td>
                                                             <td className="py-4">
-                                                                <td>Rp. {valProducts.price}</td>
+                                                                <td>{ valProducts.title }</td>
                                                             </td>
                                                             <td className="py-4">
-                                                                <InputGroups
-                                                                    disabled={!selectedItems.includes(valProducts.id)}
-                                                                    placeholder="Rp. 50.000"
-                                                                    type="number"
-                                                                    name="potongan"
-                                                                    onChange={(event) => handleInputChange(event, index)}
-                                                                    required
-                                                                />
+                                                                <td>{ valProducts.sku }</td>
                                                             </td>
                                                             <td className="py-4">
-                                                                <InputGroups
-                                                                    disabled={!selectedItems.includes(valProducts.id)}
-                                                                    placeholder="50%"
-                                                                    type="number"
-                                                                    name="diskon"
-                                                                    onChange={(event) => handleInputChange(event, index)}
-                                                                    required
-                                                                />
+                                                                <td>{ valProducts.stock }</td>
                                                             </td>
                                                             <td className="py-4">
-                                                                <InputGroups
-                                                                    disabled={!selectedItems.includes(valProducts.id)}
-                                                                    name={`quantity_${index}`}
-                                                                    placeholder="5"
-                                                                    onChange={handleChangeField}
-                                                                    required
-                                                                />
-                                                            </td>
-                                                            <td className="py-4">
-                                                                <InputGroups
-                                                                    disabled={!selectedItems.includes(valProducts.id)}
-                                                                    name={`max_purchase_${index}`}
-                                                                    placeholder="10"
-                                                                    onChange={handleChangeField}
-                                                                    required
-                                                                />
-                                                            </td>
-                                                            <td className="py-4">
-                                                                <SelectGroup
-                                                                    disabled={!selectedItems.includes(valProducts.id)}
-                                                                    options={optionHighlight}
-                                                                    name={`status`}
-                                                                    onChange={handleToggle(index)}
-                                                                    required
-                                                                />
+                                                                <td>Rp. { valProducts.price }</td>
                                                             </td>
                                                         </tr>
-
                                                     })}
                                                 </tbody>
                                             </table>
                                         </div>
                                     </div>
-                                    <hr className="mt-3" />
-                                    <div className="flex mt-4">
-                                        <Button>Save Draft</Button>
-                                        <Button>Apply</Button>
-                                    </div>
                                 </form>
+                                <hr className="mt-5 mb-5" style={{'border': '1px solid black'}} />
+                                <hr className="mt-5 mb-5" style={{'border': '1px solid black'}} />
                                 <form>
                                     <div className=" relative rounded-xl overflow-auto">
                                         <div className="shadow-sm overflow-hidden my-8">
@@ -437,29 +377,29 @@ export default function MarketingPromotion() {
                                                     </tr>
                                                 </thead>
                                                 <tbody>
-                                                    {inputs.map((input, index) => {
+                                                    {inputs.map((selectedVariant, index) => {
                                                         return <tr>
                                                             <td className="py-4">{index + 1}</td>
                                                             <td className="py-2">
                                                                 <div className="flex">
                                                                     <div style={{ 'width': '30%' }} >
-                                                                        {/* <img className="shadow object-cover rounded border-none h-20" style={{ 'width': '100px !important', 'height': '100px !important' }} src={valProducts.image_path} alt={valProducts.image_path} /> */}
+                                                                        <img className="shadow object-cover rounded border-none h-20" style={{ 'width': '100px !important', 'height': '100px !important' }} src={selectedVariant.variant.image_path} alt={selectedVariant.variant.image_path} />
                                                                     </div>
                                                                     <div style={{ 'width': '70%' }} className="ml-2">
                                                                         <p className="block text-sm font-medium text-gray-700 mb-1" style={{ 'line-height': '1.5em', 'height': '3em', 'overflow': 'hidden', 'text-overflow': 'ellipsis' }}>
-                                                                            {/* {valProducts.title} */}
+                                                                            {selectedVariant.variant.title}
                                                                         </p>
                                                                         <p className="block text-sm text-gray-700 mb-1">
-                                                                            {/* Stock {valProducts.stock} */}
+                                                                            Stock {selectedVariant.variant.stock}
                                                                         </p>
                                                                         <p className="block text-sm text-gray-700 mb-1">
-                                                                            {/* SKU {valProducts.sku} */}
+                                                                            SKU {selectedVariant.variant.sku}
                                                                         </p>
                                                                     </div>
                                                                 </div>
                                                             </td>
                                                             <td className="py-4">
-                                                                {/* <td>Rp. {valProducts.price}</td> */}
+                                                                <td>Rp. {selectedVariant.variant.price}</td>
                                                             </td>
                                                             <td className="py-4">
                                                                 <InputGroups
@@ -467,7 +407,7 @@ export default function MarketingPromotion() {
                                                                     placeholder="Rp. 50.000"
                                                                     type="number"
                                                                     name="potongan"
-                                                                    value={ input.potongan }
+                                                                    value={ selectedVariant.potongan }
                                                                     onChange={(event) => handleInputChange(event, index)}
                                                                     required
                                                                 />
@@ -478,7 +418,7 @@ export default function MarketingPromotion() {
                                                                     placeholder="50%"
                                                                     type="number"
                                                                     name="diskon"
-                                                                    value={ input.diskon }
+                                                                    value={ selectedVariant.diskon }
                                                                     onChange={(event) => handleInputChange(event, index)}
                                                                     required
                                                                 />
