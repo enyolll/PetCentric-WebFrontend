@@ -470,7 +470,7 @@ export default function MarketingPromotion() {
                                                                     placeholder="50%"
                                                                     type="number"
                                                                     name="diskon"
-                                                                    value={ Math.floor(selectedVariant.diskon) }
+                                                                    value={ selectedVariant.diskon }
                                                                     onChange={(event) => handleInputChange(event, index, selectedVariant.variant.price)}
                                                                     required
                                                                 />
