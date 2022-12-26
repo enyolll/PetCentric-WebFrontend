@@ -11,7 +11,6 @@ import UserContext from "contexts/UserContext";
 import swal from 'sweetalert'
 import FormatDateYMD from "Utils/Date/FormatDateYMD";
 import CheckboxGroup from "../../../../../components/Input/CheckboxGroup";
-import { collapseTextChangeRangesAcrossMultipleVersions } from "typescript";
 
 
 const HEADER = {
@@ -52,6 +51,7 @@ export default function MarketingPromotion() {
     const [toggle, setToggle] = useState(false);
     const [inputs, setInputs] = useState([]);
     const [selectedItems, setSelectedItems] = useState([]);
+    const [errorInput, setErrorInput] = useState([]);
 
 
     const [dataState, setDataState] = useState({
@@ -198,15 +198,27 @@ export default function MarketingPromotion() {
 
     }
 
-    const handleInputChange = (event, index) => {
+    const handleInputChange = (event, index, price) => {
         const values = [...inputs];
+
         if (event.target.name === 'potongan') {
-            values[index][event.target.name] = event.target.value;
-            values[index]['diskon'] = (event.target.value / values[index]['harga']) * 100;
+            if (event.target.value > price) {
+                setErrorInput({...errorInput, [index]: 'The promo price cannot exceed the price!'});
+            } else {
+                setErrorInput([]);
+                values[index][event.target.name] = event.target.value;
+                values[index]['diskon'] = (event.target.value / values[index]['harga']) * 100;
+            }
         } else if (event.target.name === 'diskon') {
-            values[index][event.target.name] = event.target.value;
-            values[index]['potongan'] =
-            values[index]['harga'] - (values[index]['harga'] * event.target.value) / 100;
+            if (event.target.value > 100) {
+                setErrorInput({...errorInput, [index]: 'Max discount 100%!'});
+            } else {
+                setErrorInput([]);
+                values[index][event.target.name] = event.target.value;
+                values[index]['potongan'] =
+                values[index]['harga'] - (values[index]['harga'] * event.target.value) / 100;
+            }
+            
         } else {
             values[index][event.target.name] = event.target.value;
         }
@@ -402,30 +414,38 @@ export default function MarketingPromotion() {
                                                                 <td>Rp. {selectedVariant.variant.price}</td>
                                                             </td>
                                                             <td className="py-4">
+                                                                <div>
+                                                                    <div className="font-normal leading-normal" style={{ 'color': 'red', "font-size": '10px'}}>
+                                                                            { errorInput[index] }
+                                                                    </div>
+                                                                </div>
                                                                 <InputGroups
-                                                                    // disabled={!selectedItems.includes(valProducts.id)}
                                                                     placeholder="Rp. 50.000"
                                                                     type="number"
                                                                     name="potongan"
                                                                     value={ selectedVariant.potongan }
-                                                                    onChange={(event) => handleInputChange(event, index)}
+                                                                    onChange={(event) => handleInputChange(event, index, selectedVariant.variant.price)}
                                                                     required
                                                                 />
                                                             </td>
                                                             <td className="py-4">
+                                                                <div>
+                                                                    <div className="font-normal leading-normal" style={{ 'color': 'red', "font-size": '10px'}}>
+                                                                            { errorInput[index] }
+                                                                    </div>
+                                                                </div>
                                                                 <InputGroups
-                                                                    // disabled={!selectedItems.includes(valProducts.id)}
                                                                     placeholder="50%"
                                                                     type="number"
                                                                     name="diskon"
                                                                     value={ selectedVariant.diskon }
-                                                                    onChange={(event) => handleInputChange(event, index)}
+                                                                    onChange={(event) => handleInputChange(event, index, selectedVariant.variant.price)}
                                                                     required
                                                                 />
+                                                                {/* <p className="bg-blueGray-600 border-0 mr-3 block z-50 font-normal leading-normal text-sm max-w-xs text-left no-underline break-words rounded-lg">{errorInput[index]}</p> */}
                                                             </td>
                                                             <td className="py-4">
                                                                 <InputGroups
-                                                                    // disabled={!selectedItems.includes(valProducts.id)}
                                                                     name={`quantity_${index}`}
                                                                     placeholder="5"
                                                                     onChange={handleChangeField}
@@ -434,7 +454,6 @@ export default function MarketingPromotion() {
                                                             </td>
                                                             <td className="py-4">
                                                                 <InputGroups
-                                                                    // disabled={!selectedItems.includes(valProducts.id)}
                                                                     name={`max_purchase_${index}`}
                                                                     placeholder="10"
                                                                     onChange={handleChangeField}
@@ -443,7 +462,6 @@ export default function MarketingPromotion() {
                                                             </td>
                                                             <td className="py-4">
                                                                 <SelectGroup
-                                                                    // disabled={!selectedItems.includes(valProducts.id)}
                                                                     options={optionHighlight}
                                                                     name={`status`}
                                                                     onChange={handleToggle(index)}
@@ -453,6 +471,7 @@ export default function MarketingPromotion() {
                                                         </tr>
 
                                                     })}
+                                                    
                                                 </tbody>
                                             </table>
                                         </div>
