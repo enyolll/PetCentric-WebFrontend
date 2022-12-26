@@ -43,29 +43,26 @@ export default function MarketingPromotion() {
     const user = useContext(UserContext)
     const router = useRouter()
     const idPromo  = router.query.id
-    const [promotionProducts, setPromotionProduct] = useState([])
+    const idPartner  = router.query.id_partner
+    const [dataState, setDataState] = useState({
+        is_highlight: '',
+    });
     const [promoDetail, setPromoDetail] = useState([])
     const [products, setProducts] = useState([]);
     const [modalCreateIsOpen, setModalCreateIsOpen] = useState(false);
     const [modalEditIsOpen, setModalEditIsOpen] = useState(false);
     const [toggle, setToggle] = useState(false);
+    const [inputs, setInputs] = useState([]);
+    const [selectedItems, setSelectedItems] = useState([]);
+    const [errorInput, setErrorInput] = useState([]);
 
 
-    const [dataState, setDataState] = useState({
-        promo_id: '',
-        product_id: '',
-        discount: '',
-        quantity: '',
-        max_purchase: '',
-        is_highlight: '',
-    });
     const [error, setError] = useState('')
     const [isLoading, setIsLoading] = useState(false);
 
     useEffect(() => {
-        fetchProducts()
         fetchPromo()
-        // fetchPromotionProducts()
+        fetchProductVariant()    
     }, []);
 
 
@@ -86,27 +83,6 @@ export default function MarketingPromotion() {
         setToggle({...toggle, [index]: e.value})
     }
 
-
-    const fetchProducts = async () => {
-        setIsLoading(true)
-        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/product`, {
-            method: 'GET',
-            headers: HEADER
-        })
-            .then(res => {
-                if(res.status === 200){
-                    setIsLoading(false)
-                    return res.json()
-                }else{
-                    console.log('not 200')
-                }
-            })
-            .then(res => {
-                setProducts(res.data)
-            })
-            .catch(err => console.error(err))
-    }
-
     const fetchPromo = async () => {
         setIsLoading(true)
         const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/promo/${idPromo}`, {
@@ -123,13 +99,12 @@ export default function MarketingPromotion() {
             })
             .then(res => {
                 setPromoDetail(res.data)
-                console.log()
             })
             .catch(err => console.error(err))
     }
 
-    const fetchPromotionProducts = async () => {
-        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/promo_has_product`, {
+    const fetchProductVariant = async () => {
+        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/product_varian_partner/${idPartner}`, {
             method: 'GET',
             headers: HEADER,
 
@@ -148,11 +123,7 @@ export default function MarketingPromotion() {
             })
             .catch(err => console.error(err))
             .then(res => {
-                const addedIndex = res.data.map((item, index) => ({
-                    ...item,
-                    no: index + 1,
-                }))
-                setPromotionProduct(addedIndex)
+                setProducts(res.data)
             })
     }
 
@@ -222,6 +193,31 @@ export default function MarketingPromotion() {
 
     }
 
+    const handleInputChange = (event, index, price) => {
+        const values = [...inputs];
+
+        if (event.target.name === 'potongan') {
+            if (event.target.value > price) {
+                setErrorInput({...errorInput, [index]: 'The promo price cannot exceed the price!'});
+            } else {
+                setErrorInput([]);
+                values[index][event.target.name] = event.target.value;
+                values[index]['diskon'] = (event.target.value / values[index]['harga']) * 100;
+            }
+        } else if (event.target.name === 'diskon') {
+            if (event.target.value > 100) {
+                setErrorInput({...errorInput, [index]: 'Max discount 100%!'});
+            } else {
+                setErrorInput([]);
+                values[index][event.target.name] = event.target.value;
+                values[index]['potongan'] = values[index]['harga'] - (values[index]['harga'] * event.target.value) / 100;
+            }
+        } else {
+            values[index][event.target.name] = event.target.value;
+        }
+        setInputs(values);
+    };
+    
     const handleDelete = async(id)  => {
         const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/product_promo/${id}`,{
             method: 'DELETE',
@@ -239,6 +235,61 @@ export default function MarketingPromotion() {
                     console.log('success')
                 }else{
                     setError(res.msg)
+                    if(res.code === 401){
+                        router.push('/auth/login')
+                    }
+                }
+            })
+            .finally(() => {
+                setIsLoading(false)
+            })
+    }
+
+    const handleItemClick = (index, product) => {
+        // menambahkan atau menghapus item dari daftar yang dipilih
+        if (selectedItems.includes(product.id)) {
+            setSelectedItems(selectedItems.filter(i => i !== product.id));
+
+            const indexInputs = inputs.slice();            
+            indexInputs.splice(selectedItems.indexOf(product.id), 1);
+            setInputs(indexInputs);
+        } else {
+            setSelectedItems([...selectedItems, product.id]);
+            setInputs([...inputs, { variant: product, harga: product.price, potongan: '', diskon: '' }]);
+        }
+    }
+
+    const handleSubmit = async e => {
+        e.preventDefault()
+
+        var formData = new FormData()
+        formData.append(`promo_id`, idPromo);
+        inputs.map((input, index) => { 
+            formData.append(`group_products[${index}][product_id]`, input.variant.product_id);
+            formData.append(`group_products[${index}][discount]`, input.diskon);
+            formData.append(`group_products[${index}][quantity]`,  dataState[`quantity_${index}`]);
+            formData.append(`group_products[${index}][max_purchase]`, dataState[`max_purchase_${index}`]);
+            formData.append(`group_products[${index}][is_highlight]`, toggle[index]);
+        })
+        // setIsLoading(true)
+        console.log(e)
+
+        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/promo_has_product`,{
+            method: 'POST',
+            body: formData,
+            headers: HEADER,
+        })
+            .then(res => res.json())
+            .then(res => {
+                if(res.code === 200){
+                    swal("Poof! Promo Product data successfully saved!", {
+                        icon: "success",
+                    });
+                    router.push('/marketing/promo')
+                }else{
+                    swal("Oops! " + res.msg, {
+                        icon: "warning",
+                    });
                     if(res.code === 401){
                         router.push('/auth/login')
                     }
@@ -273,146 +324,204 @@ export default function MarketingPromotion() {
                                 </div>
                             </div>
                         </div>
-                        <div className="relative w-full p-8">
-                            <div className="flex justify-between">
-                                <div className="w-full">
-                                    <InputGroups
-                                        name="title"
-                                        label="Promotion Name *"
-                                        placeholder="Diskon kemerdekaan"
-                                        defaultValue={promoDetail.title}
-                                        onChange={handleChangeField}
-                                        required
-                                    />
-                                </div>
-                                <div className="w-full ml-3">
-                                    <InputGroups
-                                        name="start_date"
-                                        label="Start Date *"
-                                        type="datetime-local"
-                                        defaultValue={promoDetail.start_date}
-                                        onChange={handleChangeField}
-                                        required
-                                    />
-                                </div>
-                                <div className="w-full ml-3">
-                                    <InputGroups
-                                        name="end_date"
-                                        label="End Date *"
-                                        type="datetime-local"
-                                        defaultValue={promoDetail.end_date}
-                                        onChange={handleChangeField}
-                                        required
-                                    />
-                                </div>
-                            </div>
-                            <hr className="mb-3" />
-                            {/* Projects table */}
-                            <form>
-                                <div className=" relative rounded-xl overflow-auto">
-                                    <div className="shadow-sm overflow-hidden my-8">
-                                        <table className="border-collapse table-auto w-full text-sm ">
-                                            <thead className="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
-                                            <tr className="text-left">
-                                                <th style={{'width': '5%'}}>No</th>
-                                                <th style={{'width': '5%'}}>Check</th>
-                                                <th style={{'width': '20%'}}>Product Info </th>
-                                                <th style={{'width': '10%'}}>Price</th>
-                                                <th style={{'width': '10%'}}>Promo Price</th>
-                                                <th style={{'width': '10%'}}>Discount (%)</th>
-                                                <th style={{'width': '10%'}}>Qty</th>
-                                                <th style={{'width': '10%'}}>Max Purchase</th>
-                                                <th style={{'width': '10%'}}>Highlight</th>
-                                            </tr>
-                                            </thead>
-                                            <tbody>
-                                            {products.map((valProducts, index) => {
-                                                return <tr>
-                                                    <td  className="py-4">{index  + 1}</td>
-                                                    <td>
-                                                        <input type="checkbox"/>
-                                                    </td>
-                                                    <td className="py-2">
-                                                        <div className="flex">
-                                                            <div style={{'width': '30%'}} >
-                                                                {
-                                                                    valProducts.product_galleries[0]?.is_default === 1 &&
-                                                                    valProducts.product_galleries[0].is_variant === 0 ?
-                                                                        <img className="shadow object-cover rounded border-none h-20" style={{'width': '100px !important', 'height': '100px !important'}} src={valProducts.product_galleries[0].image_url} alt={valProducts.product_galleries[0].image_url} />
-                                                                        :
-                                                                        ''
-                                                                }
-                                                            </div>
-                                                            <div style={{'width': '70%'}} className="ml-2">
-                                                                <p className="block text-sm font-medium text-gray-700 mb-1" style={{'line-height': '1.5em', 'height': '3em', 'overflow': 'hidden', 'text-overflow': 'ellipsis'}}>
-                                                                    { valProducts.title }
-                                                                </p>
-                                                                <p className="block text-sm text-gray-700 mb-1">
-                                                                    Stock
-                                                                </p>
-                                                                <p className="block text-sm text-gray-700 mb-1">
-                                                                    SKU
-                                                                </p>
-                                                            </div>
-                                                        </div>
-                                                    </td>
-                                                    <td className="py-4">
-                                                        <td>Rp. 220.200</td>
-                                                    </td>
-                                                    <td className="py-4">
-                                                        <InputGroups
-                                                            name={`promo_price_${index}`}
-                                                            placeholder="Rp. 50.000"
-                                                            onChange={handleChangeField}
-                                                            required
-                                                        />
-                                                    </td>
-                                                    <td className="py-4">
-                                                        <InputGroups
-                                                            name={`discount_${index}`}
-                                                            placeholder="50%"
-                                                            onChange={handleChangeField}
-                                                            required
-                                                        />
-                                                    </td>
-                                                    <td className="py-4">
-                                                        <InputGroups
-                                                            name={`quantity_${index}`}
-                                                            placeholder="5"
-                                                            onChange={handleChangeField}
-                                                            required
-                                                        />
-                                                    </td>
-                                                    <td className="py-4">
-                                                        <InputGroups
-                                                            name={`max_purchase_${index}`}
-                                                            placeholder="10"
-                                                            onChange={handleChangeField}
-                                                            required
-                                                        />
-                                                    </td>
-                                                    <td className="py-4">
-                                                        <SelectGroup
-                                                            options={optionHighlight}
-                                                            name={`status`}
-                                                            onChange={handleToggle(index)}
-                                                            required
-                                                        />
-                                                    </td>
-                                                </tr>
-
-                                            })}
-                                            </tbody>
-                                        </table>
+                        {!isLoading ?
+                            <div className="relative w-full p-8">
+                                <div className="flex justify-between">
+                                    <div className="w-full">
+                                        <InputGroups
+                                            name="title"
+                                            label="Promotion Name *"
+                                            placeholder="Diskon kemerdekaan"
+                                            defaultValue={promoDetail.title}
+                                            onChange={handleChangeField}
+                                            required
+                                        />
+                                    </div>
+                                    <div className="w-full ml-3">
+                                        <InputGroups
+                                            name="start_date"
+                                            label="Start Date *"
+                                            type="datetime-local"
+                                            defaultValue={promoDetail.start_date}
+                                            onChange={handleChangeField}
+                                            required
+                                        />
+                                    </div>
+                                    <div className="w-full ml-3">
+                                        <InputGroups
+                                            name="end_date"
+                                            label="End Date *"
+                                            type="datetime-local"
+                                            defaultValue={promoDetail.end_date}
+                                            onChange={handleChangeField}
+                                            required
+                                        />
                                     </div>
                                 </div>
-                                <hr className="mt-3"/>
-                                <div className="flex mt-4">
-                                    <Button>Save Draft</Button>
-                                    <Button>Apply</Button>
+                                <hr className="mb-3" />
+                                {/* Projects table */}
+                                    <div className=" relative rounded-xl overflow-auto">
+                                        <div className="shadow-sm overflow-hidden my-8">
+                                            <table className="border-collapse table-auto w-full text-sm ">
+                                                <thead className="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+                                                    <tr className="text-left">
+                                                        <th style={{ 'width': '5%' }}>No</th>
+                                                        <th style={{ 'width': '10%' }}>Check Promo</th>
+                                                        <th style={{ 'width': '15%' }}>Image</th>
+                                                        <th style={{ 'width': '40%' }}>Title</th>
+                                                        <th style={{ 'width': '10%' }}>SKU</th>
+                                                        <th style={{ 'width': '10%' }}>Stock</th>
+                                                        <th style={{ 'width': '10%' }}>Price</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    {products.map((valProducts, index) => {
+                                                        return <tr>
+                                                            <td className="py-4">{index + 1}</td>
+                                                            <td>
+                                                                <input type="checkbox" onClick={() => handleItemClick(index, valProducts)} checked={selectedItems.includes(valProducts.id)} />
+                                                            </td>
+                                                            <td className="py-2">
+                                                                <img className="shadow object-cover rounded border-none h-24" style={{ 'width': '200px !important', 'height': '400px !important' }} src={valProducts.image_path} alt={valProducts.image_path} />
+                                                            </td>
+                                                            <td className="py-4">
+                                                                <td>{ valProducts.title }</td>
+                                                            </td>
+                                                            <td className="py-4">
+                                                                <td>{ valProducts.sku }</td>
+                                                            </td>
+                                                            <td className="py-4">
+                                                                <td>{ valProducts.stock }</td>
+                                                            </td>
+                                                            <td className="py-4">
+                                                                <td>Rp. { valProducts.price.toLocaleString('id-ID') }</td>
+                                                            </td>
+                                                        </tr>
+                                                    })}
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                <hr className="mt-5 mb-5" style={{'border': '1px solid black'}} />
+                                <hr className="mt-5 mb-5" style={{'border': '1px solid black'}} />
+                                <form autoComplete="off" onSubmit={handleSubmit}>
+                                    <div className=" relative rounded-xl overflow-auto">
+                                        <div className="shadow-sm overflow-hidden my-8">
+                                            <table className="border-collapse table-auto w-full text-sm ">
+                                                <thead className="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+                                                    <tr className="text-left">
+                                                        <th style={{ 'width': '5%' }}>No</th>
+                                                        <th style={{ 'width': '20%' }}>Product Info </th>
+                                                        <th style={{ 'width': '10%' }}>Price</th>
+                                                        <th style={{ 'width': '10%' }}>Promo Price</th>
+                                                        <th style={{ 'width': '10%' }}>Discount (%)</th>
+                                                        <th style={{ 'width': '10%' }}>Qty</th>
+                                                        <th style={{ 'width': '10%' }}>Max Purchase</th>
+                                                        <th style={{ 'width': '10%' }}>Highlight</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    {inputs.map((selectedVariant, index) => {
+                                                        return <tr>
+                                                            <td className="py-4">{index + 1}</td>
+                                                            <td className="py-2">
+                                                                <div className="flex">
+                                                                    <div style={{ 'width': '30%' }} >
+                                                                        <img className="shadow object-cover rounded border-none h-20" style={{ 'width': '100px !important', 'height': '100px !important' }} src={selectedVariant.variant.image_path} alt={selectedVariant.variant.image_path} />
+                                                                    </div>
+                                                                    <div style={{ 'width': '70%' }} className="ml-2">
+                                                                        <p className="block text-sm font-medium text-gray-700 mb-1" style={{ 'line-height': '1.5em', 'height': '3em', 'overflow': 'hidden', 'text-overflow': 'ellipsis' }}>
+                                                                            {selectedVariant.variant.title}
+                                                                        </p>
+                                                                        <p className="block text-sm text-gray-700 mb-1">
+                                                                            Stock {selectedVariant.variant.stock}
+                                                                        </p>
+                                                                        <p className="block text-sm text-gray-700 mb-1">
+                                                                            SKU {selectedVariant.variant.sku}
+                                                                        </p>
+                                                                    </div>
+                                                                </div>
+                                                            </td>
+                                                            <td className="py-4">
+                                                                <td>Rp. { selectedVariant.variant.price.toLocaleString('id-ID') }</td>
+                                                            </td>
+                                                            <td className="py-4">
+                                                                <div>
+                                                                    <div className="font-normal leading-normal" style={{ 'color': 'red', "font-size": '10px'}}>
+                                                                            { errorInput[index] }
+                                                                    </div>
+                                                                </div>
+                                                                <InputGroups
+                                                                    placeholder="Rp. 50.000"
+                                                                    type="number"
+                                                                    name="potongan"
+                                                                    value={ selectedVariant.potongan.toLocaleString('id-ID') }
+                                                                    onChange={(event) => handleInputChange(event, index, selectedVariant.variant.price)}
+                                                                    required
+                                                                />
+                                                            </td>
+                                                            <td className="py-4">
+                                                                <div>
+                                                                    <div className="font-normal leading-normal" style={{ 'color': 'red', "font-size": '10px'}}>
+                                                                            { errorInput[index] }
+                                                                    </div>
+                                                                </div>
+                                                                <InputGroups
+                                                                    placeholder="50%"
+                                                                    type="number"
+                                                                    name="diskon"
+                                                                    value={ Math.floor(selectedVariant.diskon) }
+                                                                    onChange={(event) => handleInputChange(event, index, selectedVariant.variant.price)}
+                                                                    required
+                                                                />
+                                                                {/* <p className="bg-blueGray-600 border-0 mr-3 block z-50 font-normal leading-normal text-sm max-w-xs text-left no-underline break-words rounded-lg">{errorInput[index]}</p> */}
+                                                            </td>
+                                                            <td className="py-4">
+                                                                <InputGroups
+                                                                    name={`quantity_${index}`}
+                                                                    placeholder="5"
+                                                                    onChange={handleChangeField}
+                                                                    required
+                                                                />
+                                                            </td>
+                                                            <td className="py-4">
+                                                                <InputGroups
+                                                                    name={`max_purchase_${index}`}
+                                                                    placeholder="10"
+                                                                    onChange={handleChangeField}
+                                                                    required
+                                                                />
+                                                            </td>
+                                                            <td className="py-4">
+                                                                <SelectGroup
+                                                                    name={`is_highlight_${index}`}
+                                                                    options={optionHighlight}
+                                                                    onChange={handleToggle(index)}
+                                                                    required
+                                                                />
+                                                            </td>
+                                                        </tr>
+
+                                                    })}
+                                                    
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                    <hr className="mt-3" />
+                                    <div className="flex mt-4">
+                                        <Button type="submit">Save Draft</Button>
+                                        <Button>Apply</Button>
+                                    </div>
+                                </form>
+                            </div>
+                            :
+                            <div className="relative w-full p-8">
+                                <div className="text-center">
+                                    Loading...
                                 </div>
-                            </form>
-                        </div>
+                            </div>
+                        }
                     </div>
                 </div>
             </div>
