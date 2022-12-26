@@ -263,7 +263,7 @@ export default function MarketingPromotion() {
         e.preventDefault()
 
         var formData = new FormData()
-        formData.append(`promo_id`, dataState.promo_id);
+        formData.append(`promo_id`, idPromo);
         inputs.map((input, index) => { 
             formData.append(`group_products[${index}][product_id]`, input.variant.product_id);
             formData.append(`group_products[${index}][discount]`, input.diskon);
@@ -274,7 +274,7 @@ export default function MarketingPromotion() {
         // setIsLoading(true)
         console.log(e)
 
-        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/prodquct`,{
+        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/promo_has_product`,{
             method: 'POST',
             body: formData,
             headers: HEADER,
@@ -282,10 +282,10 @@ export default function MarketingPromotion() {
             .then(res => res.json())
             .then(res => {
                 if(res.code === 200){
-                    swal("Poof! Product data successfully saved!", {
+                    swal("Poof! Promo Product data successfully saved!", {
                         icon: "success",
                     });
-                    router.push('/product')
+                    router.push('/marketing/promo')
                 }else{
                     swal("Oops! " + res.msg, {
                         icon: "warning",
