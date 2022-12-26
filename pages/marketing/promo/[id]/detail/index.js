@@ -44,6 +44,9 @@ export default function MarketingPromotion() {
     const router = useRouter()
     const idPromo  = router.query.id
     const idPartner  = router.query.id_partner
+    const [dataState, setDataState] = useState({
+        is_highlight: '',
+    });
     const [promoDetail, setPromoDetail] = useState([])
     const [products, setProducts] = useState([]);
     const [modalCreateIsOpen, setModalCreateIsOpen] = useState(false);
@@ -54,14 +57,6 @@ export default function MarketingPromotion() {
     const [errorInput, setErrorInput] = useState([]);
 
 
-    const [dataState, setDataState] = useState({
-        promo_id: '',
-        product_id: '',
-        discount: '',
-        quantity: '',
-        max_purchase: '',
-        is_highlight: '',
-    });
     const [error, setError] = useState('')
     const [isLoading, setIsLoading] = useState(false);
 
@@ -215,10 +210,8 @@ export default function MarketingPromotion() {
             } else {
                 setErrorInput([]);
                 values[index][event.target.name] = event.target.value;
-                values[index]['potongan'] =
-                values[index]['harga'] - (values[index]['harga'] * event.target.value) / 100;
+                values[index]['potongan'] = values[index]['harga'] - (values[index]['harga'] * event.target.value) / 100;
             }
-            
         } else {
             values[index][event.target.name] = event.target.value;
         }
@@ -262,8 +255,49 @@ export default function MarketingPromotion() {
             setInputs(indexInputs);
         } else {
             setSelectedItems([...selectedItems, product.id]);
-            setInputs([...inputs, { variant: product, harga: product.price, potongan: 0, diskon: 0 }]);
+            setInputs([...inputs, { variant: product, harga: product.price, potongan: '', diskon: '' }]);
         }
+    }
+
+    const handleSubmit = async e => {
+        e.preventDefault()
+
+        var formData = new FormData()
+        formData.append(`promo_id`, dataState.promo_id);
+        inputs.map((input, index) => { 
+            formData.append(`group_products[${index}][product_id]`, input.variant.product_id);
+            formData.append(`group_products[${index}][discount]`, input.diskon);
+            formData.append(`group_products[${index}][quantity]`,  dataState[`quantity_${index}`]);
+            formData.append(`group_products[${index}][max_purchase]`, dataState[`max_purchase_${index}`]);
+            formData.append(`group_products[${index}][is_highlight]`, toggle[index]);
+        })
+        // setIsLoading(true)
+        console.log(e)
+
+        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/prodquct`,{
+            method: 'POST',
+            body: formData,
+            headers: HEADER,
+        })
+            .then(res => res.json())
+            .then(res => {
+                if(res.code === 200){
+                    swal("Poof! Product data successfully saved!", {
+                        icon: "success",
+                    });
+                    router.push('/product')
+                }else{
+                    swal("Oops! " + res.msg, {
+                        icon: "warning",
+                    });
+                    if(res.code === 401){
+                        router.push('/auth/login')
+                    }
+                }
+            })
+            .finally(() => {
+                setIsLoading(false)
+            })
     }
 
     return (
@@ -326,7 +360,6 @@ export default function MarketingPromotion() {
                                 </div>
                                 <hr className="mb-3" />
                                 {/* Projects table */}
-                                <form>
                                     <div className=" relative rounded-xl overflow-auto">
                                         <div className="shadow-sm overflow-hidden my-8">
                                             <table className="border-collapse table-auto w-full text-sm ">
@@ -361,7 +394,7 @@ export default function MarketingPromotion() {
                                                                 <td>{ valProducts.stock }</td>
                                                             </td>
                                                             <td className="py-4">
-                                                                <td>Rp. { valProducts.price }</td>
+                                                                <td>Rp. { valProducts.price.toLocaleString('id-ID') }</td>
                                                             </td>
                                                         </tr>
                                                     })}
@@ -369,10 +402,9 @@ export default function MarketingPromotion() {
                                             </table>
                                         </div>
                                     </div>
-                                </form>
                                 <hr className="mt-5 mb-5" style={{'border': '1px solid black'}} />
                                 <hr className="mt-5 mb-5" style={{'border': '1px solid black'}} />
-                                <form>
+                                <form autoComplete="off" onSubmit={handleSubmit}>
                                     <div className=" relative rounded-xl overflow-auto">
                                         <div className="shadow-sm overflow-hidden my-8">
                                             <table className="border-collapse table-auto w-full text-sm ">
@@ -411,7 +443,7 @@ export default function MarketingPromotion() {
                                                                 </div>
                                                             </td>
                                                             <td className="py-4">
-                                                                <td>Rp. {selectedVariant.variant.price}</td>
+                                                                <td>Rp. { selectedVariant.variant.price.toLocaleString('id-ID') }</td>
                                                             </td>
                                                             <td className="py-4">
                                                                 <div>
@@ -423,7 +455,7 @@ export default function MarketingPromotion() {
                                                                     placeholder="Rp. 50.000"
                                                                     type="number"
                                                                     name="potongan"
-                                                                    value={ selectedVariant.potongan }
+                                                                    value={ selectedVariant.potongan.toLocaleString('id-ID') }
                                                                     onChange={(event) => handleInputChange(event, index, selectedVariant.variant.price)}
                                                                     required
                                                                 />
@@ -438,7 +470,7 @@ export default function MarketingPromotion() {
                                                                     placeholder="50%"
                                                                     type="number"
                                                                     name="diskon"
-                                                                    value={ selectedVariant.diskon }
+                                                                    value={ Math.floor(selectedVariant.diskon) }
                                                                     onChange={(event) => handleInputChange(event, index, selectedVariant.variant.price)}
                                                                     required
                                                                 />
@@ -462,8 +494,8 @@ export default function MarketingPromotion() {
                                                             </td>
                                                             <td className="py-4">
                                                                 <SelectGroup
+                                                                    name={`is_highlight_${index}`}
                                                                     options={optionHighlight}
-                                                                    name={`status`}
                                                                     onChange={handleToggle(index)}
                                                                     required
                                                                 />
@@ -478,7 +510,7 @@ export default function MarketingPromotion() {
                                     </div>
                                     <hr className="mt-3" />
                                     <div className="flex mt-4">
-                                        <Button>Save Draft</Button>
+                                        <Button type="submit">Save Draft</Button>
                                         <Button>Apply</Button>
                                     </div>
                                 </form>
