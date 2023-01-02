@@ -165,52 +165,34 @@ export default function MarketingPromotion() {
             })
     }
 
-    const handleDeleteConfirmation = (id) => {
-        swal({
-            title: "Are you sure?",
-            text: "Once deleted, you will not be able to recover this data!",
-            icon: "warning",
-            buttons: true,
-            dangerMode: true,
-        })
-            .then(async (willDelete) => {
-                if (willDelete) {
-                    try {
-                        await handleDelete(id)
-                        swal("Poof! Your data has been deleted!", {
-                            icon: "success",
-                        });
-                    } catch (error) {
-                        console.error(error)
-                        swal("Oops! Something wrong with our server!", {
-                            icon: "warning",
-                        });
-                    }
-                } else {
-                    swal("Your data is safe!");
-                }
-            });
-
-    }
-
     const handleInputChange = (event, index, price) => {
         const values = [...inputs];
 
+
+
         if (event.target.name === 'potongan') {
-            if (event.target.value > price) {
-                setErrorInput({...errorInput, [index]: 'The promo price cannot exceed the price!'});
+            if (isNaN(event.target.value)) {
+                setErrorInput({...errorInput, [index]: 'Input must be a number!'});
             } else {
-                setErrorInput([]);
-                values[index][event.target.name] = event.target.value;
-                values[index]['diskon'] = (event.target.value / values[index]['harga']) * 100;
+                if (event.target.value > price) {
+                    setErrorInput({...errorInput, [index]: 'The promo price cannot exceed the price!'});
+                } else {
+                    setErrorInput([]);
+                    values[index][event.target.name] = event.target.value;
+                    values[index]['diskon'] = (event.target.value / values[index]['harga']) * 100;
+                }
             }
         } else if (event.target.name === 'diskon') {
-            if (event.target.value > 100) {
-                setErrorInput({...errorInput, [index]: 'Max discount 100%!'});
+            if (isNaN(event.target.value)) {
+                setErrorInput({...errorInput, [index]: 'Input must be a number!'});
             } else {
-                setErrorInput([]);
-                values[index][event.target.name] = event.target.value;
-                values[index]['potongan'] = values[index]['harga'] - (values[index]['harga'] * event.target.value) / 100;
+                if (event.target.value > 100) {
+                    setErrorInput({...errorInput, [index]: 'Max discount 100%!'});
+                } else {
+                    setErrorInput([]);
+                    values[index][event.target.name] = event.target.value;
+                    values[index]['potongan'] = values[index]['harga'] - (values[index]['harga'] * event.target.value) / 100;
+                }
             }
         } else {
             values[index][event.target.name] = event.target.value;
@@ -453,7 +435,6 @@ export default function MarketingPromotion() {
                                                                 </div>
                                                                 <InputGroups
                                                                     placeholder="Rp. 50.000"
-                                                                    type="number"
                                                                     name="potongan"
                                                                     value={ selectedVariant.potongan.toLocaleString('id-ID') }
                                                                     onChange={(event) => handleInputChange(event, index, selectedVariant.variant.price)}
@@ -468,7 +449,6 @@ export default function MarketingPromotion() {
                                                                 </div>
                                                                 <InputGroups
                                                                     placeholder="50%"
-                                                                    type="number"
                                                                     name="diskon"
                                                                     value={ selectedVariant.diskon }
                                                                     onChange={(event) => handleInputChange(event, index, selectedVariant.variant.price)}

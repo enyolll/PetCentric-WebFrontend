@@ -498,6 +498,7 @@ export default function Partner({
               onPlacesChanged={handleSearch}
               handleDragMarker={handleDragMarker} 
             />
+
             <SelectGroup
               label="City *"
               name="city_id"
