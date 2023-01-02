@@ -627,6 +627,7 @@ export default function ProductDetail() {
                                 name="attribute1"
                                 label="Variant 1"
                                 placeholder="Variant 1"
+                                maxLength="15"
                                 onChange={handleChangeField}
                                 autoFocus
                             />
@@ -634,6 +635,7 @@ export default function ProductDetail() {
                             <InputGroups
                                 name="attribute2"
                                 label="Variant 2"
+                                maxLength="15"
                                 placeholder="Variant 2"
                                 onChange={handleChangeField}
                                 autoFocus
