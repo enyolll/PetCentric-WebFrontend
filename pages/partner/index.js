@@ -67,7 +67,9 @@ const columnsTable = [
     {name: 'no', text: 'No.'},
     {name: 'partner_name', text: 'Name'},
     {name: 'address', text: 'Address'},
+    {name: 'province?.province_name', text: 'Province'},
     {name: 'city?.city_name', text: 'City'},
+    {name: 'district?.district_name', text: 'District'},
     {name: 'telp', text: 'Telpon'},
     {
         name: 'services', text: 'Service', render: row => row?.services?.map(service => (
@@ -98,7 +100,9 @@ export default function Partner() {
         partner_name: '',
         address: '',
         telp: '',
+        province_id: '',
         city_id: '',
+        district_id: '',
         service: [],
     });
     const [error, setError] = useState('')
@@ -257,9 +261,17 @@ export default function Partner() {
 
     const handleSelectCities = (val) => {
         fetchCities(val.value)
+        setDataState({
+            ...dataState,
+            province_id: val.value,
+        })
     }
 
     const handleSelectDistrict = (val) => {
+        setDataState({
+            ...dataState,
+            city_id: val.value
+        })
         fetchDistricts(val.value)
     }
 
@@ -350,7 +362,9 @@ export default function Partner() {
         formData.append("partner_name", dataState.partner_name);
         formData.append("address", dataState.address);
         formData.append("telp", dataState.telp);
+        formData.append("province_id", dataState.province_id);
         formData.append("city_id", dataState.city_id);
+        formData.append("district_id", dataState.district_id);
         formData.append("lat", dataState.lat || '');
         formData.append("long", dataState.lng || '');
         dataState.service.forEach((value, index) => {
@@ -400,7 +414,9 @@ export default function Partner() {
         // formData.append("telp", dataState.telp);
         formData.append("lat", dataState.lat || '');
         formData.append("long", dataState.lng || '');
+        formData.append("province_id", dataState.province_id);
         formData.append("city_id", dataState.city_id);
+        formData.append("district_id", dataState.district_id);
         dataState.service.forEach((value, index) => {
             formData.append("services[]", value);
         })
@@ -608,6 +624,12 @@ export default function Partner() {
                         label="District *"
                         name="district_id"
                         options={districtOptions}
+                        onChange={option => {
+                            setDataState({
+                                ...dataState,
+                                district_id: option.value,
+                            })
+                        }}
                     />
                     <SelectGroup
                         isMulti={true}
@@ -674,14 +696,28 @@ export default function Partner() {
                         handleDragMarker={handleDragMarker}
                     />
                     <SelectGroup
+                        label="Province *"
+                        name="province_id"
+                        options={provinceOptions}
+                        defaultValue={provinceOptions.find(province => province.value === dataState?.province_id)}
+                        onChange={handleSelectCities}
+                    />
+                    <SelectGroup
                         label="City *"
                         name="city_id"
                         options={cityOptions}
                         defaultValue={cityOptions.find(city => city.value === dataState?.city_id)}
+                        onChange={handleSelectDistrict}
+                    />
+                    <SelectGroup
+                        label="District *"
+                        name="district"
+                        options={districtOptions}
+                        defaultValue={districtOptions.find(district => district.value === dataState?.district_id)}
                         onChange={option => {
                             setDataState({
                                 ...dataState,
-                                city_id: option.value
+                                district_id: option.value
                             })
                         }}
                     />
