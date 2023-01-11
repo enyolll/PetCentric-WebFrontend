@@ -291,6 +291,8 @@ export default function Partner() {
             lat: partner.lat,
             lng: partner.long,
             city_id: partner.city?.id,
+            province_id: partner.province?.id,
+            district_id: partner.district?.id,
             service: partner.services?.map(service => service.id),
         })
         setCoords({
