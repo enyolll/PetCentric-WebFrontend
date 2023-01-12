@@ -25,6 +25,7 @@ const HEADER = {
 };
 
 
+
 const getPartnersData = async (callback) => {
     const cookies = parseCookies()
     const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/partner`, {
@@ -100,7 +101,6 @@ export default function Partner() {
         address: '',
         telp: '',
         province_id: '',
-        postcode: '',
         city_id: '',
         district_id: '',
         service: [],
@@ -275,17 +275,14 @@ export default function Partner() {
         fetchDistricts(val.value)
     }
 
-
+    
     const updateServiceData = () => {
         getPartnersData((data) => {
             setPartners(data)
         });
     }
 
-    const openEditModal = async (partner) => {
-        await fetchCities(partner.province_id)
-        await fetchDistricts(partner.city_id)
-
+    const openEditModal = (partner) => {
         setDataState({
             id: partner.id,
             partner_name: partner.partner_name,
@@ -293,18 +290,16 @@ export default function Partner() {
             telp: partner.telp,
             lat: partner.lat,
             lng: partner.long,
-            postcode: partner.postcode,
-            province_id: partner.province?.id,
             city_id: partner.city?.id,
-            district_id: partner.district?.id,
             service: partner.services?.map(service => service.id),
         })
         setCoords({
             lat: partner.lat,
             lng: partner.long,
         })
-
+        console.log(dataState);
         setModalEditIsOpen(true)
+        console.log(dataState)
     }
 
     const handleChangeField = e => {
@@ -367,7 +362,6 @@ export default function Partner() {
         formData.append("partner_name", dataState.partner_name);
         formData.append("address", dataState.address);
         formData.append("telp", dataState.telp);
-        formData.append("postcode", dataState.postcode);
         formData.append("province_id", dataState.province_id);
         formData.append("city_id", dataState.city_id);
         formData.append("district_id", dataState.district_id);
@@ -420,7 +414,6 @@ export default function Partner() {
         // formData.append("telp", dataState.telp);
         formData.append("lat", dataState.lat || '');
         formData.append("long", dataState.lng || '');
-        formData.append("postcode", dataState.postcode);
         formData.append("province_id", dataState.province_id);
         formData.append("city_id", dataState.city_id);
         formData.append("district_id", dataState.district_id);
@@ -600,15 +593,6 @@ export default function Partner() {
                         onChange={handleChangeField}
                         required
                     />
-
-                    <InputGroups
-                        name="postcode"
-                        label="Postcode *"
-                        placeholder="Postcode"
-                        onChange={handleChangeField}
-                        required
-                    />
-
                     <InputGroups
                         name="telp"
                         label="Phone Number *"
@@ -695,25 +679,15 @@ export default function Partner() {
                         defaultValue={dataState.address}
                         placeholder="Partner Address"
                         onChange={handleChangeField}
-                        required
+                        disabled
                     />
-
-                    <InputGroups
-                        name="postcode"
-                        label="Postcode *"
-                        placeholder="Postcode"
-                        defaultValue={dataState.postcode}
-                        onChange={handleChangeField}
-                        required
-                    />
-
                     <InputGroups
                         name="telp"
                         label="Phone Number *"
                         placeholder="Partner Phone Number"
                         defaultValue={dataState.telp}
                         onChange={handleChangeField}
-                        required
+                        disabled
                     />
                     <InputGmaps
                         label="Location"
