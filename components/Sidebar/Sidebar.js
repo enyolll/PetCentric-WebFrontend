@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/router";
 
@@ -7,7 +7,6 @@ import UserDropdown from "components/Dropdowns/UserDropdown.js";
 import MenuItem from "./MenuItem";
 import UserContext from "contexts/UserContext";
 import Image from "next/image";
-import { useEffect } from "react";
 
 const checkPermission = (userContext, permissionName) => {
   return (
@@ -21,40 +20,40 @@ const checkPermission = (userContext, permissionName) => {
 //   {
 //     text : 'User Management', url : '#userManagement', permission : null,
 //     child : [
-//       {text : 'User', url : '/user', permission : 'read user'},  
-//       {text : 'Role', url : '/role', permission : 'read role'},  
-//       {text : 'Privilege', url : '/privilege', permission : 'read privilege'},  
-//       {text : 'Customer', url : '/customer', permission : 'read Customer'},  
+//       {text : 'User', url : '/user', permission : 'read user'},
+//       {text : 'Role', url : '/role', permission : 'read role'},
+//       {text : 'Privilege', url : '/privilege', permission : 'read privilege'},
+//       {text : 'Customer', url : '/customer', permission : 'read Customer'},
 //     ]
 //   },
 //   {
 //     text : 'Partner', url : '#partner', permission : null,
 //     child : [
-//       {text : 'Partner', url : '/partner', permission : 'read partner'},  
-//       {text : 'Treatment', url : '/treatment', permission : 'read treatment'}, 
-//       {text : 'Groomer', url : '/groomer', permission : 'read groomer'}, 
-//       {text : 'Doctor', url : '/doctor', permission : 'read doctor'}, 
-//       {text : 'Schedule', url : '/schedule', permission : 'read schedule'}, 
+//       {text : 'Partner', url : '/partner', permission : 'read partner'},
+//       {text : 'Treatment', url : '/treatment', permission : 'read treatment'},
+//       {text : 'Groomer', url : '/groomer', permission : 'read groomer'},
+//       {text : 'Doctor', url : '/doctor', permission : 'read doctor'},
+//       {text : 'Schedule', url : '/schedule', permission : 'read schedule'},
 //     ]
 //   },
 //   {
 //     text : 'Master', url : '#master', permission : null,
 //     child : [
-//       {text : 'City', url : '/city', permission : 'read city'},  
-//       {text : 'Pet Category', url : '/pet-category', permission : 'read pet category'}, 
-//       {text : 'Service', url : '/service', permission : 'read service'}, 
-//       {text : 'Treatment category', url : '/treatment-category', permission : 'read treatment category'}, 
-//       {text : 'Membership', url : '/membership', permission : 'read memberships'}, 
-//       {text : 'Breed', url : '/breed', permission : 'read breed'}, 
-//       {text : 'Health Status', url : '/health-status', permission : 'read breed'}, 
+//       {text : 'City', url : '/city', permission : 'read city'},
+//       {text : 'Pet Category', url : '/pet-category', permission : 'read pet category'},
+//       {text : 'Service', url : '/service', permission : 'read service'},
+//       {text : 'Treatment category', url : '/treatment-category', permission : 'read treatment category'},
+//       {text : 'Membership', url : '/membership', permission : 'read memberships'},
+//       {text : 'Breed', url : '/breed', permission : 'read breed'},
+//       {text : 'Health Status', url : '/health-status', permission : 'read breed'},
 //     ]
 //   },
 //   {
 //     text : 'Transaction', url : '#transaction', permission : null,
 //     child : [
-//       {text : 'Booking', url : '/booking', permission : 'read booking'},  
-//       {text : 'History', url : '/transaction', permission : 'read history transaction'},  
-//       {text : 'Membership', url : '/transaction-membership', permission : 'transaction memberships'},  
+//       {text : 'Booking', url : '/booking', permission : 'read booking'},
+//       {text : 'History', url : '/transaction', permission : 'read history transaction'},
+//       {text : 'Membership', url : '/transaction-membership', permission : 'transaction memberships'},
 //     ]
 //   },
 
@@ -75,27 +74,61 @@ export default function Sidebar() {
     transaction: false,
     userManagement: false,
   });
-  
+
   useEffect(() => {
-    // window.location.hash = keys(isMenuOpen.find(item => item === true))[0]  
-      if([ '/user', '/operator', '/role', '/privilege', '/customer',].includes(window.location.pathname))
-        setIsMenuOpen({...isMenuOpen, userManagement: true});
-    if(['/product', '/product/create',].includes(window.location.pathname))
-      setIsMenuOpen({...isMenuOpen, marketplaceManagement: true});
-      if([ '/partner', '/treatment', '/groomer', '/doctor', '/schedule'].includes(window.location.pathname)) 
-        setIsMenuOpen({...isMenuOpen, partner: true}); 
-      if(['/service', '/membership', 'treatment-category'].includes(window.location.pathname))
-        setIsMenuOpen({...isMenuOpen, master: true});
-      if(['/city', '/district', '/expedition',].includes(window.location.pathname))
-        setIsMenuOpen({...isMenuOpen, menu: true});
-      if(['/marketing/promo'].includes(window.location.pathname))
-      setIsMenuOpen({...isMenuOpen, marketing: true});
-      if(['/pet-category', '/breed', '/color', 'hair-type', 'health-status'].includes(window.location.pathname))
-        setIsMenuOpen({...isMenuOpen, petInformation: true});
-      if(['/booking', '/transaction', '/transaction-membership'].includes(window.location.pathname)) 
-        setIsMenuOpen({...isMenuOpen, transaction: true}); 
-  }, [])
-  
+    // window.location.hash = keys(isMenuOpen.find(item => item === true))[0]
+    if (
+      ["/user", "/operator", "/role", "/privilege", "/customer"].includes(
+        window.location.pathname
+      )
+    ) {
+      setIsMenuOpen({ ...isMenuOpen, userManagement: true });
+    }
+    if (["/product", "/product/create"].includes(window.location.pathname)) {
+      setIsMenuOpen({ ...isMenuOpen, marketplaceManagement: true });
+    }
+    if (
+      ["/partner", "/treatment", "/groomer", "/doctor", "/schedule"].includes(
+        window.location.pathname
+      )
+    ) {
+      setIsMenuOpen({ ...isMenuOpen, partner: true });
+    }
+    if (
+      ["/service", "/membership", "treatment-category"].includes(
+        window.location.pathname
+      )
+    ) {
+      setIsMenuOpen({ ...isMenuOpen, master: true });
+    }
+    if (
+      ["/city", "/district", "/expedition"].includes(window.location.pathname)
+    ) {
+      setIsMenuOpen({ ...isMenuOpen, menu: true });
+    }
+    if (["/marketing/promo"].includes(window.location.pathname)) {
+      setIsMenuOpen({ ...isMenuOpen, marketing: true });
+    }
+    if (
+      [
+        "/pet-category",
+        "/breed",
+        "/color",
+        "hair-type",
+        "health-status",
+      ].includes(window.location.pathname)
+    ) {
+      setIsMenuOpen({ ...isMenuOpen, petInformation: true });
+    }
+    if (
+      ["/booking", "/transaction", "/transaction-membership"].includes(
+        window.location.pathname
+      )
+    ) {
+      setIsMenuOpen({ ...isMenuOpen, transaction: true });
+    }
+  }, []);
+
   // const [userPermissions, setUserPermissions] = React.useState([]);
 
   // React.useEffect(() => {
@@ -112,7 +145,7 @@ export default function Sidebar() {
             type="button"
             onClick={() => setCollapseShow("bg-white m-2 py-3 px-6")}
           >
-            <i className="fas fa-bars"></i>
+            <i className="fas fa-bars" />
           </button>
           {/* Brand */}
           <Link href="/">
@@ -122,7 +155,10 @@ export default function Sidebar() {
             >
               PET CENTRIC
             </a> */}
-            <div className="relative md:w-full h-full" style={{ height:'30px' }}>
+            <div
+              className="relative md:w-full h-full"
+              style={{ height: "30px" }}
+            >
               <Image
                 src="/img/logo.png"
                 // width="100%"
@@ -132,7 +168,7 @@ export default function Sidebar() {
               />
             </div>
           </Link>
-          
+
           <hr className="my-4 md:min-w-full" />
           {/* User */}
           <ul className="md:hidden items-center flex flex-wrap list-none">
@@ -161,7 +197,10 @@ export default function Sidebar() {
                     >
                       PET CENTRIC
                     </a> */}
-                    <div className="relative md:w-full h-full" style={{ height:'30px' }}>
+                    <div
+                      className="relative md:w-full h-full"
+                      style={{ height: "30px" }}
+                    >
                       <Image
                         src="/img/logo.png"
                         // width="100%"
@@ -178,7 +217,7 @@ export default function Sidebar() {
                     className="cursor-pointer text-black opacity-50 md:hidden px-3 py-1 text-xl leading-none bg-transparent rounded border border-solid border-transparent"
                     onClick={() => setCollapseShow("hidden")}
                   >
-                    <i className="fas fa-times"></i>
+                    <i className="fas fa-times" />
                   </button>
                 </div>
               </div>
@@ -208,12 +247,12 @@ export default function Sidebar() {
               <li className="items-center">
                 <div
                   className="inline-flex justify-between w-full cursor-pointer"
-                  onClick={() =>{
+                  onClick={() => {
                     setIsMenuOpen({
                       ...isMenuOpen,
                       userManagement: !isMenuOpen.userManagement,
-                    })
-                    window.location.hash = 'userManagement'
+                    });
+                    window.location.hash = "userManagement";
                   }}
                 >
                   <span className="text-xs uppercase py-3 font-bold block text-blueGray-700 ">
@@ -231,7 +270,7 @@ export default function Sidebar() {
                       fill-rule="evenodd"
                       d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
                       clip-rule="evenodd"
-                    ></path>
+                    />
                   </svg>
                 </div>
                 <ul
@@ -243,7 +282,7 @@ export default function Sidebar() {
                     <MenuItem name="User" pathname="/user" />
                   )}
                   {checkPermission(user, "read user") && (
-                      <MenuItem name="Operator" pathname="/operator" />
+                    <MenuItem name="Operator" pathname="/operator" />
                   )}
                   {checkPermission(user, "read role") && (
                     <MenuItem name="Role" pathname="/role" />
@@ -259,40 +298,43 @@ export default function Sidebar() {
 
               <li className="items-center">
                 <div
-                    className="inline-flex justify-between w-full cursor-pointer"
-                    onClick={() =>{
-                      setIsMenuOpen({ ...isMenuOpen, marketplaceManagement: !isMenuOpen.marketplaceManagement })
-                      window.location.hash = 'marketplaceManagement'
-                    }}
+                  className="inline-flex justify-between w-full cursor-pointer"
+                  onClick={() => {
+                    setIsMenuOpen({
+                      ...isMenuOpen,
+                      marketplaceManagement: !isMenuOpen.marketplaceManagement,
+                    });
+                    window.location.hash = "marketplaceManagement";
+                  }}
                 >
                   <span className="text-xs uppercase py-3 font-bold block text-blueGray-700 ">
                     Marketplace Management
                   </span>
                   {/* <span className="text-xs uppercase py-3 font-bold block text-blueGray-700 ">^</span> */}
                   <svg
-                      sidebar-toggle-item=""
-                      className="w-6 h-6 my-auto"
-                      fill="currentColor"
-                      viewBox="0 0 20 20"
-                      xmlns="http://www.w3.org/2000/svg"
+                    sidebar-toggle-item=""
+                    className="w-6 h-6 my-auto"
+                    fill="currentColor"
+                    viewBox="0 0 20 20"
+                    xmlns="http://www.w3.org/2000/svg"
                   >
                     <path
-                        fill-rule="evenodd"
-                        d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
-                        clip-rule="evenodd"
-                    ></path>
+                      fill-rule="evenodd"
+                      d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
+                      clip-rule="evenodd"
+                    />
                   </svg>
                 </div>
                 <ul
-                    className={`${
-                        !isMenuOpen.marketplaceManagement && "hidden"
-                    } ml-2 md:flex-col md:min-w-full flex flex-col list-none`}
+                  className={`${
+                    !isMenuOpen.marketplaceManagement && "hidden"
+                  } ml-2 md:flex-col md:min-w-full flex flex-col list-none`}
                 >
                   {checkPermission(user, "read product") && (
-                      <MenuItem name="List Product" pathname="/product" />
+                    <MenuItem name="List Product" pathname="/product" />
                   )}
                   {checkPermission(user, "create product") && (
-                      <MenuItem name="Add Product" pathname="/product/create" />
+                    <MenuItem name="Add Product" pathname="/product/create" />
                   )}
                 </ul>
               </li>
@@ -300,12 +342,12 @@ export default function Sidebar() {
               <li className="items-center">
                 <div
                   className="inline-flex justify-between w-full cursor-pointer"
-                  onClick={() =>{
+                  onClick={() => {
                     setIsMenuOpen({
                       ...isMenuOpen,
                       partner: !isMenuOpen.partner,
-                    })
-                    window.location.hash = 'partner'
+                    });
+                    window.location.hash = "partner";
                   }}
                 >
                   <span className="text-xs uppercase py-3 font-bold block text-blueGray-700 ">
@@ -323,7 +365,7 @@ export default function Sidebar() {
                       fill-rule="evenodd"
                       d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
                       clip-rule="evenodd"
-                    ></path>
+                    />
                   </svg>
                 </div>
                 <ul
@@ -351,134 +393,52 @@ export default function Sidebar() {
 
               <li className="items-center">
                 <div
-                    className="inline-flex justify-between w-full cursor-pointer"
-                    onClick={() =>{
-                      setIsMenuOpen({ ...isMenuOpen, petInformation: !isMenuOpen.petInformation })
-                      window.location.hash = 'petInformation'
-                    }}
+                  className="inline-flex justify-between w-full cursor-pointer"
+                  onClick={() => {
+                    setIsMenuOpen({
+                      ...isMenuOpen,
+                      petInformation: !isMenuOpen.petInformation,
+                    });
+                    window.location.hash = "petInformation";
+                  }}
                 >
                   <span className="text-xs uppercase py-3 font-bold block text-blueGray-700 ">
                     Pet Information
                   </span>
                   {/* <span className="text-xs uppercase py-3 font-bold block text-blueGray-700 ">^</span> */}
                   <svg
-                      sidebar-toggle-item=""
-                      className="w-6 h-6 my-auto"
-                      fill="currentColor"
-                      viewBox="0 0 20 20"
-                      xmlns="http://www.w3.org/2000/svg"
+                    sidebar-toggle-item=""
+                    className="w-6 h-6 my-auto"
+                    fill="currentColor"
+                    viewBox="0 0 20 20"
+                    xmlns="http://www.w3.org/2000/svg"
                   >
                     <path
-                        fill-rule="evenodd"
-                        d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
-                        clip-rule="evenodd"
-                    ></path>
+                      fill-rule="evenodd"
+                      d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
+                      clip-rule="evenodd"
+                    />
                   </svg>
                 </div>
                 <ul
-                    className={`${
-                        !isMenuOpen.petInformation && "hidden"
-                    } ml-2 md:flex-col md:min-w-full flex flex-col list-none`}
+                  className={`${
+                    !isMenuOpen.petInformation && "hidden"
+                  } ml-2 md:flex-col md:min-w-full flex flex-col list-none`}
                 >
                   {checkPermission(user, "read pet category") && (
-                      <MenuItem name="Pet Category" pathname="/pet-category" />
+                    <MenuItem name="Pet Category" pathname="/pet-category" />
                   )}
                   {checkPermission(user, "read breed") && (
-                      <MenuItem name="Breed" pathname="/breed" />
+                    <MenuItem name="Breed" pathname="/breed" />
                   )}
                   {checkPermission(user, "read color") && (
-                      <MenuItem name="Color" pathname="/color" />
+                    <MenuItem name="Color" pathname="/color" />
                   )}
                   {checkPermission(user, "read hair type") && (
-                      <MenuItem name="Hair Type" pathname="/hair-type" />
+                    <MenuItem name="Hair Type" pathname="/hair-type" />
                   )}
-                  {checkPermission(user, 'read health status') && (
-                      <MenuItem name="Health Status" pathname="/health-status"/>
-                  )}
-                </ul>
-              </li>
-
-              <li className="items-center">
-                <div
-                    className="inline-flex justify-between w-full cursor-pointer"
-                    onClick={() =>{
-                      setIsMenuOpen({ ...isMenuOpen, menu: !isMenuOpen.menu })
-                      window.location.hash = 'menu'
-                    }}
-                >
-                  <span className="text-xs uppercase py-3 font-bold block text-blueGray-700 ">
-                    Menu
-                  </span>
-                  {/* <span className="text-xs uppercase py-3 font-bold block text-blueGray-700 ">^</span> */}
-                  <svg
-                      sidebar-toggle-item=""
-                      className="w-6 h-6 my-auto"
-                      fill="currentColor"
-                      viewBox="0 0 20 20"
-                      xmlns="http://www.w3.org/2000/svg"
-                  >
-                    <path
-                        fill-rule="evenodd"
-                        d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
-                        clip-rule="evenodd"
-                    ></path>
-                  </svg>
-                </div>
-                <ul
-                    className={`${
-                        !isMenuOpen.menu && "hidden"
-                    } ml-2 md:flex-col md:min-w-full flex flex-col list-none`}
-                >
-
-                  {checkPermission(user, "read district") && (
-                      <MenuItem name="District" pathname="/district" />
-                  )}
-                  {checkPermission(user, "read city") && (
-                      <MenuItem name="City" pathname="/city" />
-                  )}
-                  {checkPermission(user, "read expedition") && (
-                      <MenuItem
-                          name="Expedition"
-                          pathname="/expedition"
-                      />
-                  )}
-                </ul>
-              </li>
-
-
-              <li className="items-center">
-                <div
-                    className="inline-flex justify-between w-full cursor-pointer"
-                    onClick={() =>{
-                      setIsMenuOpen({ ...isMenuOpen, marketing: !isMenuOpen.marketing })
-                      window.location.hash = 'marketing'
-                    }}
-                >
-                  <span className="text-xs uppercase py-3 font-bold block text-blueGray-700 ">
-                    Marketing
-                  </span>
-                  {/* <span className="text-xs uppercase py-3 font-bold block text-blueGray-700 ">^</span> */}
-                  <svg
-                      sidebar-toggle-item=""
-                      className="w-6 h-6 my-auto"
-                      fill="currentColor"
-                      viewBox="0 0 20 20"
-                      xmlns="http://www.w3.org/2000/svg"
-                  >
-                    <path
-                        fill-rule="evenodd"
-                        d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
-                        clip-rule="evenodd"
-                    ></path>
-                  </svg>
-                </div>
-                <ul
-                    className={`${
-                        !isMenuOpen.marketing && "hidden"
-                    } ml-2 md:flex-col md:min-w-full flex flex-col list-none`}
-                >
-                  {checkPermission(user, "read promo") && (
-                      <MenuItem name="Promo" pathname="/marketing/promo" />
+                  {checkPermission(user, "read health status") && (
+                    <MenuItem name="Health Status" pathname="/health-status" />
                   )}
                 </ul>
               </li>
@@ -486,9 +446,95 @@ export default function Sidebar() {
               <li className="items-center">
                 <div
                   className="inline-flex justify-between w-full cursor-pointer"
-                  onClick={() =>{
-                    setIsMenuOpen({ ...isMenuOpen, master: !isMenuOpen.master })
-                    window.location.hash = 'master'
+                  onClick={() => {
+                    setIsMenuOpen({ ...isMenuOpen, menu: !isMenuOpen.menu });
+                    window.location.hash = "menu";
+                  }}
+                >
+                  <span className="text-xs uppercase py-3 font-bold block text-blueGray-700 ">
+                    Menu
+                  </span>
+                  {/* <span className="text-xs uppercase py-3 font-bold block text-blueGray-700 ">^</span> */}
+                  <svg
+                    sidebar-toggle-item=""
+                    className="w-6 h-6 my-auto"
+                    fill="currentColor"
+                    viewBox="0 0 20 20"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      fill-rule="evenodd"
+                      d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
+                      clip-rule="evenodd"
+                    />
+                  </svg>
+                </div>
+                <ul
+                  className={`${
+                    !isMenuOpen.menu && "hidden"
+                  } ml-2 md:flex-col md:min-w-full flex flex-col list-none`}
+                >
+                  {checkPermission(user, "read district") && (
+                    <MenuItem name="District" pathname="/district" />
+                  )}
+                  {checkPermission(user, "read city") && (
+                    <MenuItem name="City" pathname="/city" />
+                  )}
+                  {checkPermission(user, "read expedition") && (
+                    <MenuItem name="Expedition" pathname="/expedition" />
+                  )}
+                </ul>
+              </li>
+
+              <li className="items-center">
+                <div
+                  className="inline-flex justify-between w-full cursor-pointer"
+                  onClick={() => {
+                    setIsMenuOpen({
+                      ...isMenuOpen,
+                      marketing: !isMenuOpen.marketing,
+                    });
+                    window.location.hash = "marketing";
+                  }}
+                >
+                  <span className="text-xs uppercase py-3 font-bold block text-blueGray-700 ">
+                    Marketing
+                  </span>
+                  {/* <span className="text-xs uppercase py-3 font-bold block text-blueGray-700 ">^</span> */}
+                  <svg
+                    sidebar-toggle-item=""
+                    className="w-6 h-6 my-auto"
+                    fill="currentColor"
+                    viewBox="0 0 20 20"
+                    xmlns="http://www.w3.org/2000/svg"
+                  >
+                    <path
+                      fill-rule="evenodd"
+                      d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
+                      clip-rule="evenodd"
+                    />
+                  </svg>
+                </div>
+                <ul
+                  className={`${
+                    !isMenuOpen.marketing && "hidden"
+                  } ml-2 md:flex-col md:min-w-full flex flex-col list-none`}
+                >
+                  {checkPermission(user, "read promo") && (
+                    <MenuItem name="Promo" pathname="/marketing/promo" />
+                  )}
+                </ul>
+              </li>
+
+              <li className="items-center">
+                <div
+                  className="inline-flex justify-between w-full cursor-pointer"
+                  onClick={() => {
+                    setIsMenuOpen({
+                      ...isMenuOpen,
+                      master: !isMenuOpen.master,
+                    });
+                    window.location.hash = "master";
                   }}
                 >
                   <span className="text-xs uppercase py-3 font-bold block text-blueGray-700 ">
@@ -506,7 +552,7 @@ export default function Sidebar() {
                       fill-rule="evenodd"
                       d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
                       clip-rule="evenodd"
-                    ></path>
+                    />
                   </svg>
                 </div>
                 <ul
@@ -538,12 +584,12 @@ export default function Sidebar() {
               <li className="items-center">
                 <div
                   className="inline-flex justify-between w-full cursor-pointer"
-                  onClick={() =>{
+                  onClick={() => {
                     setIsMenuOpen({
                       ...isMenuOpen,
                       transaction: !isMenuOpen.transaction,
-                    })
-                    window.location.hash = 'transaction'
+                    });
+                    window.location.hash = "transaction";
                   }}
                 >
                   <span className="text-xs uppercase py-3 font-bold block text-blueGray-700 ">
@@ -561,7 +607,7 @@ export default function Sidebar() {
                       fill-rule="evenodd"
                       d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
                       clip-rule="evenodd"
-                    ></path>
+                    />
                   </svg>
                 </div>
                 <ul
@@ -584,93 +630,91 @@ export default function Sidebar() {
                     />
                   )}
                   {checkPermission(user, "read point") && (
-                    <MenuItem
-                      name="Point"
-                      pathname="/point"
-                    />
+                    <MenuItem name="Point" pathname="/point" />
                   )}
                 </ul>
               </li>
+              <p>{user?.roles?.id}</p>
+
               <MenuItem name="Shipping" pathname="/shipping" />
               {checkPermission(user, "read news") && (
                 <MenuItem name="News" pathname="/news" />
               )}
 
-              {/*               
-              {checkPermission(user, 'read user') && 
+              {/*
+              {checkPermission(user, 'read user') &&
                 <MenuItem name="User" pathname="/user"/>
-              }              
+              }
 
-              {checkPermission(user, 'read role') && 
+              {checkPermission(user, 'read role') &&
                 <MenuItem name="Role" pathname="/role"/>
-              }              
+              }
 
-              {checkPermission(user, 'read privilege') && 
+              {checkPermission(user, 'read privilege') &&
                 <MenuItem name="Privilege" pathname="/privilege"/>
-              }              
+              }
 
-              {checkPermission(user, 'read city') && 
+              {checkPermission(user, 'read city') &&
                 <MenuItem name="City" pathname="/city"/>
-              }              
+              }
 
-              {checkPermission(user, 'read pet category') && 
+              {checkPermission(user, 'read pet category') &&
                 <MenuItem name="Pet Category" pathname="/pet-category"/>
-              }              
+              }
 
-              {checkPermission(user, 'read service') && 
+              {checkPermission(user, 'read service') &&
                 <MenuItem name="Service" pathname="/service"/>
-              }              
+              }
 
-              {checkPermission(user, 'read treatment category') && 
+              {checkPermission(user, 'read treatment category') &&
                 <MenuItem name="Treatment Category" pathname="/treatment-category"/>
-              }              
+              }
 
-
-              {checkPermission(user, 'read partner') && 
+              {checkPermission(user, 'read partner') &&
                 <MenuItem name="Partner" pathname="/partner"/>
-              }     
+              }
 
-              {checkPermission(user, 'read schedule') && 
+              {checkPermission(user, 'read schedule') &&
                 <MenuItem name="Schedule" pathname="/schedule"/>
-              }              
+              }
 
-              {checkPermission(user, 'read memberships') && 
+              {checkPermission(user, 'read memberships') &&
                 <MenuItem name="Membership" pathname="/membership"/>
-              }              
+              }
 
-              {checkPermission(user, 'read health status') && 
+              {checkPermission(user, 'read health status') &&
                 <MenuItem name="Health Status" pathname="/health-status"/>
-              }              
+              }
 
-              {checkPermission(user, 'read doctor') && 
+              {checkPermission(user, 'read doctor') &&
                 <MenuItem name="Doctor" pathname="/doctor"/>
-              }              
+              }
 
-              {checkPermission(user, 'read breed') && 
+              {checkPermission(user, 'read breed') &&
                 <MenuItem name="Breed" pathname="/breed"/>
-              }              
+              }
 
-              {checkPermission(user, 'read groomer') && 
+              {checkPermission(user, 'read groomer') &&
                 <MenuItem name="Groomer" pathname="/groomer"/>
-              }              
+              }
 
-              {checkPermission(user, 'read news') && 
+              {checkPermission(user, 'read news') &&
                 <MenuItem name="News" pathname="/news"/>
-              }              
+              }
 
-              {checkPermission(user, 'read customer') && 
+              {checkPermission(user, 'read customer') &&
                 <MenuItem name="Customer" pathname="/customer"/>
-              }              
+              }
 
-              {checkPermission(user, 'read booking') && 
+              {checkPermission(user, 'read booking') &&
               <MenuItem name="Booking" pathname="/booking"/>
-              }              
+              }
 
-              {checkPermission(user, 'read history transaction') && 
+              {checkPermission(user, 'read history transaction') &&
                 <MenuItem name="History Transaction" pathname="/transaction"/>
-              }              
+              }
 
-              {checkPermission(user, 'read membership') && 
+              {checkPermission(user, 'read membership') &&
                 <MenuItem name="Transaction Membership" pathname="/transaction-membership"/>
               }               */}
 
