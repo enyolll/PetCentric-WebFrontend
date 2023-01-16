@@ -13,50 +13,50 @@ import FormatDateYMD from "Utils/Date/FormatDateYMD";
 
 
 
-export async function getServerSideProps(ctx) {
-  const cookies = nookies.get(ctx)
+// export async function getServerSideProps(ctx) {
+//   const cookies = nookies.get(ctx)
 
-  const resProductCategory = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/product_category`, {
-    method: 'GET',
-    headers: {
-      accept: 'application/json',
-      authorization: 'Bearer ' + cookies.token,
-    }
+//   const resProductCategory = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/product_category?type=category`, {
+//     method: 'GET',
+//     headers: {
+//       accept: 'application/json',
+//       authorization: 'Bearer ' + cookies.token,
+//     }
     
-  })
-  .then(res => {
-    // console.log(res.status)
-    if(res.status != 200){  
-      console.log('not 200')
-      if(res.status === 401){
-        // console.log('unnauthennnn')
-        router.push('/auth/login')
-        // return 1
-      }else{
-        throw Error
-      }
-    }
-    return res.json()
-  })
-  .catch(err => console.error(err))
+//   })
+//   .then(res => {
+//     // console.log(res.status)
+//     if(res.status != 200){  
+//       console.log('not 200')
+//       if(res.status === 401){
+//         // console.log('unnauthennnn')
+//         router.push('/auth/login')
+//         // return 1
+//       }else{
+//         throw Error
+//       }
+//     }
+//     return res.json()
+//   })
+//   .catch(err => console.error(err))
 
-  const productCategoryOptions = resProductCategory.data.map(productCategory => ({
-    label: productCategory.name,
-    value: productCategory.id
-  }))
+//   const productCategoryOptions = resProductCategory.data.map(productCategory => ({
+//     label: productCategory.name,
+//     value: productCategory.id
+//   }))
 
   
-  return {
-    props: {
-      productCategoryOptions: productCategoryOptions,
-    },
-  }
-}
+//   return {
+//     props: {
+//       productCategoryOptions: productCategoryOptions,
+//     },
+//   }
+// }
 
 
 const getProductCategoriesData = async (callback) => {
   const cookies = parseCookies()
-  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/product_category`, {
+  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/product_category?type=category`, {
     method: 'GET',
     headers: {
       accept: 'application/json',
@@ -94,10 +94,12 @@ const checkPermission = (userContext, permissionName) => {
 const columnsTable = [
   {name: 'no', text: 'No.'},
   {name: 'name', text: 'Name'},
-  {name: 'parent?.name', text: 'Parent'},
+  // {name: 'parent?.name', text: 'Parent'},
   {name: 'created_at', text: 'Created At', render: item => FormatDateYMD(item.created_at)},
 ]
-export default function ProductCategory({productCategoryOptions}) {
+export default function ProductCategory({
+  // productCategoryOptions
+}) {
   const color = "light"
   
   const user = useContext(UserContext)
@@ -108,7 +110,7 @@ export default function ProductCategory({productCategoryOptions}) {
 
   const [dataState, setDataState] = useState({
       name: '',
-      parent_id: '',
+      // parent_id: '',
   });
   const [error, setError] = useState('')
   const [isLoading, setIsLoading] = useState(false);
@@ -132,7 +134,7 @@ export default function ProductCategory({productCategoryOptions}) {
     setDataState({
       id: productCCategory.id,
       name: productCCategory.name,
-      parent_id: productCCategory.parent_id,
+      // parent_id: productCCategory.parent_id,
     })
     // console.log(dataState);
     setModalEditIsOpen(true)
@@ -157,7 +159,7 @@ export default function ProductCategory({productCategoryOptions}) {
 
       var formData = new FormData();
       formData.append("name", dataState.name);
-      formData.append("parent_id", dataState.parent_id ?? '');
+      // formData.append("parent_id", dataState.parent_id ?? '');
 
       const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/product_category`,{
           method: 'POST',
@@ -198,7 +200,7 @@ export default function ProductCategory({productCategoryOptions}) {
 
     var formData = new FormData();
     formData.append("name", dataState.name);
-    formData.append("parent_id", dataState.parent_id ?? '');
+    // formData.append("parent_id", dataState.parent_id ?? '');
 
     const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/product_category/${dataState.id}`,{
         method: 'POST',
@@ -367,7 +369,7 @@ export default function ProductCategory({productCategoryOptions}) {
                 required
                 autoFocus
             />
-            <SelectGroup
+            {/* <SelectGroup
                 isClearable
                 label="Parent Product Category"
                 name="parent_id"
@@ -378,7 +380,7 @@ export default function ProductCategory({productCategoryOptions}) {
                     parent_id: option?.value ?? ''
                   })
                 }} 
-              />
+              /> */}
 
             <Button 
               type="submit"
@@ -409,7 +411,7 @@ export default function ProductCategory({productCategoryOptions}) {
                 required
                 autoFocus
             />
-            <SelectGroup
+            {/* <SelectGroup
               isClearable
               label="Parent Product Category"
               name="parent_id"
@@ -421,7 +423,7 @@ export default function ProductCategory({productCategoryOptions}) {
                   parent_id: option?.value ?? ''
                 })
               }} 
-            />
+            /> */}
 
             <Button 
               type="submit"
