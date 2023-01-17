@@ -20,7 +20,7 @@ export default function Shipping() {
     const color = "light";
 
     const [shipping, setShipping] = useState([]);
-    const [selectedShipping, setSelectedShipping] = useState([]);
+    const [countShipping, setCountShipping] = useState('');
     const [partnerData, setPartnerData] = useState([]);
     const [collapse, setCollapse] = useState([]);
 
@@ -33,6 +33,17 @@ export default function Shipping() {
         fetchPartners();
         fetchExpeditions();
     }, []);
+
+    useEffect(() => {
+        const dataShipping = []
+        shipping.map((item, index) => {
+            if (item.status) {
+                dataShipping.push(item)
+            }
+        });
+        console.log(dataShipping.length)
+        setCountShipping(dataShipping.length)
+    }, [shipping]);
 
     const fetchPartners = async () => {
         setIsLoading(true);
@@ -72,15 +83,7 @@ export default function Shipping() {
                 }
             })
             .then((res) => {
-                // const dataShipping = []
                 setShipping(res.data);
-                // res.data.map((item, index) => {
-                //     if (item.status) {
-                //         dataShipping.push(item)
-                //     }
-                // });
-                // console.log(dataShipping)
-                // setSelectedShipping(dataShipping)
             })
             .catch((err) => console.error(err));
     };
@@ -165,10 +168,11 @@ export default function Shipping() {
                                     <div>
                                         <Button
                                             onClick={handleSubmitEdit}
-                                            disabled={isLoadingUpdate}
+                                            disabled={countShipping < 2 || isLoadingUpdate}
                                         >
                                             Save
                                         </Button>
+
                                     </div>
                                 </div>
                             </div>
@@ -184,7 +188,8 @@ export default function Shipping() {
                                             >
                                                 <div className="flex justify-between">
                                                     <div className="flex">
-                                                        <label key={item.id} className="flex" htmlFor={`ckecked_${index}`}>
+                                                        <label key={item.id} className="flex"
+                                                               htmlFor={`ckecked_${index}`}>
                                                             <input
                                                                 id={`ckecked_${index}`}
                                                                 type="checkbox"
