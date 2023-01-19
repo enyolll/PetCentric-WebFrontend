@@ -1008,14 +1008,14 @@ function Published(props) {
 
 function Status(props) {
     return <span
-        className={`text-xs font-semibold inline-block py-1 px-2 uppercase rounded uppercase last:mr-0 mr-1 ${props.status === 0 ?
-            'text-blueGray-600 bg-blueGray-200' :
+        className={`text-xs font-semibold inline-block rounded  last:mr-0 mr-1 ${props.status === 0 ?
+            'text-blueGray-600' :
             props.status === 1 ?
-                'text-orange-600 bg-orange-200' :
+                'text-orange-500' :
                 props.status === 2 ?
-                    'text-emerald-600 bg-emerald-200' :
+                    'text-emerald-500' :
                     props.status === 3 ?
-                        'text-red-600 bg-red-200' :
+                        'text-red-500' :
                         ''} 
                   `}>{
         props.status === 0 ?

@@ -3372,6 +3372,7 @@ select {
   color: rgba(22, 163, 74, var(--tw-text-opacity));
 }
 
+
 .text-orange-500 {
   --tw-text-opacity: 1;
   color: rgba(249, 115, 22, var(--tw-text-opacity));
