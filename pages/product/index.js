@@ -25,7 +25,7 @@ const columnsTable = [
         text: 'Image',
         render: item => Images(item.product_galleries.find(item2 => (item2.is_default === 1)).image_url)
     },
-    {name: 'title', text: 'Name'},
+    {name: 'title', text: 'Name', render: item => TitleProduct(item.title)},
     // {name: 'published_at', text: 'Published At', render: item => Published(item)},
     {name: 'product_category.name', text: 'Category'},
     {name: 'partner.partner_name', text: 'Partner'},
@@ -983,6 +983,14 @@ function Images(props) {
         className="shadow object-cover rounded h-10 w-10 border-none"
         alt={props}/>
         ;
+}
+
+function TitleProduct(props) {
+    return <div style={{maxWidth: '200px', whiteSpace: 'pre-wrap'}}>
+    {
+        props
+    }
+  </div>;
 }
 
 function Published(props) {
