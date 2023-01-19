@@ -31,13 +31,6 @@ const tableVariants = [
     {name: 'created_at', text: 'Created At', render: item => FormatDateYMD(item.created_at)},
 ]
 
-const tableGallery = [
-    {name: 'no', text: 'No.'},
-    {name: `image_url`, text: 'Image', render: item => Images(item.image_url)},
-    {name: 'is_default', text: 'Is Main', render: item => IsDefault(item)},
-    {name: 'created_at', text: 'Created At', render: item => FormatDateYMD(item.created_at)},
-]
-
 const activeOptions = [
     {label: "Active", value: 1},
     {label: "Nonactive", value: 0},
@@ -68,6 +61,7 @@ export default function ProductDetail() {
     const [modalCreateGalleryIsOpen, setModalCreateGalleryIsOpen] = useState(false)
     const [imageList, setImageList] = useState(['img1','img2', 'img3', 'img4', 'img5', 'img6'])
     const [error, setError] = useState('')
+    const [message, setMessage] = useState('')
     const [isLoading, setIsLoading] = useState(false)
 
     useEffect(() => {
@@ -294,6 +288,7 @@ export default function ProductDetail() {
             headers: HEADER
         })
             .then(res => {
+                setMessage(res.msg)
                 if (res.status !== 200)
                     throw Error
                 return res.json()
@@ -303,7 +298,7 @@ export default function ProductDetail() {
                 if (res.code === 200) {
                     fetchDetailProducts()
                 } else {
-                    setError(res.msg)
+                    setMessage(res.msg)
                     console.log(res.msg)
                     if (res.code === 401) {
                         router.push('/auth/login')
@@ -359,7 +354,7 @@ export default function ProductDetail() {
                             icon: "success",
                         });
                     } catch (error) {
-                        swal("Oops! Something wrong with our server!", {
+                        swal("Oops! Can't Delete variant gallery, please edit from variant edit page!", {
                             icon: "warning",
                         });
                     }
@@ -367,17 +362,6 @@ export default function ProductDetail() {
                     swal("Your data is safe!");
                 }
             });
-    }
-
-    const handleChangeImageProduct = e => {
-        const { name, files } = e.target
-
-        setImageGallery({
-            ...imageGallery,
-            [name] : {
-                file: files[0], objectUrl: window.URL.createObjectURL(files[0])
-            }
-        })
     }
 
     return (
@@ -450,15 +434,7 @@ export default function ProductDetail() {
                                                                     </div>
                                                                     :
                                                                     <div>
-                                                                        <label
-                                                                            htmlFor={`group_images[${indexImg}][file]`}>
-                                                                            <div className="flex justify-center mb-3">
-                                                                                <p
-                                                                                    className={`text-sm text-white bg-emerald-500 px-2 py-1 rounded shadow my-auto `}
-                                                                                >
-                                                                                    <i className="fas fa-camera"></i> Add Photos
-                                                                                </p>
-                                                                            </div>
+                                                                        <label htmlFor={`group_images[${indexImg}][file]`}>
                                                                             <div
                                                                                 className="box-content border-dashed border-2 w-full border-sky-500 rounded h-50 grid place-items-center text-center">
                                                                                 <div className="fa fa-image"></div>
@@ -643,45 +619,6 @@ export default function ProductDetail() {
                                 />
                             </div>
 
-                        </div>
-                        <div
-                            className={
-                                "relative flex flex-col min-w-0 break-words w-full mb-6 shadow-lg rounded " +
-                                (color === "light" ? "bg-white" : "bg-blueGray-700 text-white")
-                            }
-                        >
-                            <div className="rounded-t mb-0 px-4 py-3 border-0">
-                                <div className="flex flex-wrap items-center">
-                                    <div className="relative w-full px-4 max-w-full flex justify-between">
-                                        <h3
-                                            className={
-                                                "font-semibold text-lg " +
-                                                (color === "light" ? "text-blueGray-700" : "text-white")
-                                            }
-                                        >
-                                            List Gallery
-                                        </h3>
-                                        <div className="">
-                                            <Button
-                                                onClick={() => setModalCreateGalleryIsOpen(true)}
-
-                                            >
-                                                Create Gallery
-                                            </Button>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div className="relative w-full">
-                                <hr/>
-                                <Table
-                                    columns={tableGallery}
-                                    customClass={'pt-5'}
-                                    rows={imageGallery}
-                                    setRows={setImageGallery}
-                                    onDeleteCallback={(itemId) => handleGalleryDeleteConfirmation(itemId)}
-                                />
-                            </div>
                         </div>
                     </div>
 
