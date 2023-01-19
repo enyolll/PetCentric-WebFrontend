@@ -66,6 +66,7 @@ export default function ProductDetail() {
     const [modalEditVariantIsOpen, setModalEditVariantIsOpen] = useState(false)
     const [modalCreateVariantIsOpen, setModalCreateVariantIsOpen] = useState(false)
     const [modalCreateGalleryIsOpen, setModalCreateGalleryIsOpen] = useState(false)
+    const [imageList, setImageList] = useState(['img1','img2', 'img3', 'img4', 'img5', 'img6'])
     const [error, setError] = useState('')
     const [isLoading, setIsLoading] = useState(false)
 
@@ -139,9 +140,12 @@ export default function ProductDetail() {
         setIsLoading(true)
         setError('')
 
+        const { files } = e.target
+
+
         const formData = new FormData();
-        formData.append("file", dataState.file)
-        formData.append("is_default", dataState.is_default)
+        formData.append("file", files[0])
+        formData.append("is_default", 0)
 
         const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/product/${idProduct}/gallery`, {
             method: 'POST',
@@ -365,11 +369,125 @@ export default function ProductDetail() {
             });
     }
 
+    const handleChangeImageProduct = e => {
+        const { name, files } = e.target
+
+        setImageGallery({
+            ...imageGallery,
+            [name] : {
+                file: files[0], objectUrl: window.URL.createObjectURL(files[0])
+            }
+        })
+    }
+
     return (
         <>
             <div>
                 <div className="flex flex-wrap mt-4">
                     <div className="w-full mb-12 px-4">
+                        <div
+                            className={
+                                "relative flex flex-col min-w-0 break-words w-full mb-6 shadow-lg rounded " +
+                                (color === "light" ? "bg-white" : "bg-blueGray-700 text-white")
+                            }
+                        >
+                            <div className="rounded-t mb-0 px-4 py-3 border-0">
+                                <div className="flex flex-wrap items-center">
+                                    <div className="relative w-full px-4 max-w-full flex justify-between">
+                                        <h3
+                                            className="font-semibold text-lg text-blueGray-700"
+                                        >
+                                            Photo Product
+                                        </h3>
+                                    </div>
+                                </div>
+                            </div>
+                            {
+                                detailProduct.length !== 0 ?
+                                    <div className="relative w-full">
+                                        <hr/>
+                                        <div className="p-4">
+                                            <div className="grid grid-cols-6 gap-6 border border-solid rounded-md p-3 mt-2">
+                                                {
+                                                    imageList.map((item, indexImg) => {
+                                                        return <div className="shadow border p-2 rounded">
+                                                            {
+                                                                imageGallery[indexImg]?.image_url
+                                                                    ?
+                                                                    <div>
+                                                                        <div className="flex justify-between mb-3">
+                                                                            <button
+                                                                                onClick={e => handleGalleryDeleteConfirmation(imageGallery[indexImg]?.id)}
+                                                                                className={`text-sm text-red-500 px-2 py-1 rounded shadow my-auto `}
+                                                                            >
+                                                                                <i className="fas fa-trash"></i> Delete Photos {indexImg+1}
+                                                                            </button>
+                                                                        </div>
+                                                                        <label htmlFor={`group_images[${indexImg}][file]`}>
+                                                                            <img  src={imageGallery[indexImg]?.image_url} className="w-full object-cover rounded h-30"/>
+                                                                        </label>
+                                                                        <div className="flex justify-between mt-3">
+                                                                            <div>
+                                                                                <p>{ imageGallery[indexImg]?.is_default === 1 ? 'Main Photo' : '' }</p>
+                                                                            </div>
+                                                                            <div>
+                                                                                {
+                                                                                    imageGallery[indexImg]?.is_default === 1 ?
+                                                                                        <button
+                                                                                            className={`text-sm text-white bg-emerald-500 uppercase px-2 py-1 rounded my-auto `}
+                                                                                        >
+                                                                                            <i className="fas fa-check"></i>
+                                                                                        </button>
+                                                                                        :
+                                                                                        <button
+                                                                                            className={`text-sm text-white bg-blueGray-400 uppercase px-2 py-1 rounded my-auto `}
+                                                                                        >
+                                                                                            <i className="fas fa-check"></i>
+                                                                                        </button>
+                                                                                }
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                    :
+                                                                    <div>
+                                                                        <label
+                                                                            htmlFor={`group_images[${indexImg}][file]`}>
+                                                                            <div className="flex justify-center mb-3">
+                                                                                <p
+                                                                                    className={`text-sm text-white bg-emerald-500 px-2 py-1 rounded shadow my-auto `}
+                                                                                >
+                                                                                    <i className="fas fa-camera"></i> Add Photos
+                                                                                </p>
+                                                                            </div>
+                                                                            <div
+                                                                                className="box-content border-dashed border-2 w-full border-sky-500 rounded h-50 grid place-items-center text-center">
+                                                                                <div className="fa fa-image"></div>
+                                                                                {indexImg + 1 === 1 ? 'Main Photos' : <p>Click here to <br/> add a photos {indexImg+1}</p>}
+                                                                            </div>
+                                                                        </label>
+                                                                        <input id={`group_images[${indexImg}][file]`} type="file" name={`${indexImg}`} hidden onChange={handleSubmitCreateGallery} />
+                                                                    </div>
+                                                            }
+                                                        </div>
+                                                    })
+                                                }
+                                            </div>
+                                        </div>
+                                    </div>
+                                    :
+                                    <div className="rounded-t mb-0 px-4 py-3 border-0">
+                                        <div className="flex flex-wrap items-center">
+                                            <div className="relative w-full px-4 max-w-full flex justify-between">
+                                                <h3
+                                                    className="font-semibold text-lg text-blueGray-700"
+                                                >
+                                                    Loading...
+                                                </h3>
+                                            </div>
+                                        </div>
+                                    </div>
+                            }
+                        </div>
                         <div
                             className={
                                 "relative flex flex-col min-w-0 break-words w-full mb-6 shadow-lg rounded " +
