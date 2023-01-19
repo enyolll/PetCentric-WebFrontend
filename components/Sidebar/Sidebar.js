@@ -648,7 +648,7 @@ export default function Sidebar() {
                             {
                                 user?.partner_id !== null ?
                                     <MenuItem name="Shipping" pathname="/shipping"/>
-                                : ''
+                                    : ''
                             }
 
                             {checkPermission(user, "read news") && (

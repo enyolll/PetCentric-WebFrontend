@@ -459,10 +459,10 @@ export default function Product() {
                                     <li className="-mb-px mr-2 last:mr-0 flex-auto text-center">
                                         <a
                                             className={
-                                                "text-xs font-bold uppercase px-5 py-3 shadow-lg rounded block leading-normal " +
+                                                "text-xs font-bold uppercase px-5 py-3 rounded block leading-normal " +
                                                 (openTab === 1
-                                                    ? "text-white bg-blueGray-600"
-                                                    : "text-blueGray-600 bg-white")
+                                                    ? "text-blueGray-600 border-blueGray-600 border-b-2"
+                                                    : "text-blueGray-400 bg-white")
                                             }
                                             onClick={e => {
                                                 e.preventDefault();
@@ -478,10 +478,10 @@ export default function Product() {
                                     <li className="-mb-px mr-2 last:mr-0 flex-auto text-center">
                                         <a
                                             className={
-                                                "text-xs font-bold uppercase px-5 py-3 shadow-lg rounded block leading-normal " +
+                                                "text-xs font-bold uppercase px-5 py-3 rounded block leading-normal " +
                                                 (openTab === 2
-                                                    ? "text-white bg-blueGray-600"
-                                                    : "text-blueGray-600 bg-white")
+                                                    ? "text-blueGray-600 border-blueGray-600 border-b-2"
+                                                    : "text-blueGray-400 bg-white")
                                             }
                                             onClick={e => {
                                                 e.preventDefault();
@@ -497,10 +497,10 @@ export default function Product() {
                                     <li className="-mb-px mr-2 last:mr-0 flex-auto text-center">
                                         <a
                                             className={
-                                                "text-xs font-bold uppercase px-5 py-3 shadow-lg rounded block leading-normal " +
+                                                "text-xs font-bold uppercase px-5 py-3 rounded block leading-normal " +
                                                 (openTab === 3
-                                                    ? "text-white bg-blueGray-600"
-                                                    : "text-blueGray-600 bg-white")
+                                                    ? "text-blueGray-600 border-blueGray-600 border-b-2"
+                                                    : "text-blueGray-400 bg-white")
                                             }
                                             onClick={e => {
                                                 e.preventDefault();
@@ -516,10 +516,10 @@ export default function Product() {
                                     <li className="-mb-px mr-2 last:mr-0 flex-auto text-center">
                                         <a
                                             className={
-                                                "text-xs font-bold uppercase px-5 py-3 shadow-lg rounded block leading-normal " +
+                                                "text-xs font-bold uppercase px-5 py-3 rounded block leading-normal " +
                                                 (openTab === 4
-                                                    ? "text-white bg-blueGray-600"
-                                                    : "text-blueGray-600 bg-white")
+                                                    ? "text-blueGray-600 border-blueGray-600 border-b-2"
+                                                    : "text-blueGray-400 bg-white")
                                             }
                                             onClick={e => {
                                                 e.preventDefault();
@@ -535,10 +535,10 @@ export default function Product() {
                                     <li className="-mb-px mr-2 last:mr-0 flex-auto text-center">
                                         <a
                                             className={
-                                                "text-xs font-bold uppercase px-5 py-3 shadow-lg rounded block leading-normal " +
+                                                "text-xs font-bold uppercase px-5 py-3 rounded block leading-normal " +
                                                 (openTab === 5
-                                                    ? "text-white bg-blueGray-600"
-                                                    : "text-blueGray-600 bg-white")
+                                                    ? "text-blueGray-600 border-blueGray-600 border-b-2"
+                                                    : "text-blueGray-400 bg-white")
                                             }
                                             onClick={e => {
                                                 e.preventDefault();
