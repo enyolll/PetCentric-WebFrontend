@@ -25,12 +25,12 @@ const columnsTable = [
         text: 'Image',
         render: item => Images(item.product_galleries.find(item2 => (item2.is_default === 1)).image_url)
     },
-    {name: 'status', text: 'Status', render: item => Status(item)},
-    {name: 'published_at', text: 'Published At', render: item => Published(item)},
     {name: 'title', text: 'Name'},
+    // {name: 'published_at', text: 'Published At', render: item => Published(item)},
     {name: 'product_category.name', text: 'Category'},
     {name: 'partner.partner_name', text: 'Partner'},
-    {name: 'created_at', text: 'Created At', render: item => FormatDateYMD(item.created_at)},
+    {name: 'status', text: 'Status', render: item => Status(item)},
+    // {name: 'created_at', text: 'Created At', render: item => FormatDateYMD(item.created_at)},
 ]
 
 const conditionOptions = [
@@ -563,29 +563,39 @@ export default function Product() {
                                                         rows={products}
                                                         setRows={setProducts}
                                                         customClass={'pt-5'}
-                                                        onEditCallback={checkPermission(user, 'edit product')
-                                                            ? (item) => openEditModal(item)
-                                                            : undefined
-                                                        }
-                                                        onDeleteCallback={checkPermission(user, 'delete product')
-                                                            ? (itemId) => handleDeleteConfirmation(itemId)
-                                                            : undefined
-                                                        }
-                                                        onShowCallback={checkPermission(user, 'edit variants')
-                                                            ? (item) => router.push(`/product/detail/${item.id}/variants`)//openEditModal(item)
-                                                            : undefined
-                                                        }
                                                         otherRawAction={item => [
                                                             <button
-                                                                onClick={e => openModalStatus(e, item)}
-                                                                className={`bg-emerald-400 text-white active:bg-blueGray-600 text-sm font-bold uppercase px-2 py-1 rounded shadow  mr-1 my-auto  ease-linear transition-all duration-150`}
-                                                            ><i className="fas fa-lightbulb"></i></button>,
-                                                            <button
                                                                 onClick={e => handlePublished(e, item)}
-                                                                className={`bg-lightBlue-500 text-white active:bg-blueGray-600 text-sm font-bold uppercase px-2 py-1 rounded shadow  mr-1 my-auto  ease-linear transition-all duration-150`}
-                                                            ><i className="fas fa-cloud-arrow-up"></i></button>
-                                                        ]
-                                                        }
+                                                                className={`text-xs font-semibold inline-block py-1 uppercase rounded uppercase last:mr-0 mr-3 ${item.published_at === null ?
+                                                                    'text-blueGray-600 bg-blueGray-200  px-2' :
+                                                                    'text-emerald-600 bg-emerald-200  px-3'}
+                                                                    `}>{
+                                                                item.published_at === null ?
+                                                                    'NACTIVE' :
+                                                                    'ACTIVE'
+                                                            }</button>,
+                                                            <button
+                                                                onClick={e => router.push(`/product/detail/${item.id}/variants`)}
+                                                                className={`text-sm uppercase px-2 py-1 rounded shadow  mr-3 my-auto `}
+                                                            >
+                                                                <i className="fas fa-circle-info"></i>
+                                                            </button>,
+                                                            <button
+                                                                onClick={e => openEditModal(item)}
+                                                                className={`text-sm uppercase px-2 py-1 rounded shadow  mr-3 my-auto `}
+                                                            >
+                                                                <i className="fas fa-edit"></i>
+                                                            </button>,
+                                                            <button
+                                                                onClick={e => handleDeleteConfirmation(e, item)}
+                                                                className={`text-sm uppercase px-2 py-1 rounded shadow  mr-3 my-auto `}
+                                                            >
+                                                                <i className="fas fa-trash"></i></button>,
+                                                            <button
+                                                                onClick={e => openModalStatus(e, item)}
+                                                                className={`text-sm uppercase px-2 py-1 rounded shadow  mr-1 my-auto `}
+                                                            ><i className="fas fa-ellipsis-vertical"></i></button>,
+                                                        ]}
                                                     />
                                                 </div>
                                             </div>
@@ -596,29 +606,39 @@ export default function Product() {
                                                         rows={productsActive}
                                                         setRows={setProductsActive}
                                                         customClass={'pt-5'}
-                                                        onEditCallback={checkPermission(user, 'edit product')
-                                                            ? (item) => openEditModal(item)
-                                                            : undefined
-                                                        }
-                                                        onDeleteCallback={checkPermission(user, 'delete product')
-                                                            ? (itemId) => handleDeleteConfirmation(itemId)
-                                                            : undefined
-                                                        }
-                                                        onShowCallback={checkPermission(user, 'edit variants')
-                                                            ? (item) => router.push(`/product/detail/${item.id}/variants`)//openEditModal(item)
-                                                            : undefined
-                                                        }
                                                         otherRawAction={item => [
                                                             <button
-                                                                onClick={e => openModalStatus(e, item)}
-                                                                className={`bg-emerald-400 text-white active:bg-blueGray-600 text-sm font-bold uppercase px-2 py-1 rounded shadow  mr-1 my-auto  ease-linear transition-all duration-150`}
-                                                            ><i className="fas fa-lightbulb"></i></button>,
-                                                            <button
                                                                 onClick={e => handlePublished(e, item)}
-                                                                className={`bg-lightBlue-500 text-white active:bg-blueGray-600 text-sm font-bold uppercase px-2 py-1 rounded shadow  mr-1 my-auto  ease-linear transition-all duration-150`}
-                                                            ><i className="fas fa-cloud-arrow-up"></i></button>
-                                                        ]
-                                                        }
+                                                                className={`text-xs font-semibold inline-block py-1 uppercase rounded uppercase last:mr-0 mr-3 ${item.published_at === null ?
+                                                                    'text-blueGray-600 bg-blueGray-200  px-2' :
+                                                                    'text-emerald-600 bg-emerald-200  px-3'}
+                                                                    `}>{
+                                                                item.published_at === null ?
+                                                                    'NACTIVE' :
+                                                                    'ACTIVE'
+                                                            }</button>,
+                                                            <button
+                                                                onClick={e => router.push(`/product/detail/${item.id}/variants`)}
+                                                                className={`text-sm uppercase px-2 py-1 rounded shadow  mr-3 my-auto `}
+                                                            >
+                                                                <i className="fas fa-circle-info"></i>
+                                                            </button>,
+                                                            <button
+                                                                onClick={e => openEditModal(item)}
+                                                                className={`text-sm uppercase px-2 py-1 rounded shadow  mr-3 my-auto `}
+                                                            >
+                                                                <i className="fas fa-edit"></i>
+                                                            </button>,
+                                                            <button
+                                                                onClick={e => handleDeleteConfirmation(e, item)}
+                                                                className={`text-sm uppercase px-2 py-1 rounded shadow  mr-3 my-auto `}
+                                                            >
+                                                                <i className="fas fa-trash"></i></button>,
+                                                            <button
+                                                                onClick={e => openModalStatus(e, item)}
+                                                                className={`text-sm uppercase px-2 py-1 rounded shadow  mr-1 my-auto `}
+                                                            ><i className="fas fa-ellipsis-vertical"></i></button>,
+                                                        ]}
                                                     />
                                                 </div>
                                             </div>
@@ -629,29 +649,39 @@ export default function Product() {
                                                         rows={productsNonActive}
                                                         setRows={setProductsNonActive}
                                                         customClass={'pt-5'}
-                                                        onEditCallback={checkPermission(user, 'edit product')
-                                                            ? (item) => openEditModal(item)
-                                                            : undefined
-                                                        }
-                                                        onDeleteCallback={checkPermission(user, 'delete product')
-                                                            ? (itemId) => handleDeleteConfirmation(itemId)
-                                                            : undefined
-                                                        }
-                                                        onShowCallback={checkPermission(user, 'edit variants')
-                                                            ? (item) => router.push(`/product/detail/${item.id}/variants`)//openEditModal(item)
-                                                            : undefined
-                                                        }
                                                         otherRawAction={item => [
                                                             <button
-                                                                onClick={e => openModalStatus(e, item)}
-                                                                className={`bg-emerald-400 text-white active:bg-blueGray-600 text-sm font-bold uppercase px-2 py-1 rounded shadow  mr-1 my-auto  ease-linear transition-all duration-150`}
-                                                            ><i className="fas fa-lightbulb"></i></button>,
-                                                            <button
                                                                 onClick={e => handlePublished(e, item)}
-                                                                className={`bg-lightBlue-500 text-white active:bg-blueGray-600 text-sm font-bold uppercase px-2 py-1 rounded shadow  mr-1 my-auto  ease-linear transition-all duration-150`}
-                                                            ><i className="fas fa-cloud-arrow-up"></i></button>
-                                                        ]
-                                                        }
+                                                                className={`text-xs font-semibold inline-block py-1 uppercase rounded uppercase last:mr-0 mr-3 ${item.published_at === null ?
+                                                                    'text-blueGray-600 bg-blueGray-200  px-2' :
+                                                                    'text-emerald-600 bg-emerald-200  px-3'}
+                                                                    `}>{
+                                                                item.published_at === null ?
+                                                                    'NACTIVE' :
+                                                                    'ACTIVE'
+                                                            }</button>,
+                                                            <button
+                                                                onClick={e => router.push(`/product/detail/${item.id}/variants`)}
+                                                                className={`text-sm uppercase px-2 py-1 rounded shadow  mr-3 my-auto `}
+                                                            >
+                                                                <i className="fas fa-circle-info"></i>
+                                                            </button>,
+                                                            <button
+                                                                onClick={e => openEditModal(item)}
+                                                                className={`text-sm uppercase px-2 py-1 rounded shadow  mr-3 my-auto `}
+                                                            >
+                                                                <i className="fas fa-edit"></i>
+                                                            </button>,
+                                                            <button
+                                                                onClick={e => handleDeleteConfirmation(e, item)}
+                                                                className={`text-sm uppercase px-2 py-1 rounded shadow  mr-3 my-auto `}
+                                                            >
+                                                                <i className="fas fa-trash"></i></button>,
+                                                            <button
+                                                                onClick={e => openModalStatus(e, item)}
+                                                                className={`text-sm uppercase px-2 py-1 rounded shadow  mr-1 my-auto `}
+                                                            ><i className="fas fa-ellipsis-vertical"></i></button>,
+                                                        ]}
                                                     />
                                                 </div>
                                             </div>
@@ -662,29 +692,39 @@ export default function Product() {
                                                         rows={productsWaitingApproval}
                                                         setRows={setProductsWaitingApproval}
                                                         customClass={'pt-5'}
-                                                        onEditCallback={checkPermission(user, 'edit product')
-                                                            ? (item) => openEditModal(item)
-                                                            : undefined
-                                                        }
-                                                        onDeleteCallback={checkPermission(user, 'delete product')
-                                                            ? (itemId) => handleDeleteConfirmation(itemId)
-                                                            : undefined
-                                                        }
-                                                        onShowCallback={checkPermission(user, 'edit variants')
-                                                            ? (item) => router.push(`/product/detail/${item.id}/variants`)//openEditModal(item)
-                                                            : undefined
-                                                        }
                                                         otherRawAction={item => [
                                                             <button
-                                                                onClick={e => openModalStatus(e, item)}
-                                                                className={`bg-emerald-400 text-white active:bg-blueGray-600 text-sm font-bold uppercase px-2 py-1 rounded shadow  mr-1 my-auto  ease-linear transition-all duration-150`}
-                                                            ><i className="fas fa-lightbulb"></i></button>,
-                                                            <button
                                                                 onClick={e => handlePublished(e, item)}
-                                                                className={`bg-lightBlue-500 text-white active:bg-blueGray-600 text-sm font-bold uppercase px-2 py-1 rounded shadow  mr-1 my-auto  ease-linear transition-all duration-150`}
-                                                            ><i className="fas fa-cloud-arrow-up"></i></button>
-                                                        ]
-                                                        }
+                                                                className={`text-xs font-semibold inline-block py-1 uppercase rounded uppercase last:mr-0 mr-3 ${item.published_at === null ?
+                                                                    'text-blueGray-600 bg-blueGray-200  px-2' :
+                                                                    'text-emerald-600 bg-emerald-200  px-3'}
+                                                                    `}>{
+                                                                item.published_at === null ?
+                                                                    'NACTIVE' :
+                                                                    'ACTIVE'
+                                                            }</button>,
+                                                            <button
+                                                                onClick={e => router.push(`/product/detail/${item.id}/variants`)}
+                                                                className={`text-sm uppercase px-2 py-1 rounded shadow  mr-3 my-auto `}
+                                                            >
+                                                                <i className="fas fa-circle-info"></i>
+                                                            </button>,
+                                                            <button
+                                                                onClick={e => openEditModal(item)}
+                                                                className={`text-sm uppercase px-2 py-1 rounded shadow  mr-3 my-auto `}
+                                                            >
+                                                                <i className="fas fa-edit"></i>
+                                                            </button>,
+                                                            <button
+                                                                onClick={e => handleDeleteConfirmation(e, item)}
+                                                                className={`text-sm uppercase px-2 py-1 rounded shadow  mr-3 my-auto `}
+                                                            >
+                                                                <i className="fas fa-trash"></i></button>,
+                                                            <button
+                                                                onClick={e => openModalStatus(e, item)}
+                                                                className={`text-sm uppercase px-2 py-1 rounded shadow  mr-1 my-auto `}
+                                                            ><i className="fas fa-ellipsis-vertical"></i></button>,
+                                                        ]}
                                                     />
                                                 </div>
                                             </div>
@@ -695,29 +735,39 @@ export default function Product() {
                                                         rows={productsRejected}
                                                         setRows={setProductsRejected}
                                                         customClass={'pt-5'}
-                                                        onEditCallback={checkPermission(user, 'edit product')
-                                                            ? (item) => openEditModal(item)
-                                                            : undefined
-                                                        }
-                                                        onDeleteCallback={checkPermission(user, 'delete product')
-                                                            ? (itemId) => handleDeleteConfirmation(itemId)
-                                                            : undefined
-                                                        }
-                                                        onShowCallback={checkPermission(user, 'edit variants')
-                                                            ? (item) => router.push(`/product/detail/${item.id}/variants`)//openEditModal(item)
-                                                            : undefined
-                                                        }
                                                         otherRawAction={item => [
                                                             <button
-                                                                onClick={e => openModalStatus(e, item)}
-                                                                className={`bg-emerald-400 text-white active:bg-blueGray-600 text-sm font-bold uppercase px-2 py-1 rounded shadow  mr-1 my-auto  ease-linear transition-all duration-150`}
-                                                            ><i className="fas fa-lightbulb"></i></button>,
-                                                            <button
                                                                 onClick={e => handlePublished(e, item)}
-                                                                className={`bg-lightBlue-500 text-white active:bg-blueGray-600 text-sm font-bold uppercase px-2 py-1 rounded shadow  mr-1 my-auto  ease-linear transition-all duration-150`}
-                                                            ><i className="fas fa-cloud-arrow-up"></i></button>
-                                                        ]
-                                                        }
+                                                                className={`text-xs font-semibold inline-block py-1 uppercase rounded uppercase last:mr-0 mr-3 ${item.published_at === null ?
+                                                                    'text-blueGray-600 bg-blueGray-200  px-2' :
+                                                                    'text-emerald-600 bg-emerald-200  px-3'}
+                                                                    `}>{
+                                                                item.published_at === null ?
+                                                                    'NACTIVE' :
+                                                                    'ACTIVE'
+                                                            }</button>,
+                                                            <button
+                                                                onClick={e => router.push(`/product/detail/${item.id}/variants`)}
+                                                                className={`text-sm uppercase px-2 py-1 rounded shadow  mr-3 my-auto `}
+                                                            >
+                                                                <i className="fas fa-circle-info"></i>
+                                                            </button>,
+                                                            <button
+                                                                onClick={e => openEditModal(item)}
+                                                                className={`text-sm uppercase px-2 py-1 rounded shadow  mr-3 my-auto `}
+                                                            >
+                                                                <i className="fas fa-edit"></i>
+                                                            </button>,
+                                                            <button
+                                                                onClick={e => handleDeleteConfirmation(e, item)}
+                                                                className={`text-sm uppercase px-2 py-1 rounded shadow  mr-3 my-auto `}
+                                                            >
+                                                                <i className="fas fa-trash"></i></button>,
+                                                            <button
+                                                                onClick={e => openModalStatus(e, item)}
+                                                                className={`text-sm uppercase px-2 py-1 rounded shadow  mr-1 my-auto `}
+                                                            ><i className="fas fa-ellipsis-vertical"></i></button>,
+                                                        ]}
                                                     />
                                                 </div>
                                             </div>
