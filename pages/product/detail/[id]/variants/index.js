@@ -10,26 +10,13 @@ import FormatDateYMD from "Utils/Date/FormatDateYMD";
 import RegularModal from "components/Modal/RegularModal";
 import InputGroups from "components/Input/InputGroup";
 import SelectGroup from "components/Input/SelectGroup";
+import TextareaGroup from "../../../../../components/Input/TextareaGroup";
 
 
 const HEADER = {
     accept: 'application/json',
     authorization: 'Bearer ' + parseCookies().token,
 }
-
-const tableVariants = [
-    {name: 'no', text: 'No.'},
-    {name: `product_gallery?.image_url`, text: 'Image', render: item => Images(item.product_gallery?.image_url)},
-    {name: 'attribute1', text: 'variant 1'},
-    {name: `attribute2`, text: 'Variant 2'},
-    {name: 'sku', text: 'SKU'},
-    {name: 'price', text: 'Price'},
-    {name: 'stock', text: 'Stock'},
-    {name: 'weight', text: 'Weight'},
-    {name: 'is_default', text: 'Is Main', render: item => IsDefault(item)},
-    {name: 'is_active', text: 'Is Active', render: item => Status(item)},
-    {name: 'created_at', text: 'Created At', render: item => FormatDateYMD(item.created_at)},
-]
 
 const activeOptions = [
     {label: "Active", value: 1},
@@ -55,6 +42,8 @@ export default function ProductDetail() {
     const [dataState, setDataState] = useState([])
     const [detailProduct, setDetailProduct] = useState([])
     const [variants, setVariants] = useState([])
+    const [variants1, setKeyVariant1] = useState('')
+    const [variants2, setKeyVariant2] = useState('')
     const [imageGallery, setImageGallery] = useState([])
     const [modalEditVariantIsOpen, setModalEditVariantIsOpen] = useState(false)
     const [modalCreateVariantIsOpen, setModalCreateVariantIsOpen] = useState(false)
@@ -67,6 +56,20 @@ export default function ProductDetail() {
     useEffect(() => {
         fetchDetailProducts()
     }, [])
+
+    const tableVariants = [
+        {name: 'no', text: 'No.'},
+        {name: `product_gallery?.image_url`, text: 'Image', render: item => Images(item.product_gallery?.image_url)},
+        {name: 'attribute1', text: variants1},
+        {name: `attribute2`, text: variants2 ? variants2 : ''},
+        {name: 'sku', text: 'SKU'},
+        {name: 'price', text: 'Price'},
+        {name: 'stock', text: 'Stock'},
+        {name: 'weight', text: 'Weight'},
+        {name: 'is_default', text: 'Is Main', render: item => IsDefault(item)},
+        {name: 'is_active', text: 'Is Active', render: item => Status(item)},
+        {name: 'created_at', text: 'Created At', render: item => FormatDateYMD(item.created_at)},
+    ]
 
     const fetchDetailProducts = async () => {
         const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/product/${idProduct}`, {
@@ -100,6 +103,8 @@ export default function ProductDetail() {
                     statusDesc: res.data.product_status?.description ?? '',
                 })
                 setVariants(addedIndexVariants)
+                setKeyVariant1(res.data.variants?.variant1)
+                setKeyVariant2(res.data.variants?.variant2)
                 setImageGallery(addedIndexGallery)
             })
             .catch(err => console.error(err))
@@ -466,103 +471,122 @@ export default function ProductDetail() {
                         </div>
                         <div
                             className={
-                                "relative flex flex-col min-w-0 break-words w-full mb-6 shadow-lg rounded " +
+                                "relative flex flex-col min-w-0 break-words w-full shadow-lg rounded " +
                                 (color === "light" ? "bg-white" : "bg-blueGray-700 text-white")
                             }
                         >
-                            <div className="rounded-t mb-0 px-4 py-3 border-0">
-                                <div className="flex flex-wrap items-center">
-                                    <div className="relative w-full px-4 max-w-full flex justify-between">
-                                        <h3
-                                            className="font-semibold text-lg text-blueGray-700"
-                                        >
-                                            Detail Product
-                                        </h3>
-                                    </div>
-                                </div>
-                            </div>
                             {
                                 detailProduct.length !== 0 ?
                                     <div className="relative w-full">
                                         <hr/>
-                                        <div className="p-8">
-                                            <table className="table-responsive w-full">
-                                                <tr>
-                                                    <td style={{'width': '10%'}}>
-                                                        <h6 className="text-md font-semibold leading-normal mt-0 mb-2 text-blueGray-800">
-                                                            Title
-                                                        </h6>
-                                                    </td>
-                                                    <td style={{'width': '90%'}}>
-                                                        <h6 className="text-md font-normal leading-normal mt-0 mb-2 text-blueGray-800">
-                                                            {detailProduct.title}
-                                                        </h6>
-                                                    </td>
-                                                </tr>
-                                                <tr>
-                                                    <td style={{'width': '10%'}}>
-                                                        <h6 className="text-md font-semibold leading-normal mt-0 mb-2 text-blueGray-800">
-                                                            Partner
-                                                        </h6>
-                                                    </td>
-                                                    <td style={{'width': '90%'}}>
-                                                        <h6 className="text-md font-normal leading-normal mt-0 mb-2 text-blueGray-800">
-                                                            {detailProduct.partner}
-                                                        </h6>
-                                                    </td>
-                                                </tr>
-                                                <tr>
-                                                    <td style={{'width': '10%'}}>
-                                                        <h6 className="text-md font-semibold leading-normal mt-0 mb-2 text-blueGray-800">
-                                                            Category
-                                                        </h6>
-                                                    </td>
-                                                    <td style={{'width': '90%'}}>
-                                                        <h6 className="text-md font-normal leading-normal mt-0 mb-2 text-blueGray-800">
-                                                            {detailProduct.category}
-                                                        </h6>
-                                                    </td>
-                                                </tr>
-                                                <tr>
-                                                    <td style={{'width': '10%'}}>
-                                                        <h6 className="text-md font-semibold leading-normal mt-0 mb-2 text-blueGray-800">
-                                                            Description
-                                                        </h6>
-                                                    </td>
-                                                    <td style={{'width': '90%'}}>
-                                                        <h6 className="text-md font-normal leading-normal mt-0 mb-2 text-blueGray-800">
-                                                            {detailProduct.description}
-                                                        </h6>
-                                                    </td>
-                                                </tr>
-                                                <tr>
-                                                    <td style={{'width': '10%'}}>
-                                                        <h6 className="text-md font-semibold leading-normal mt-0 mb-2 text-blueGray-800">
-                                                            Published At
-                                                        </h6>
-                                                    </td>
-                                                    <td style={{'width': '90%'}}>
-                                                        <h6 className="text-md font-normal leading-normal mt-0 mb-2 text-blueGray-800">
-                                                            {detailProduct.publishedAt === null ? 'Product not yet published' : detailProduct.publishedAt}
-                                                        </h6>
-                                                    </td>
-                                                </tr>
-                                                <tr>
-                                                    <td style={{'width': '10%'}}>
-                                                        <h6 className="text-md font-semibold leading-normal mt-0 mb-2 text-blueGray-800">
-                                                            Status Product
-                                                        </h6>
-                                                    </td>
-                                                    <td style={{'width': '90%'}}>
-                                                        {
-                                                            StatusProduct(detailProduct.status)
-                                                        }
-                                                        <h6 className="text-sm font-normal leading-normal mt-0 mb-2 text-blueGray-500">
-                                                            {detailProduct.status == 3 ? detailProduct.statusDesc : ''}
-                                                        </h6>
-                                                    </td>
-                                                </tr>
-                                            </table>
+                                        <div className="p-4 pb-6 bg-white shadow-md rounded">
+                                            <h6 className="text-xl font-normal leading-normal mt-0 mb-2 text-blueGray-800">
+                                                Product Information
+                                            </h6>
+                                            <div>
+                                                <InputGroups
+                                                    name="title"
+                                                    label="Product Name *"
+                                                    placeholder="Example: Royal Canin, Whiskas"
+                                                    required
+                                                    // onChange={handleChange}
+                                                />
+                                                <SelectGroup
+                                                    label="Category *"
+                                                    name="category_id"
+                                                    // options={categoryData}
+                                                    // onChange={option => {
+                                                    //     setSelectData({
+                                                    //         ...selectData,
+                                                    //         product_category_id: option.value
+                                                    //     })
+                                                    // }}
+                                                    required
+                                                />
+                                                <SelectGroup
+                                                    label="Condition *"
+                                                    name="condition"
+                                                    options={[
+                                                        {label: "New", value: "new"},
+                                                        {label: "Secondhand", value: "secondhand"}]}
+                                                    // onChange={option => {
+                                                    //     setSelectData({
+                                                    //         ...selectData,
+                                                    //         condition: option.value
+                                                    //     })
+                                                    // }}
+                                                    required
+                                                />
+                                                {!(user?.partner?.id) &&
+                                                    <SelectGroup
+                                                        label="Partner*"
+                                                        // options={partnerData}
+                                                        name={`partner_id`}
+                                                        // onChange={option => {
+                                                        //     setSelectData({
+                                                        //         ...selectData,
+                                                        //         partner_id: option.value
+                                                        //     })
+                                                        // }}
+                                                        required
+                                                    />
+                                                }
+                                                <TextareaGroup
+                                                    label="Description *"
+                                                    name="description"
+                                                    // onChange={handleChange}
+                                                    rows="10"
+                                                    placeholder={'Royal Canin Kitten in Gravy Makanan Anak Kucing Wet 3x85gr\n' +
+                                                        '\n' +
+                                                        'IMMUNE SYSTEM SUPPORT\n' +
+                                                        'Helps support the 2nd age kitten’s natural defences by maintaining health.\n' +
+                                                        '\n' +
+                                                        'EASY CHEWING\n' +
+                                                        'Small chunks in gravy.\n' +
+                                                        '\n' +
+                                                        'INSTINCTIVELY PREFERRED\n' +
+                                                        'Formulated to match the optimal Macro Nutritional Profile instinctively preferred by kittens.\n\n'}
+                                                    required
+                                                />
+                                                <SelectGroup
+                                                    label="Min Order *"
+                                                    name="min_order"
+                                                    // options={categoryData}
+                                                    // onChange={option => {
+                                                    //     setSelectData({
+                                                    //         ...selectData,
+                                                    //         product_category_id: option.value
+                                                    //     })
+                                                    // }}
+                                                    required
+                                                />
+                                                <div className="grid grid-cols-2 gap-6">
+                                                    <SelectGroup
+                                                        label="Type Variant 1 *"
+                                                        name="category_id"
+                                                        // options={categoryData}
+                                                        // onChange={option => {
+                                                        //     setSelectData({
+                                                        //         ...selectData,
+                                                        //         product_category_id: option.value
+                                                        //     })
+                                                        // }}
+                                                        required
+                                                    />
+                                                    <SelectGroup
+                                                        label="Type Variant 2 *"
+                                                        name="category_id"
+                                                        // options={categoryData}
+                                                        // onChange={option => {
+                                                        //     setSelectData({
+                                                        //         ...selectData,
+                                                        //         product_category_id: option.value
+                                                        //     })
+                                                        // }}
+                                                        required
+                                                    />
+                                                </div>
+                                            </div>
                                         </div>
                                     </div>
                                     :
