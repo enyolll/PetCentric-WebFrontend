@@ -172,6 +172,40 @@ export default function ProductDetail() {
             })
     }
 
+    const handleIsDefaultGallery = async (id) => {
+
+        setIsLoading(true)
+        setError('')
+
+        const formData = new FormData();
+        formData.append("_method", 'PUT')
+
+        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/product/${idProduct}/gallery/${id}/set-default`, {
+            method: 'PUT',
+            body: formData,
+            headers: HEADER
+        })
+            .then(res => res.json())
+            .then(res => {
+                if (res.code === 200) {
+                    fetchDetailProducts()
+                    setModalCreateGalleryIsOpen(false)
+                    swal("Poof! Your gallery has been default!", {
+                        icon: "success",
+                    });
+                } else {
+                    document?.querySelector('div[type=modal]')?.scrollIntoView({behavior: "smooth"})// window.scroll(0,0)
+                    setError(res.msg)
+                    if (res.code === 401) {
+                        router.push('/auth/login')
+                    }
+                }
+            })
+            .finally(() => {
+                setIsLoading(false)
+            })
+    }
+
     const handleSubmitCreateVariant = async e => {
         e.preventDefault()
 
@@ -422,13 +456,14 @@ export default function ProductDetail() {
                                                                             <div>
                                                                                 {
                                                                                     imageGallery[indexImg]?.is_default === 1 ?
-                                                                                        <button
+                                                                                        <p
                                                                                             className={`text-sm text-white bg-emerald-500 uppercase px-2 py-1 rounded my-auto `}
                                                                                         >
                                                                                             <i className="fas fa-check"></i>
-                                                                                        </button>
+                                                                                        </p>
                                                                                         :
                                                                                         <button
+                                                                                            onClick={e => handleIsDefaultGallery(imageGallery[indexImg]?.id)}
                                                                                             className={`text-sm text-white bg-blueGray-400 uppercase px-2 py-1 rounded my-auto `}
                                                                                         >
                                                                                             <i className="fas fa-check"></i>
