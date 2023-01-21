@@ -28,6 +28,15 @@ const isDefaultOptions = [
     {label: "No", value: 0},
 ]
 
+const conditionOptions = [
+    {label: "New", value: "new"}, {label: "Secondhand", value: "secondhand"}
+]
+
+const variantData = [
+    { label: "Color", value: "color"},
+    {label: "Size", value: "size"}
+]
+
 const checkPermission = (userContext, permissionName) => {
     return (userContext?.roles[0]?.name === 'Super Admin' || userContext?.permissions.map(item => item.name).includes(permissionName))
 }
@@ -40,6 +49,7 @@ export default function ProductDetail() {
     const idProduct = router.query.id
 
     const [dataState, setDataState] = useState([])
+    const [dataDetail, setDataDetail] = useState([])
     const [detailProduct, setDetailProduct] = useState([])
     const [variants, setVariants] = useState([])
     const [variants1, setKeyVariant1] = useState('')
@@ -49,11 +59,17 @@ export default function ProductDetail() {
     const [modalCreateVariantIsOpen, setModalCreateVariantIsOpen] = useState(false)
     const [modalCreateGalleryIsOpen, setModalCreateGalleryIsOpen] = useState(false)
     const [imageList, setImageList] = useState(['img1','img2', 'img3', 'img4', 'img5', 'img6'])
+
+    const [partnerData, setPartnerData] = useState([]);
+    const [categoryData, setCategoryData] = useState([]);
+
     const [error, setError] = useState('')
     const [message, setMessage] = useState('')
     const [isLoading, setIsLoading] = useState(false)
 
     useEffect(() => {
+        fetchCategory()
+        fetchPartners()
         fetchDetailProducts()
     }, [])
 
@@ -70,6 +86,54 @@ export default function ProductDetail() {
         {name: 'is_active', text: 'Is Active', render: item => Status(item)},
         {name: 'created_at', text: 'Created At', render: item => FormatDateYMD(item.created_at)},
     ]
+
+    const fetchPartners = async () => {
+        setIsLoading(true)
+        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/partner`, {
+            method: 'GET',
+            headers: HEADER
+        })
+            .then(res => {
+                if (res.status === 200) {
+                    setIsLoading(false)
+                    return res.json()
+                } else {
+                    console.log('not 200')
+                }
+            })
+            .then(res => {
+                const partners = []
+                res.data.map((element, index) => {
+                    partners.push({label: element.partner_name, value: element.id})
+                })
+                setPartnerData(partners)
+            })
+            .catch(err => console.error(err))
+    }
+
+    const fetchCategory = async () => {
+        setIsLoading(true)
+        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/product_category`, {
+            method: 'GET',
+            headers: HEADER
+        })
+            .then(res => {
+                if (res.status === 200) {
+                    setIsLoading(false)
+                    return res.json()
+                } else {
+                    console.log('not 200')
+                }
+            })
+            .then(res => {
+                const categories = []
+                res.data.map((element, index) => {
+                    categories.push({label: element.name, value: element.id})
+                })
+                setCategoryData(categories)
+            })
+            .catch(err => console.error(err))
+    }
 
     const fetchDetailProducts = async () => {
         const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/product/${idProduct}`, {
@@ -93,24 +157,35 @@ export default function ProductDetail() {
                     ...item,
                     no: index + 1,
                 }))
-                setDetailProduct({
+                setDetailProduct(res.data)
+                setDataDetail({
+                    id: res.data.id,
                     title: res.data.title,
+                    category_id: res.data.product_category_id,
+                    condition: res.data.detail[0].value,
+                    minimum: res.data.detail[1].value,
+                    partner_id: res.data.partner_id,
                     description: res.data.description,
-                    category: res.data.product_category.name,
-                    partner: res.data.partner.partner_name,
-                    publishedAt: res.data.published_at,
-                    status: res.data.product_status.status,
-                    statusDesc: res.data.product_status?.description ?? '',
+                    variant1: res.data.variants.variant1,
+                    variant2: res.data.variants.variant2,
                 })
                 setVariants(addedIndexVariants)
                 setKeyVariant1(res.data.variants?.variant1)
                 setKeyVariant2(res.data.variants?.variant2)
                 setImageGallery(addedIndexGallery)
+
             })
             .catch(err => console.error(err))
     }
 
-    const handleChangeField = e => {
+    const handleChange = e => {
+        setDataDetail({
+            ...dataDetail,
+            [e.target.name]: e.target.value
+        })
+    }
+
+    const handleChangeVariant = e => {
         setDataState({
             ...dataState,
             [e.target.name]: e.target.value
@@ -118,6 +193,7 @@ export default function ProductDetail() {
     }
 
     const openEditVariantModal = (variant) => {
+        console.log('openEditVariantModal', variant)
         setDataState({
             id: variant.id,
             attribute1: variant.attribute1,
@@ -128,7 +204,6 @@ export default function ProductDetail() {
             weight: variant.weight,
             is_default: variant.is_default,
             is_active: variant.is_active,
-            file: variant.product_gallery,
         })
         setModalEditVariantIsOpen(true)
     }
@@ -236,6 +311,59 @@ export default function ProductDetail() {
                     swal("Poof! Your data has been created!", {
                         icon: "success",
                     });
+                } else {
+                    document?.querySelector('div[type=modal]')?.scrollIntoView({behavior: "smooth"})// window.scroll(0,0)
+                    setError(res.msg)
+                    if (res.code === 401) {
+                        router.push('/auth/login')
+                    }
+                }
+            })
+            .finally(() => {
+                setIsLoading(false)
+            })
+    }
+
+    const changeStatus = (status) => {
+        setDataDetail({
+                ...dataDetail,
+                status: status,
+            }
+        )
+        console.log(status)
+    }
+
+    const handleSubmitEditProduct = async e => {
+        e.preventDefault()
+
+        setIsLoading(true)
+        setError('')
+
+        var formData = new FormData();
+        formData.append("title", dataDetail.title);
+        formData.append("description", dataDetail.description)
+        formData.append("product_category_id", dataDetail.category_id)
+        formData.append("partner_id", dataDetail.partner_id);
+        formData.append(`variants[0]`, dataDetail.variant1)
+        formData.append(`variants[1]`, dataDetail.variant2)
+        formData.append("detail[0][key]", 'Condition')
+        formData.append("detail[1][key]", 'Minimum Order')
+        formData.append("detail[0][value]", dataDetail.condition)
+        formData.append("detail[1][value]", dataDetail.minimum)
+        formData.append("status", dataDetail.status)
+
+        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/product/${dataDetail.id}`, {
+            method: 'POST',
+            body: formData,
+            headers: HEADER
+        })
+            .then(res => res.json())
+            .then(res => {
+                if (res.code === 200) {
+                    swal("Poof! Your data has been update!", {
+                        icon: "success",
+                    });
+                    router.push('/product')
                 } else {
                     document?.querySelector('div[type=modal]')?.scrollIntoView({behavior: "smooth"})// window.scroll(0,0)
                     setError(res.msg)
@@ -407,7 +535,7 @@ export default function ProductDetail() {
         <>
             <div>
                 <div className="flex flex-wrap mt-4">
-                    <div className="w-full mb-12 px-4">
+                    <form className="w-full mb-12 px-4" autoComplete="off" onSubmit={handleSubmitEditProduct}>
                         <div
                             className={
                                 "relative flex flex-col min-w-0 break-words w-full mb-6 shadow-lg rounded " +
@@ -512,7 +640,7 @@ export default function ProductDetail() {
                         >
                             {
                                 detailProduct.length !== 0 ?
-                                    <div className="relative w-full">
+                                    <form className="relative w-full">
                                         <hr/>
                                         <div className="p-4 pb-6 bg-white shadow-md rounded">
                                             <h6 className="text-xl font-normal leading-normal mt-0 mb-2 text-blueGray-800">
@@ -522,53 +650,59 @@ export default function ProductDetail() {
                                                 <InputGroups
                                                     name="title"
                                                     label="Product Name *"
+                                                    defaultValue={dataDetail.title}
                                                     placeholder="Example: Royal Canin, Whiskas"
                                                     required
-                                                    // onChange={handleChange}
+                                                    onChange={handleChange}
                                                 />
                                                 <SelectGroup
                                                     label="Category *"
                                                     name="category_id"
-                                                    // options={categoryData}
-                                                    // onChange={option => {
-                                                    //     setSelectData({
-                                                    //         ...selectData,
-                                                    //         product_category_id: option.value
-                                                    //     })
-                                                    // }}
+                                                    defaultValue={categoryData.find(category => category.value === dataDetail?.category_id)}
+                                                    options={categoryData}
+                                                    onChange={option => {
+                                                        setDataDetail({
+                                                            ...dataDetail,
+                                                            category_id: option.value
+                                                        })
+                                                    }}
                                                     required
                                                 />
+
                                                 <SelectGroup
                                                     label="Condition *"
                                                     name="condition"
-                                                    options={[
-                                                        {label: "New", value: "new"},
-                                                        {label: "Secondhand", value: "secondhand"}]}
-                                                    // onChange={option => {
-                                                    //     setSelectData({
-                                                    //         ...selectData,
-                                                    //         condition: option.value
-                                                    //     })
-                                                    // }}
+                                                    defaultValue={conditionOptions.find(condition => condition.value === dataDetail?.condition)}
+                                                    options={conditionOptions}
+                                                    onChange={option => {
+                                                        setDataDetail({
+                                                            ...dataDetail,
+                                                            condition: option.value
+                                                        })
+                                                    }}
                                                     required
                                                 />
+
                                                 {!(user?.partner?.id) &&
                                                     <SelectGroup
                                                         label="Partner*"
                                                         // options={partnerData}
                                                         name={`partner_id`}
-                                                        // onChange={option => {
-                                                        //     setSelectData({
-                                                        //         ...selectData,
-                                                        //         partner_id: option.value
-                                                        //     })
-                                                        // }}
+                                                        defaultValue={partnerData.find(partner => partner.value === dataDetail?.partner_id)}
+                                                        options={partnerData}
+                                                        onChange={option => {
+                                                            setDataDetail({
+                                                                ...dataDetail,
+                                                                partner_id: option.value
+                                                            })
+                                                        }}
                                                         required
                                                     />
                                                 }
                                                 <TextareaGroup
                                                     label="Description *"
                                                     name="description"
+                                                    defaultValue={dataDetail.description}
                                                     // onChange={handleChange}
                                                     rows="10"
                                                     placeholder={'Royal Canin Kitten in Gravy Makanan Anak Kucing Wet 3x85gr\n' +
@@ -583,47 +717,54 @@ export default function ProductDetail() {
                                                         'Formulated to match the optimal Macro Nutritional Profile instinctively preferred by kittens.\n\n'}
                                                     required
                                                 />
-                                                <SelectGroup
-                                                    label="Min Order *"
-                                                    name="min_order"
-                                                    // options={categoryData}
-                                                    // onChange={option => {
-                                                    //     setSelectData({
-                                                    //         ...selectData,
-                                                    //         product_category_id: option.value
-                                                    //     })
-                                                    // }}
+                                                <InputGroups
+                                                    name="minimum"
+                                                    label="Minimum Order *"
+                                                    defaultValue={dataDetail.minimum}
+                                                    placeholder="Example: 1"
+                                                    type="number"
                                                     required
+                                                    onChange={handleChange}
                                                 />
+
                                                 <div className="grid grid-cols-2 gap-6">
                                                     <SelectGroup
                                                         label="Type Variant 1 *"
-                                                        name="category_id"
-                                                        // options={categoryData}
-                                                        // onChange={option => {
-                                                        //     setSelectData({
-                                                        //         ...selectData,
-                                                        //         product_category_id: option.value
-                                                        //     })
-                                                        // }}
+                                                        name="variant1"
+                                                        defaultValue={variantData.find(variant => variant.value === dataDetail?.variant1)}
+                                                        options={variantData}
+                                                        onChange={option => {
+                                                            setDataDetail({
+                                                                ...dataDetail,
+                                                                variant1: option.value
+                                                            })
+                                                        }}
                                                         required
                                                     />
-                                                    <SelectGroup
-                                                        label="Type Variant 2 *"
-                                                        name="category_id"
-                                                        // options={categoryData}
-                                                        // onChange={option => {
-                                                        //     setSelectData({
-                                                        //         ...selectData,
-                                                        //         product_category_id: option.value
-                                                        //     })
-                                                        // }}
-                                                        required
-                                                    />
+
+                                                    {
+                                                        dataDetail.variant2 ?
+                                                            <SelectGroup
+                                                                label="Type Variant 1 *"
+                                                                name="variant1"
+                                                                defaultValue={variantData.find(variant => variant.value === dataDetail?.variant2)}
+                                                                options={variantData}
+                                                                onChange={option => {
+                                                                    setDataDetail({
+                                                                        ...dataDetail,
+                                                                        variant2: option.value
+                                                                    })
+                                                                }}
+                                                                required
+                                                            />
+                                                            : ''
+
+                                                    }
+
                                                 </div>
                                             </div>
                                         </div>
-                                    </div>
+                                    </form>
                                     :
                                     <div className="rounded-t mb-0 px-4 py-3 border-0">
                                         <div className="flex flex-wrap items-center">
@@ -677,9 +818,16 @@ export default function ProductDetail() {
                                     onEditCallback={(item) => openEditVariantModal(item)}
                                 />
                             </div>
-
                         </div>
-                    </div>
+                        <div className="grid grid-cols-2 gap-4">
+                            <Button type="submit" onClick={() => changeStatus(0)}>
+                                Update as Draft
+                            </Button>
+                            <Button type="submit" onClick={() => changeStatus(1)}>
+                                Update Request Approval
+                            </Button>
+                        </div>
+                    </form>
 
                     {/* create variant modal */}
                     <RegularModal
@@ -742,24 +890,30 @@ export default function ProductDetail() {
                                 label="Variant 1"
                                 placeholder="Variant 1"
                                 maxLength="15"
-                                onChange={handleChangeField}
+                                onChange={handleChangeVariant}
                                 autoFocus
                             />
 
-                            <InputGroups
-                                name="attribute2"
-                                label="Variant 2"
-                                maxLength="15"
-                                placeholder="Variant 2"
-                                onChange={handleChangeField}
-                                autoFocus
-                            />
+                            {
+                                dataDetail.variant2 ?
+                                    <InputGroups
+                                        name="attribute2"
+                                        label="Variant 2"
+                                        maxLength="15"
+                                        placeholder="Variant 2"
+                                        onChange={handleChangeVariant}
+                                        autoFocus
+                                    />
+                                    :
+                                    ''
+                            }
+
 
                             <InputGroups
                                 name="sku"
                                 label="SKU"
                                 placeholder="SKU"
-                                onChange={handleChangeField}
+                                onChange={handleChangeVariant}
                                 required
                                 autoFocus
                             />
@@ -769,7 +923,7 @@ export default function ProductDetail() {
                                 label="Price"
                                 type="number"
                                 placeholder="Price"
-                                onChange={handleChangeField}
+                                onChange={handleChangeVariant}
                                 required
                                 autoFocus
                             />
@@ -779,7 +933,7 @@ export default function ProductDetail() {
                                 label="Stock"
                                 type="number"
                                 placeholder="Stock"
-                                onChange={handleChangeField}
+                                onChange={handleChangeVariant}
                                 required
                                 autoFocus
                             />
@@ -790,7 +944,7 @@ export default function ProductDetail() {
                                 label="Weight"
                                 type="number"
                                 placeholder="Weight"
-                                onChange={handleChangeField}
+                                onChange={handleChangeVariant}
                                 required
                                 autoFocus
                             />
@@ -855,21 +1009,20 @@ export default function ProductDetail() {
                         <form autoComplete="off" onSubmit={handleSubmitEditVariant}>
                             <InputGroups
                                 name="attribute1"
-                                label="Variant 1"
+                                label={`Variant ${dataDetail.variant1}`}
                                 defaultValue={dataState.attribute1}
                                 placeholder="Variant 1"
-                                onChange={handleChangeField}
+                                onChange={handleChangeVariant}
                                 autoFocus
                             />
-
                             {
                                 dataState.attribute2 !== null ?
                                     <InputGroups
                                         name="attribute2"
-                                        label="Variant 2"
+                                        label={`Variant ${dataDetail.variant2}`}
                                         defaultValue={dataState.attribute2}
                                         placeholder="Variant 2"
-                                        onChange={handleChangeField}
+                                        onChange={handleChangeVariant}
                                         autoFocus
                                     />
                                     :
@@ -882,7 +1035,7 @@ export default function ProductDetail() {
                                 label="SKU"
                                 defaultValue={dataState.sku}
                                 placeholder="SKU"
-                                onChange={handleChangeField}
+                                onChange={handleChangeVariant}
                                 required
                                 autoFocus
                             />
@@ -893,7 +1046,7 @@ export default function ProductDetail() {
                                 type="number"
                                 defaultValue={dataState.price}
                                 placeholder="Price"
-                                onChange={handleChangeField}
+                                onChange={handleChangeVariant}
                                 required
                                 autoFocus
                             />
@@ -904,7 +1057,7 @@ export default function ProductDetail() {
                                 type="number"
                                 defaultValue={dataState.stock}
                                 placeholder="Stock"
-                                onChange={handleChangeField}
+                                onChange={handleChangeVariant}
                                 required
                                 autoFocus
                             />
@@ -916,14 +1069,14 @@ export default function ProductDetail() {
                                 type="number"
                                 defaultValue={dataState.weight}
                                 placeholder="Weight"
-                                onChange={handleChangeField}
+                                onChange={handleChangeVariant}
                                 required
                                 autoFocus
                             />
 
                             <InputGroups
                                 name="file"
-                                label="Photos"
+                                label="Change Photos"
                                 type="file"
                                 defaultValue={dataState.file}
                                 placeholder="File"

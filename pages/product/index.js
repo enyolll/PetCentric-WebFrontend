@@ -580,12 +580,12 @@ export default function Product() {
                                                             >
                                                                 <i className="fas fa-circle-info"></i>
                                                             </button>,
-                                                            <button
-                                                                onClick={e => openEditModal(item)}
-                                                                className={`text-sm uppercase px-2 py-1 rounded shadow  mr-3 my-auto `}
-                                                            >
-                                                                <i className="fas fa-edit"></i>
-                                                            </button>,
+                                                            // <button
+                                                            //     onClick={e => openEditModal(item)}
+                                                            //     className={`text-sm uppercase px-2 py-1 rounded shadow  mr-3 my-auto `}
+                                                            // >
+                                                            //     <i className="fas fa-edit"></i>
+                                                            // </button>,
                                                             <button
                                                                 onClick={e => handleDeleteConfirmation(e, item)}
                                                                 className={`text-sm uppercase px-2 py-1 rounded shadow  mr-3 my-auto `}
@@ -623,12 +623,12 @@ export default function Product() {
                                                             >
                                                                 <i className="fas fa-circle-info"></i>
                                                             </button>,
-                                                            <button
-                                                                onClick={e => openEditModal(item)}
-                                                                className={`text-sm uppercase px-2 py-1 rounded shadow  mr-3 my-auto `}
-                                                            >
-                                                                <i className="fas fa-edit"></i>
-                                                            </button>,
+                                                            // <button
+                                                            //     onClick={e => openEditModal(item)}
+                                                            //     className={`text-sm uppercase px-2 py-1 rounded shadow  mr-3 my-auto `}
+                                                            // >
+                                                            //     <i className="fas fa-edit"></i>
+                                                            // </button>,
                                                             <button
                                                                 onClick={e => handleDeleteConfirmation(e, item)}
                                                                 className={`text-sm uppercase px-2 py-1 rounded shadow  mr-3 my-auto `}
@@ -666,12 +666,12 @@ export default function Product() {
                                                             >
                                                                 <i className="fas fa-circle-info"></i>
                                                             </button>,
-                                                            <button
-                                                                onClick={e => openEditModal(item)}
-                                                                className={`text-sm uppercase px-2 py-1 rounded shadow  mr-3 my-auto `}
-                                                            >
-                                                                <i className="fas fa-edit"></i>
-                                                            </button>,
+                                                            // <button
+                                                            //     onClick={e => openEditModal(item)}
+                                                            //     className={`text-sm uppercase px-2 py-1 rounded shadow  mr-3 my-auto `}
+                                                            // >
+                                                            //     <i className="fas fa-edit"></i>
+                                                            // </button>,
                                                             <button
                                                                 onClick={e => handleDeleteConfirmation(e, item)}
                                                                 className={`text-sm uppercase px-2 py-1 rounded shadow  mr-3 my-auto `}
@@ -709,12 +709,12 @@ export default function Product() {
                                                             >
                                                                 <i className="fas fa-circle-info"></i>
                                                             </button>,
-                                                            <button
-                                                                onClick={e => openEditModal(item)}
-                                                                className={`text-sm uppercase px-2 py-1 rounded shadow  mr-3 my-auto `}
-                                                            >
-                                                                <i className="fas fa-edit"></i>
-                                                            </button>,
+                                                            // <button
+                                                            //     onClick={e => openEditModal(item)}
+                                                            //     className={`text-sm uppercase px-2 py-1 rounded shadow  mr-3 my-auto `}
+                                                            // >
+                                                            //     <i className="fas fa-edit"></i>
+                                                            // </button>,
                                                             <button
                                                                 onClick={e => handleDeleteConfirmation(e, item)}
                                                                 className={`text-sm uppercase px-2 py-1 rounded shadow  mr-3 my-auto `}
@@ -752,12 +752,12 @@ export default function Product() {
                                                             >
                                                                 <i className="fas fa-circle-info"></i>
                                                             </button>,
-                                                            <button
-                                                                onClick={e => openEditModal(item)}
-                                                                className={`text-sm uppercase px-2 py-1 rounded shadow  mr-3 my-auto `}
-                                                            >
-                                                                <i className="fas fa-edit"></i>
-                                                            </button>,
+                                                            // <button
+                                                            //     onClick={e => openEditModal(item)}
+                                                            //     className={`text-sm uppercase px-2 py-1 rounded shadow  mr-3 my-auto `}
+                                                            // >
+                                                            //     <i className="fas fa-edit"></i>
+                                                            // </button>,
                                                             <button
                                                                 onClick={e => handleDeleteConfirmation(e, item)}
                                                                 className={`text-sm uppercase px-2 py-1 rounded shadow  mr-3 my-auto `}
