@@ -10,33 +10,13 @@ import FormatDateYMD from "Utils/Date/FormatDateYMD";
 import RegularModal from "components/Modal/RegularModal";
 import InputGroups from "components/Input/InputGroup";
 import SelectGroup from "components/Input/SelectGroup";
+import TextareaGroup from "../../../../../components/Input/TextareaGroup";
 
 
 const HEADER = {
     accept: 'application/json',
     authorization: 'Bearer ' + parseCookies().token,
 }
-
-const tableVariants = [
-    {name: 'no', text: 'No.'},
-    {name: `product_gallery?.image_url`, text: 'Image', render: item => Images(item.product_gallery?.image_url)},
-    {name: 'attribute1', text: 'variant 1'},
-    {name: `attribute2`, text: 'Variant 2'},
-    {name: 'sku', text: 'SKU'},
-    {name: 'price', text: 'Price'},
-    {name: 'stock', text: 'Stock'},
-    {name: 'weight', text: 'Weight'},
-    {name: 'is_default', text: 'Is Main', render: item => IsDefault(item)},
-    {name: 'is_active', text: 'Is Active', render: item => Status(item)},
-    {name: 'created_at', text: 'Created At', render: item => FormatDateYMD(item.created_at)},
-]
-
-const tableGallery = [
-    {name: 'no', text: 'No.'},
-    {name: `image_url`, text: 'Image', render: item => Images(item.image_url)},
-    {name: 'is_default', text: 'Is Main', render: item => IsDefault(item)},
-    {name: 'created_at', text: 'Created At', render: item => FormatDateYMD(item.created_at)},
-]
 
 const activeOptions = [
     {label: "Active", value: 1},
@@ -46,6 +26,15 @@ const activeOptions = [
 const isDefaultOptions = [
     {label: "Yes", value: 1},
     {label: "No", value: 0},
+]
+
+const conditionOptions = [
+    {label: "New", value: "new"}, {label: "Secondhand", value: "secondhand"}
+]
+
+const variantData = [
+    { label: "Color", value: "color"},
+    {label: "Size", value: "size"}
 ]
 
 const checkPermission = (userContext, permissionName) => {
@@ -60,18 +49,91 @@ export default function ProductDetail() {
     const idProduct = router.query.id
 
     const [dataState, setDataState] = useState([])
+    const [dataDetail, setDataDetail] = useState([])
     const [detailProduct, setDetailProduct] = useState([])
     const [variants, setVariants] = useState([])
+    const [variants1, setKeyVariant1] = useState('')
+    const [variants2, setKeyVariant2] = useState('')
     const [imageGallery, setImageGallery] = useState([])
     const [modalEditVariantIsOpen, setModalEditVariantIsOpen] = useState(false)
     const [modalCreateVariantIsOpen, setModalCreateVariantIsOpen] = useState(false)
     const [modalCreateGalleryIsOpen, setModalCreateGalleryIsOpen] = useState(false)
+    const [imageList, setImageList] = useState(['img1','img2', 'img3', 'img4', 'img5', 'img6'])
+
+    const [partnerData, setPartnerData] = useState([]);
+    const [categoryData, setCategoryData] = useState([]);
+
     const [error, setError] = useState('')
+    const [message, setMessage] = useState('')
     const [isLoading, setIsLoading] = useState(false)
 
     useEffect(() => {
+        fetchCategory()
+        fetchPartners()
         fetchDetailProducts()
     }, [])
+
+    const tableVariants = [
+        {name: 'no', text: 'No.'},
+        {name: `product_gallery?.image_url`, text: 'Image', render: item => Images(item.product_gallery?.image_url)},
+        {name: 'attribute1', text: variants1},
+        {name: `attribute2`, text: variants2 ? variants2 : ''},
+        {name: 'sku', text: 'SKU'},
+        {name: 'price', text: 'Price'},
+        {name: 'stock', text: 'Stock'},
+        {name: 'weight', text: 'Weight'},
+        {name: 'is_default', text: 'Is Main', render: item => IsDefault(item)},
+        {name: 'is_active', text: 'Is Active', render: item => Status(item)},
+        {name: 'created_at', text: 'Created At', render: item => FormatDateYMD(item.created_at)},
+    ]
+
+    const fetchPartners = async () => {
+        setIsLoading(true)
+        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/partner`, {
+            method: 'GET',
+            headers: HEADER
+        })
+            .then(res => {
+                if (res.status === 200) {
+                    setIsLoading(false)
+                    return res.json()
+                } else {
+                    console.log('not 200')
+                }
+            })
+            .then(res => {
+                const partners = []
+                res.data.map((element, index) => {
+                    partners.push({label: element.partner_name, value: element.id})
+                })
+                setPartnerData(partners)
+            })
+            .catch(err => console.error(err))
+    }
+
+    const fetchCategory = async () => {
+        setIsLoading(true)
+        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/product_category`, {
+            method: 'GET',
+            headers: HEADER
+        })
+            .then(res => {
+                if (res.status === 200) {
+                    setIsLoading(false)
+                    return res.json()
+                } else {
+                    console.log('not 200')
+                }
+            })
+            .then(res => {
+                const categories = []
+                res.data.map((element, index) => {
+                    categories.push({label: element.name, value: element.id})
+                })
+                setCategoryData(categories)
+            })
+            .catch(err => console.error(err))
+    }
 
     const fetchDetailProducts = async () => {
         const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/product/${idProduct}`, {
@@ -95,22 +157,35 @@ export default function ProductDetail() {
                     ...item,
                     no: index + 1,
                 }))
-                setDetailProduct({
+                setDetailProduct(res.data)
+                setDataDetail({
+                    id: res.data.id,
                     title: res.data.title,
+                    category_id: res.data.product_category_id,
+                    condition: res.data.detail[0].value,
+                    minimum: res.data.detail[1].value,
+                    partner_id: res.data.partner_id,
                     description: res.data.description,
-                    category: res.data.product_category.name,
-                    partner: res.data.partner.partner_name,
-                    publishedAt: res.data.published_at,
-                    status: res.data.product_status.status,
-                    statusDesc: res.data.product_status?.description ?? '',
+                    variant1: res.data.variants.variant1,
+                    variant2: res.data.variants.variant2,
                 })
                 setVariants(addedIndexVariants)
+                setKeyVariant1(res.data.variants?.variant1)
+                setKeyVariant2(res.data.variants?.variant2)
                 setImageGallery(addedIndexGallery)
+
             })
             .catch(err => console.error(err))
     }
 
-    const handleChangeField = e => {
+    const handleChange = e => {
+        setDataDetail({
+            ...dataDetail,
+            [e.target.name]: e.target.value
+        })
+    }
+
+    const handleChangeVariant = e => {
         setDataState({
             ...dataState,
             [e.target.name]: e.target.value
@@ -118,6 +193,7 @@ export default function ProductDetail() {
     }
 
     const openEditVariantModal = (variant) => {
+        console.log('openEditVariantModal', variant)
         setDataState({
             id: variant.id,
             attribute1: variant.attribute1,
@@ -128,7 +204,6 @@ export default function ProductDetail() {
             weight: variant.weight,
             is_default: variant.is_default,
             is_active: variant.is_active,
-            file: variant.product_gallery,
         })
         setModalEditVariantIsOpen(true)
     }
@@ -139,9 +214,12 @@ export default function ProductDetail() {
         setIsLoading(true)
         setError('')
 
+        const { files } = e.target
+
+
         const formData = new FormData();
-        formData.append("file", dataState.file)
-        formData.append("is_default", dataState.is_default)
+        formData.append("file", files[0])
+        formData.append("is_default", 0)
 
         const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/product/${idProduct}/gallery`, {
             method: 'POST',
@@ -154,6 +232,40 @@ export default function ProductDetail() {
                     fetchDetailProducts()
                     setModalCreateGalleryIsOpen(false)
                     swal("Poof! Your data has been created!", {
+                        icon: "success",
+                    });
+                } else {
+                    document?.querySelector('div[type=modal]')?.scrollIntoView({behavior: "smooth"})// window.scroll(0,0)
+                    setError(res.msg)
+                    if (res.code === 401) {
+                        router.push('/auth/login')
+                    }
+                }
+            })
+            .finally(() => {
+                setIsLoading(false)
+            })
+    }
+
+    const handleIsDefaultGallery = async (id) => {
+
+        setIsLoading(true)
+        setError('')
+
+        const formData = new FormData();
+        formData.append("_method", 'PUT')
+
+        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/product/${idProduct}/gallery/${id}/set-default`, {
+            method: 'PUT',
+            body: formData,
+            headers: HEADER
+        })
+            .then(res => res.json())
+            .then(res => {
+                if (res.code === 200) {
+                    fetchDetailProducts()
+                    setModalCreateGalleryIsOpen(false)
+                    swal("Poof! Your gallery has been default!", {
                         icon: "success",
                     });
                 } else {
@@ -199,6 +311,59 @@ export default function ProductDetail() {
                     swal("Poof! Your data has been created!", {
                         icon: "success",
                     });
+                } else {
+                    document?.querySelector('div[type=modal]')?.scrollIntoView({behavior: "smooth"})// window.scroll(0,0)
+                    setError(res.msg)
+                    if (res.code === 401) {
+                        router.push('/auth/login')
+                    }
+                }
+            })
+            .finally(() => {
+                setIsLoading(false)
+            })
+    }
+
+    const changeStatus = (status) => {
+        setDataDetail({
+                ...dataDetail,
+                status: status,
+            }
+        )
+        console.log(status)
+    }
+
+    const handleSubmitEditProduct = async e => {
+        e.preventDefault()
+
+        setIsLoading(true)
+        setError('')
+
+        var formData = new FormData();
+        formData.append("title", dataDetail.title);
+        formData.append("description", dataDetail.description)
+        formData.append("product_category_id", dataDetail.category_id)
+        formData.append("partner_id", dataDetail.partner_id);
+        formData.append(`variants[0]`, dataDetail.variant1)
+        formData.append(`variants[1]`, dataDetail.variant2)
+        formData.append("detail[0][key]", 'Condition')
+        formData.append("detail[1][key]", 'Minimum Order')
+        formData.append("detail[0][value]", dataDetail.condition)
+        formData.append("detail[1][value]", dataDetail.minimum)
+        formData.append("status", dataDetail.status)
+
+        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/product/${dataDetail.id}`, {
+            method: 'POST',
+            body: formData,
+            headers: HEADER
+        })
+            .then(res => res.json())
+            .then(res => {
+                if (res.code === 200) {
+                    swal("Poof! Your data has been update!", {
+                        icon: "success",
+                    });
+                    router.push('/product')
                 } else {
                     document?.querySelector('div[type=modal]')?.scrollIntoView({behavior: "smooth"})// window.scroll(0,0)
                     setError(res.msg)
@@ -290,6 +455,7 @@ export default function ProductDetail() {
             headers: HEADER
         })
             .then(res => {
+                setMessage(res.msg)
                 if (res.status !== 200)
                     throw Error
                 return res.json()
@@ -299,7 +465,7 @@ export default function ProductDetail() {
                 if (res.code === 200) {
                     fetchDetailProducts()
                 } else {
-                    setError(res.msg)
+                    setMessage(res.msg)
                     console.log(res.msg)
                     if (res.code === 401) {
                         router.push('/auth/login')
@@ -355,7 +521,7 @@ export default function ProductDetail() {
                             icon: "success",
                         });
                     } catch (error) {
-                        swal("Oops! Something wrong with our server!", {
+                        swal("Oops! Can't Delete variant gallery, please edit from variant edit page!", {
                             icon: "warning",
                         });
                     }
@@ -369,7 +535,7 @@ export default function ProductDetail() {
         <>
             <div>
                 <div className="flex flex-wrap mt-4">
-                    <div className="w-full mb-12 px-4">
+                    <form className="w-full mb-12 px-4" autoComplete="off" onSubmit={handleSubmitEditProduct}>
                         <div
                             className={
                                 "relative flex flex-col min-w-0 break-words w-full mb-6 shadow-lg rounded " +
@@ -382,7 +548,7 @@ export default function ProductDetail() {
                                         <h3
                                             className="font-semibold text-lg text-blueGray-700"
                                         >
-                                            Detail Product
+                                            Photo Product
                                         </h3>
                                     </div>
                                 </div>
@@ -391,86 +557,214 @@ export default function ProductDetail() {
                                 detailProduct.length !== 0 ?
                                     <div className="relative w-full">
                                         <hr/>
-                                        <div className="p-8">
-                                            <table className="table-responsive w-full">
-                                                <tr>
-                                                    <td style={{'width': '10%'}}>
-                                                        <h6 className="text-md font-semibold leading-normal mt-0 mb-2 text-blueGray-800">
-                                                            Title
-                                                        </h6>
-                                                    </td>
-                                                    <td style={{'width': '90%'}}>
-                                                        <h6 className="text-md font-normal leading-normal mt-0 mb-2 text-blueGray-800">
-                                                            {detailProduct.title}
-                                                        </h6>
-                                                    </td>
-                                                </tr>
-                                                <tr>
-                                                    <td style={{'width': '10%'}}>
-                                                        <h6 className="text-md font-semibold leading-normal mt-0 mb-2 text-blueGray-800">
-                                                            Partner
-                                                        </h6>
-                                                    </td>
-                                                    <td style={{'width': '90%'}}>
-                                                        <h6 className="text-md font-normal leading-normal mt-0 mb-2 text-blueGray-800">
-                                                            {detailProduct.partner}
-                                                        </h6>
-                                                    </td>
-                                                </tr>
-                                                <tr>
-                                                    <td style={{'width': '10%'}}>
-                                                        <h6 className="text-md font-semibold leading-normal mt-0 mb-2 text-blueGray-800">
-                                                            Category
-                                                        </h6>
-                                                    </td>
-                                                    <td style={{'width': '90%'}}>
-                                                        <h6 className="text-md font-normal leading-normal mt-0 mb-2 text-blueGray-800">
-                                                            {detailProduct.category}
-                                                        </h6>
-                                                    </td>
-                                                </tr>
-                                                <tr>
-                                                    <td style={{'width': '10%'}}>
-                                                        <h6 className="text-md font-semibold leading-normal mt-0 mb-2 text-blueGray-800">
-                                                            Description
-                                                        </h6>
-                                                    </td>
-                                                    <td style={{'width': '90%'}}>
-                                                        <h6 className="text-md font-normal leading-normal mt-0 mb-2 text-blueGray-800">
-                                                            {detailProduct.description}
-                                                        </h6>
-                                                    </td>
-                                                </tr>
-                                                <tr>
-                                                    <td style={{'width': '10%'}}>
-                                                        <h6 className="text-md font-semibold leading-normal mt-0 mb-2 text-blueGray-800">
-                                                            Published At
-                                                        </h6>
-                                                    </td>
-                                                    <td style={{'width': '90%'}}>
-                                                        <h6 className="text-md font-normal leading-normal mt-0 mb-2 text-blueGray-800">
-                                                            {detailProduct.publishedAt === null ? 'Product not yet published' : detailProduct.publishedAt}
-                                                        </h6>
-                                                    </td>
-                                                </tr>
-                                                <tr>
-                                                    <td style={{'width': '10%'}}>
-                                                        <h6 className="text-md font-semibold leading-normal mt-0 mb-2 text-blueGray-800">
-                                                            Status Product
-                                                        </h6>
-                                                    </td>
-                                                    <td style={{'width': '90%'}}>
-                                                        {
-                                                            StatusProduct(detailProduct.status)
-                                                        }
-                                                        <h6 className="text-sm font-normal leading-normal mt-0 mb-2 text-blueGray-500">
-                                                            {detailProduct.status == 3 ? detailProduct.statusDesc : ''}
-                                                        </h6>
-                                                    </td>
-                                                </tr>
-                                            </table>
+                                        <div className="p-4">
+                                            <div className="grid grid-cols-6 gap-6 border border-solid rounded-md p-3 mt-2">
+                                                {
+                                                    imageList.map((item, indexImg) => {
+                                                        return <div className="shadow border p-2 rounded">
+                                                            {
+                                                                imageGallery[indexImg]?.image_url
+                                                                    ?
+                                                                    <div>
+                                                                        <div className="flex justify-between mb-3">
+                                                                            <button
+                                                                                onClick={e => handleGalleryDeleteConfirmation(imageGallery[indexImg]?.id)}
+                                                                                className={`text-sm text-red-500 px-2 py-1 rounded shadow my-auto `}
+                                                                            >
+                                                                                <i className="fas fa-trash"></i> Delete Photos {indexImg+1}
+                                                                            </button>
+                                                                        </div>
+                                                                        <label htmlFor={`group_images[${indexImg}][file]`}>
+                                                                            <img  src={imageGallery[indexImg]?.image_url} className="w-full object-cover rounded h-30"/>
+                                                                        </label>
+                                                                        <div className="flex justify-between mt-3">
+                                                                            <div>
+                                                                                <p>{ imageGallery[indexImg]?.is_default === 1 ? 'Main Photo' : '' }</p>
+                                                                            </div>
+                                                                            <div>
+                                                                                {
+                                                                                    imageGallery[indexImg]?.is_default === 1 ?
+                                                                                        <p
+                                                                                            className={`text-sm text-white bg-emerald-500 uppercase px-2 py-1 rounded my-auto `}
+                                                                                        >
+                                                                                            <i className="fas fa-check"></i>
+                                                                                        </p>
+                                                                                        :
+                                                                                        <button
+                                                                                            onClick={e => handleIsDefaultGallery(imageGallery[indexImg]?.id)}
+                                                                                            className={`text-sm text-white bg-blueGray-400 uppercase px-2 py-1 rounded my-auto `}
+                                                                                        >
+                                                                                            <i className="fas fa-check"></i>
+                                                                                        </button>
+                                                                                }
+                                                                            </div>
+                                                                        </div>
+                                                                    </div>
+                                                                    :
+                                                                    <div>
+                                                                        <label htmlFor={`group_images[${indexImg}][file]`}>
+                                                                            <div
+                                                                                className="box-content border-dashed border-2 w-full border-sky-500 rounded h-50 grid place-items-center text-center">
+                                                                                <div className="fa fa-image"></div>
+                                                                                {indexImg + 1 === 1 ? 'Main Photos' : <p>Click here to <br/> add a photos {indexImg+1}</p>}
+                                                                            </div>
+                                                                        </label>
+                                                                        <input id={`group_images[${indexImg}][file]`} type="file" name={`${indexImg}`} hidden onChange={handleSubmitCreateGallery} />
+                                                                    </div>
+                                                            }
+                                                        </div>
+                                                    })
+                                                }
+                                            </div>
                                         </div>
                                     </div>
+                                    :
+                                    <div className="rounded-t mb-0 px-4 py-3 border-0">
+                                        <div className="flex flex-wrap items-center">
+                                            <div className="relative w-full px-4 max-w-full flex justify-between">
+                                                <h3
+                                                    className="font-semibold text-lg text-blueGray-700"
+                                                >
+                                                    Loading...
+                                                </h3>
+                                            </div>
+                                        </div>
+                                    </div>
+                            }
+                        </div>
+                        <div
+                            className={
+                                "relative flex flex-col min-w-0 break-words w-full shadow-lg rounded " +
+                                (color === "light" ? "bg-white" : "bg-blueGray-700 text-white")
+                            }
+                        >
+                            {
+                                detailProduct.length !== 0 ?
+                                    <form className="relative w-full">
+                                        <hr/>
+                                        <div className="p-4 pb-6 bg-white shadow-md rounded">
+                                            <h6 className="text-xl font-normal leading-normal mt-0 mb-2 text-blueGray-800">
+                                                Product Information
+                                            </h6>
+                                            <div>
+                                                <InputGroups
+                                                    name="title"
+                                                    label="Product Name *"
+                                                    defaultValue={dataDetail.title}
+                                                    placeholder="Example: Royal Canin, Whiskas"
+                                                    required
+                                                    onChange={handleChange}
+                                                />
+                                                <SelectGroup
+                                                    label="Category *"
+                                                    name="category_id"
+                                                    defaultValue={categoryData.find(category => category.value === dataDetail?.category_id)}
+                                                    options={categoryData}
+                                                    onChange={option => {
+                                                        setDataDetail({
+                                                            ...dataDetail,
+                                                            category_id: option.value
+                                                        })
+                                                    }}
+                                                    required
+                                                />
+
+                                                <SelectGroup
+                                                    label="Condition *"
+                                                    name="condition"
+                                                    defaultValue={conditionOptions.find(condition => condition.value === dataDetail?.condition)}
+                                                    options={conditionOptions}
+                                                    onChange={option => {
+                                                        setDataDetail({
+                                                            ...dataDetail,
+                                                            condition: option.value
+                                                        })
+                                                    }}
+                                                    required
+                                                />
+
+                                                {!(user?.partner?.id) &&
+                                                    <SelectGroup
+                                                        label="Partner*"
+                                                        // options={partnerData}
+                                                        name={`partner_id`}
+                                                        defaultValue={partnerData.find(partner => partner.value === dataDetail?.partner_id)}
+                                                        options={partnerData}
+                                                        onChange={option => {
+                                                            setDataDetail({
+                                                                ...dataDetail,
+                                                                partner_id: option.value
+                                                            })
+                                                        }}
+                                                        required
+                                                    />
+                                                }
+                                                <TextareaGroup
+                                                    label="Description *"
+                                                    name="description"
+                                                    defaultValue={dataDetail.description}
+                                                    // onChange={handleChange}
+                                                    rows="10"
+                                                    placeholder={'Royal Canin Kitten in Gravy Makanan Anak Kucing Wet 3x85gr\n' +
+                                                        '\n' +
+                                                        'IMMUNE SYSTEM SUPPORT\n' +
+                                                        'Helps support the 2nd age kitten’s natural defences by maintaining health.\n' +
+                                                        '\n' +
+                                                        'EASY CHEWING\n' +
+                                                        'Small chunks in gravy.\n' +
+                                                        '\n' +
+                                                        'INSTINCTIVELY PREFERRED\n' +
+                                                        'Formulated to match the optimal Macro Nutritional Profile instinctively preferred by kittens.\n\n'}
+                                                    required
+                                                />
+                                                <InputGroups
+                                                    name="minimum"
+                                                    label="Minimum Order *"
+                                                    defaultValue={dataDetail.minimum}
+                                                    placeholder="Example: 1"
+                                                    type="number"
+                                                    required
+                                                    onChange={handleChange}
+                                                />
+
+                                                <div className="grid grid-cols-2 gap-6">
+                                                    <SelectGroup
+                                                        label="Type Variant 1 *"
+                                                        name="variant1"
+                                                        defaultValue={variantData.find(variant => variant.value === dataDetail?.variant1)}
+                                                        options={variantData}
+                                                        onChange={option => {
+                                                            setDataDetail({
+                                                                ...dataDetail,
+                                                                variant1: option.value
+                                                            })
+                                                        }}
+                                                        required
+                                                    />
+
+                                                    {
+                                                        dataDetail.variant2 ?
+                                                            <SelectGroup
+                                                                label="Type Variant 1 *"
+                                                                name="variant1"
+                                                                defaultValue={variantData.find(variant => variant.value === dataDetail?.variant2)}
+                                                                options={variantData}
+                                                                onChange={option => {
+                                                                    setDataDetail({
+                                                                        ...dataDetail,
+                                                                        variant2: option.value
+                                                                    })
+                                                                }}
+                                                                required
+                                                            />
+                                                            : ''
+
+                                                    }
+
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </form>
                                     :
                                     <div className="rounded-t mb-0 px-4 py-3 border-0">
                                         <div className="flex flex-wrap items-center">
@@ -524,48 +818,16 @@ export default function ProductDetail() {
                                     onEditCallback={(item) => openEditVariantModal(item)}
                                 />
                             </div>
-
                         </div>
-                        <div
-                            className={
-                                "relative flex flex-col min-w-0 break-words w-full mb-6 shadow-lg rounded " +
-                                (color === "light" ? "bg-white" : "bg-blueGray-700 text-white")
-                            }
-                        >
-                            <div className="rounded-t mb-0 px-4 py-3 border-0">
-                                <div className="flex flex-wrap items-center">
-                                    <div className="relative w-full px-4 max-w-full flex justify-between">
-                                        <h3
-                                            className={
-                                                "font-semibold text-lg " +
-                                                (color === "light" ? "text-blueGray-700" : "text-white")
-                                            }
-                                        >
-                                            List Gallery
-                                        </h3>
-                                        <div className="">
-                                            <Button
-                                                onClick={() => setModalCreateGalleryIsOpen(true)}
-
-                                            >
-                                                Create Gallery
-                                            </Button>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div className="relative w-full">
-                                <hr/>
-                                <Table
-                                    columns={tableGallery}
-                                    customClass={'pt-5'}
-                                    rows={imageGallery}
-                                    setRows={setImageGallery}
-                                    onDeleteCallback={(itemId) => handleGalleryDeleteConfirmation(itemId)}
-                                />
-                            </div>
+                        <div className="grid grid-cols-2 gap-4">
+                            <Button type="submit" onClick={() => changeStatus(0)}>
+                                Update as Draft
+                            </Button>
+                            <Button type="submit" onClick={() => changeStatus(1)}>
+                                Update Request Approval
+                            </Button>
                         </div>
-                    </div>
+                    </form>
 
                     {/* create variant modal */}
                     <RegularModal
@@ -628,24 +890,30 @@ export default function ProductDetail() {
                                 label="Variant 1"
                                 placeholder="Variant 1"
                                 maxLength="15"
-                                onChange={handleChangeField}
+                                onChange={handleChangeVariant}
                                 autoFocus
                             />
 
-                            <InputGroups
-                                name="attribute2"
-                                label="Variant 2"
-                                maxLength="15"
-                                placeholder="Variant 2"
-                                onChange={handleChangeField}
-                                autoFocus
-                            />
+                            {
+                                dataDetail.variant2 ?
+                                    <InputGroups
+                                        name="attribute2"
+                                        label="Variant 2"
+                                        maxLength="15"
+                                        placeholder="Variant 2"
+                                        onChange={handleChangeVariant}
+                                        autoFocus
+                                    />
+                                    :
+                                    ''
+                            }
+
 
                             <InputGroups
                                 name="sku"
                                 label="SKU"
                                 placeholder="SKU"
-                                onChange={handleChangeField}
+                                onChange={handleChangeVariant}
                                 required
                                 autoFocus
                             />
@@ -655,7 +923,7 @@ export default function ProductDetail() {
                                 label="Price"
                                 type="number"
                                 placeholder="Price"
-                                onChange={handleChangeField}
+                                onChange={handleChangeVariant}
                                 required
                                 autoFocus
                             />
@@ -665,7 +933,7 @@ export default function ProductDetail() {
                                 label="Stock"
                                 type="number"
                                 placeholder="Stock"
-                                onChange={handleChangeField}
+                                onChange={handleChangeVariant}
                                 required
                                 autoFocus
                             />
@@ -676,7 +944,7 @@ export default function ProductDetail() {
                                 label="Weight"
                                 type="number"
                                 placeholder="Weight"
-                                onChange={handleChangeField}
+                                onChange={handleChangeVariant}
                                 required
                                 autoFocus
                             />
@@ -741,21 +1009,20 @@ export default function ProductDetail() {
                         <form autoComplete="off" onSubmit={handleSubmitEditVariant}>
                             <InputGroups
                                 name="attribute1"
-                                label="Variant 1"
+                                label={`Variant ${dataDetail.variant1}`}
                                 defaultValue={dataState.attribute1}
                                 placeholder="Variant 1"
-                                onChange={handleChangeField}
+                                onChange={handleChangeVariant}
                                 autoFocus
                             />
-
                             {
                                 dataState.attribute2 !== null ?
                                     <InputGroups
                                         name="attribute2"
-                                        label="Variant 2"
+                                        label={`Variant ${dataDetail.variant2}`}
                                         defaultValue={dataState.attribute2}
                                         placeholder="Variant 2"
-                                        onChange={handleChangeField}
+                                        onChange={handleChangeVariant}
                                         autoFocus
                                     />
                                     :
@@ -768,7 +1035,7 @@ export default function ProductDetail() {
                                 label="SKU"
                                 defaultValue={dataState.sku}
                                 placeholder="SKU"
-                                onChange={handleChangeField}
+                                onChange={handleChangeVariant}
                                 required
                                 autoFocus
                             />
@@ -779,7 +1046,7 @@ export default function ProductDetail() {
                                 type="number"
                                 defaultValue={dataState.price}
                                 placeholder="Price"
-                                onChange={handleChangeField}
+                                onChange={handleChangeVariant}
                                 required
                                 autoFocus
                             />
@@ -790,7 +1057,7 @@ export default function ProductDetail() {
                                 type="number"
                                 defaultValue={dataState.stock}
                                 placeholder="Stock"
-                                onChange={handleChangeField}
+                                onChange={handleChangeVariant}
                                 required
                                 autoFocus
                             />
@@ -802,14 +1069,14 @@ export default function ProductDetail() {
                                 type="number"
                                 defaultValue={dataState.weight}
                                 placeholder="Weight"
-                                onChange={handleChangeField}
+                                onChange={handleChangeVariant}
                                 required
                                 autoFocus
                             />
 
                             <InputGroups
                                 name="file"
-                                label="Photos"
+                                label="Change Photos"
                                 type="file"
                                 defaultValue={dataState.file}
                                 placeholder="File"

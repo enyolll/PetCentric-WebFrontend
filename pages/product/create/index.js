@@ -439,33 +439,33 @@ export default function AddProduct() {
                                     Product Photo
                                 </h6>
                                 <div className="grid grid-cols-6 gap-5 border border-solid rounded-md p-3 mt-2">
-                                    {
-                                        imageList.map((e, indexImgProduct) => {
-                                            return <div>
-                                                {
-                                                    imageProduct[indexImgProduct] !== undefined ? <label
-                                                            htmlFor={`group_images[${indexImgProduct}][file]`}> <img  src={imageProduct[indexImgProduct] !== undefined ? imageProduct[indexImgProduct].objectUrl : ''} className="shadow w-full object-cover rounded h-30 border-none"/> </label>
-                                                        : <label
-                                                            htmlFor={`group_images[${indexImgProduct}][file]`}>
-                                                            <div
-                                                                className="box-content border-dashed border-2 w-full border-sky-500 rounded h-30 grid place-items-center">
-                                                                <div className="fa fa-image"></div>
-                                                                {indexImgProduct + 1 === 1 ? 'Main Photos' : `Photos ${indexImgProduct+1}`}
-                                                            </div>
-                                                        </label>
-                                                }
+                                {
+                                    imageList.map((e, indexImgProduct) => {
+                                        return <div>
+                                            {
+                                                imageProduct[indexImgProduct] !== undefined ? <label
+                                                        htmlFor={`group_images[${indexImgProduct}][file]`}> <img  src={imageProduct[indexImgProduct] !== undefined ? imageProduct[indexImgProduct].objectUrl : ''} className="shadow w-full object-cover rounded h-30 border-none"/> </label>
+                                                    : <label
+                                                        htmlFor={`group_images[${indexImgProduct}][file]`}>
+                                                        <div
+                                                            className="box-content border-dashed border-2 w-full border-sky-500 rounded h-30 grid place-items-center">
+                                                            <div className="fa fa-image"></div>
+                                                            {indexImgProduct + 1 === 1 ? 'Main Photos' : `Photos ${indexImgProduct+1}`}
+                                                        </div>
+                                                    </label>
+                                            }
 
-                                                <input id={`group_images[${indexImgProduct}][file]`} type="file" name={`${indexImgProduct}`} hidden onChange={handleChangeImageProduct} />
+                                            <input id={`group_images[${indexImgProduct}][file]`} type="file" name={`${indexImgProduct}`} hidden onChange={handleChangeImageProduct} />
 
-                                                <div className="flex justify-center">
-                                                    <div>
-                                                        <p className="mt-1">{ imageProduct[indexImgProduct] !== undefined &&  indexImgProduct + 1 === 1 ? 'Main Photos' : '' }</p>
-                                                    </div>
+                                            <div className="flex justify-center">
+                                                <div>
+                                                    <p className="mt-1">{ imageProduct[indexImgProduct] !== undefined &&  indexImgProduct + 1 === 1 ? 'Main Photos' : '' }</p>
                                                 </div>
                                             </div>
-                                        })
-                                    }
-                                </div>
+                                        </div>
+                                    })
+                                }
+                            </div>
                             </div>
                             <div className="p-4 pb-6 bg-white shadow-md rounded mt-6">
                                 <h6 className="text-xl font-normal leading-normal mt-0 mb-2 text-blueGray-800">
