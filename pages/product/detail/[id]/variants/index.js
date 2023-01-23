@@ -211,8 +211,8 @@ export default function ProductDetail() {
         })
     }
 
-    const openEditVariantModal = (variant) => {
-        console.log('openEditVariantModal', variant)
+
+    const openEditVariantModal = (index, variant) => {
         setDataState({
             id: variant.id,
             attribute1: variant.attribute1,
@@ -226,6 +226,71 @@ export default function ProductDetail() {
         })
         setModalEditVariantIsOpen(true)
     }
+
+    const handleSubmitEditVariant = async e => {
+        e.preventDefault()
+
+        const index = variants.findIndex(variant => variant.id === dataState.id);
+
+        const newData = [...variants]
+        newData[index] = dataState
+
+        setVariants(newData)
+        setDataState('')
+        setModalEditVariantIsOpen(false)
+    }
+
+    const handleSubmitCreateVariant = async e => {
+        e.preventDefault()
+
+        setVariants([...variants, dataState])
+        setModalCreateVariantIsOpen(false)
+
+        // setIsLoading(true)
+        // setError('')
+        //
+        // const formData = new FormData();
+        // formData.append("attribute1", dataState.attribute1)
+        // formData.append("attribute2", dataState.attribute2 === '' ? '' : dataState.attribute2)
+        // formData.append("sku", dataState.sku)
+        // formData.append("price", dataState.price)
+        // formData.append("stock", dataState.stock)
+        // formData.append("weight", dataState.weight)
+        // formData.append("is_default", dataState.is_default)
+        // formData.append("is_active", dataState.is_active)
+        // formData.append("file", dataState?.file ?? '')
+        //
+        // const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/product/${idProduct}/variant`, {
+        //     method: 'POST',
+        //     body: formData,
+        //     headers: HEADER
+        // })
+        //     .then(res => res.json())
+        //     .then(res => {
+        //         if (res.code === 200) {
+        //             fetchDetailProducts()
+        //             setModalCreateVariantIsOpen(false)
+        //             swal("Poof! Your data has been created!", {
+        //                 icon: "success",
+        //             });
+        //         } else {
+        //             document?.querySelector('div[type=modal]')?.scrollIntoView({behavior: "smooth"})// window.scroll(0,0)
+        //             setError(res.msg)
+        //             if (res.code === 401) {
+        //                 router.push('/auth/login')
+        //             }
+        //         }
+        //     })
+        //     .finally(() => {
+        //         setIsLoading(false)
+        //     })
+    }
+
+    const handleDeleteVariant = async (idVariant) => {
+        const newVariants = variants.filter(variant => variant.id !== idVariant);
+        setVariants(newVariants);
+    }
+
 
     const handleKeyDownOne = event => {
         if (!inputValueOne) return
@@ -330,52 +395,6 @@ export default function ProductDetail() {
             })
     }
 
-    const handleSubmitCreateVariant = async e => {
-        e.preventDefault()
-
-        setVariants([...variants, dataState])
-        setModalCreateVariantIsOpen(false)
-
-        // setIsLoading(true)
-        // setError('')
-        //
-        // const formData = new FormData();
-        // formData.append("attribute1", dataState.attribute1)
-        // formData.append("attribute2", dataState.attribute2 === '' ? '' : dataState.attribute2)
-        // formData.append("sku", dataState.sku)
-        // formData.append("price", dataState.price)
-        // formData.append("stock", dataState.stock)
-        // formData.append("weight", dataState.weight)
-        // formData.append("is_default", dataState.is_default)
-        // formData.append("is_active", dataState.is_active)
-        // formData.append("file", dataState?.file ?? '')
-        //
-        // const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/product/${idProduct}/variant`, {
-        //     method: 'POST',
-        //     body: formData,
-        //     headers: HEADER
-        // })
-        //     .then(res => res.json())
-        //     .then(res => {
-        //         if (res.code === 200) {
-        //             fetchDetailProducts()
-        //             setModalCreateVariantIsOpen(false)
-        //             swal("Poof! Your data has been created!", {
-        //                 icon: "success",
-        //             });
-        //         } else {
-        //             document?.querySelector('div[type=modal]')?.scrollIntoView({behavior: "smooth"})// window.scroll(0,0)
-        //             setError(res.msg)
-        //             if (res.code === 401) {
-        //                 router.push('/auth/login')
-        //             }
-        //         }
-        //     })
-        //     .finally(() => {
-        //         setIsLoading(false)
-        //     })
-    }
-
     const changeStatus = (status) => {
         setDataDetail({
                 ...dataDetail,
@@ -427,57 +446,6 @@ export default function ProductDetail() {
             .finally(() => {
                 setIsLoading(false)
             })
-    }
-
-    const handleSubmitEditVariant = async e => {
-        e.preventDefault()
-
-        // setIsLoading(true)
-        // setError('')
-        //
-        // const formData = new FormData();
-        // formData.append("_method", 'PUT')
-        // formData.append("attribute1", dataState.attribute1)
-        // formData.append("attribute2", dataState.attribute2 === '' ? '' : dataState.attribute2)
-        // formData.append("sku", dataState.sku)
-        // formData.append("price", dataState.price)
-        // formData.append("stock", dataState.stock)
-        // formData.append("weight", dataState.weight)
-        // formData.append("is_default", dataState.is_default)
-        // formData.append("is_active", dataState.is_active)
-        // if (dataState.file !== null) {
-        //     formData.append("file", dataState.file)
-        // }
-        //
-        // const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/product/${idProduct}/variant/${dataState.id}`, {
-        //     method: 'POST',
-        //     body: formData,
-        //     headers: HEADER
-        // })
-        //     .then(res => res.json())
-        //     .then(res => {
-        //         if (res.code === 200) {
-        //             fetchDetailProducts()
-        //             setModalEditVariantIsOpen(false)
-        //             swal("Poof! Your data has been update!", {
-        //                 icon: "success",
-        //             });
-        //         } else {
-        //             document?.querySelector('div[type=modal]')?.scrollIntoView({behavior: "smooth"})// window.scroll(0,0)
-        //             setError(res.msg)
-        //             if (res.code === 401) {
-        //                 router.push('/auth/login')
-        //             }
-        //         }
-        //     })
-        //     .finally(() => {
-        //         setIsLoading(false)
-        //     })
-    }
-
-    const handleDeleteVariant = async (idVariant) => {
-        const newVariants = variants.filter(variant => variant.id !== idVariant);
-        setVariants(newVariants);
     }
 
     const handleDeleteGallery = async (idGallery) => {
@@ -864,14 +832,84 @@ export default function ProductDetail() {
                             <div className="relative w-full">
 
                                 <hr/>
-                                <Table
-                                    columns={tableVariants}
-                                    rows={variants}
-                                    customClass={'pt-5'}
-                                    setRows={setVariants}
-                                    onDeleteCallback={(itemId) => handleVariantDeleteConfirmation(itemId)}
-                                    onEditCallback={(item) => openEditVariantModal(item)}
-                                />
+                                <div className=" relative rounded-xl overflow-auto p-5">
+                                    <div className="shadow-sm overflow-hidden my-8">
+                                        <table className="border-collapse table-auto w-full text-sm ">
+                                            <thead className="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+                                            <tr className="text-left">
+                                                <th style={{ width: "5%" }}>No</th>
+                                                <th style={{ width: "15%" }}>Image</th>
+                                                <th style={{ width: "15%" }}>{variants1}</th>
+                                                <th style={{ width: "15%" }}>{variants2 === null ? '' : variants2 }</th>
+                                                <th style={{ width: "10%" }}>SKU</th>
+                                                <th style={{ width: "10%" }}>Stock</th>
+                                                <th style={{ width: "20%" }}>Price</th>
+                                                <th style={{ width: "20%" }}>Action</th>
+                                            </tr>
+                                            </thead>
+                                            <tbody>
+                                            {variants.map((valProducts, index) => {
+                                                return (
+                                                    <tr>
+                                                        <td className="py-4">{index + 1}</td>
+                                                        <td className="py-2">
+                                                            <img
+                                                                className="shadow object-cover rounded border-none h-10"
+                                                                src={valProducts.product_gallery?.image_url}
+                                                            />
+                                                        </td>
+                                                        <td className="py-4">
+                                                            <td>{valProducts.attribute1}</td>
+                                                        </td>
+                                                        <td className="py-4">
+                                                            <td>{valProducts.attribute2}</td>
+                                                        </td>
+                                                        <td className="py-4">
+                                                            <td>{valProducts.sku}</td>
+                                                        </td>
+                                                        <td className="py-4">
+                                                            <td>{valProducts.stock}</td>
+                                                        </td>
+                                                        <td className="py-4">
+                                                            <td>
+                                                                Rp.{" "}
+                                                                {valProducts.price.toLocaleString("id-ID")}
+                                                            </td>
+                                                        </td>
+                                                        <td className="py-4">
+                                                            <td>
+                                                                <div className="flex">
+                                                                    <button
+                                                                        onClick={e => handleVariantDeleteConfirmation(valProducts.id)}
+                                                                        className={`text-sm uppercase px-2 py-1 rounded shadow  mr-3 my-auto `}
+                                                                    >
+                                                                        <i className="fas fa-trash"></i>
+                                                                    </button>
+                                                                    <button
+                                                                        onClick={e => openEditVariantModal(index, valProducts)}
+                                                                        className={`text-sm uppercase px-2 py-1 rounded shadow  mr-3 my-auto `}
+                                                                    >
+                                                                        <i className="fas fa-edit"></i>
+                                                                    </button>
+                                                                </div>
+                                                            </td>
+                                                        </td>
+                                                    </tr>
+                                                );
+                                            })}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+
+                                {/*<Table*/}
+                                {/*    columns={tableVariants}*/}
+                                {/*    rows={variants}*/}
+                                {/*    customClass={'pt-5'}*/}
+                                {/*    setRows={setVariants}*/}
+                                {/*    onDeleteCallback={(itemId) => handleVariantDeleteConfirmation(itemId)}*/}
+                                {/*    onEditCallback={(item) => openEditVariantModal(item)}*/}
+                                {/*/>*/}
                             </div>
                         </div>
                         <div className="grid grid-cols-2 gap-4">
