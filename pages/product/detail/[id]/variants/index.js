@@ -11,6 +11,7 @@ import RegularModal from "components/Modal/RegularModal";
 import InputGroups from "components/Input/InputGroup";
 import SelectGroup from "components/Input/SelectGroup";
 import TextareaGroup from "../../../../../components/Input/TextareaGroup";
+import CreatableSelect from "react-select/creatable";
 
 
 const HEADER = {
@@ -37,6 +38,15 @@ const variantData = [
     {label: "Size", value: "size"}
 ]
 
+const components = {
+    DropdownIndicator: null
+}
+
+const createOption = label => ({
+    label,
+    value: label
+})
+
 const checkPermission = (userContext, permissionName) => {
     return (userContext?.roles[0]?.name === 'Super Admin' || userContext?.permissions.map(item => item.name).includes(permissionName))
 }
@@ -62,6 +72,13 @@ export default function ProductDetail() {
 
     const [partnerData, setPartnerData] = useState([]);
     const [categoryData, setCategoryData] = useState([]);
+
+    const [selectedValueVariantOne, setValueVariantOne] = useState([])
+    const [inputValueOne, setinputValueOne] = useState("")
+
+    const [selectedValueVariantTwo, setValueVariantTwo] = useState([])
+    const [inputValueTwo, setinputValueTwo] = useState("")
+
 
     const [error, setError] = useState('')
     const [message, setMessage] = useState('')
@@ -173,6 +190,8 @@ export default function ProductDetail() {
                 setKeyVariant1(res.data.variants?.variant1)
                 setKeyVariant2(res.data.variants?.variant2)
                 setImageGallery(addedIndexGallery)
+                setValueVariantOne({label: res.data.variants.variant1, value: res.data.variants.variant1})
+                setValueVariantTwo({label: res.data.variants.variant2, value: res.data.variants.variant2})
 
             })
             .catch(err => console.error(err))
@@ -206,6 +225,36 @@ export default function ProductDetail() {
             is_active: variant.is_active,
         })
         setModalEditVariantIsOpen(true)
+    }
+
+    const handleKeyDownOne = event => {
+        if (!inputValueOne) return
+        switch (event.key) {
+            case "Enter":
+            case "Tab":
+                setValueVariantOne(prev => createOption(inputValueOne))
+                setDataDetail({
+                    ...dataDetail,
+                    variant1: inputValueOne,
+                })
+                setinputValueOne("")
+                event.preventDefault()
+        }
+    }
+
+    const handleKeyDownTwo = event => {
+        if (!inputValueTwo) return
+        switch (event.key) {
+            case "Enter":
+            case "Tab":
+                setValueVariantTwo(prev => createOption(inputValueTwo))
+                setDataDetail({
+                    ...dataDetail,
+                    variant2: inputValueTwo,
+                })
+                setinputValueTwo("")
+                event.preventDefault()
+        }
     }
 
     const handleSubmitCreateGallery = async e => {
@@ -284,44 +333,47 @@ export default function ProductDetail() {
     const handleSubmitCreateVariant = async e => {
         e.preventDefault()
 
-        setIsLoading(true)
-        setError('')
+        setVariants([...variants, dataState])
+        setModalCreateVariantIsOpen(false)
 
-        const formData = new FormData();
-        formData.append("attribute1", dataState.attribute1)
-        formData.append("attribute2", dataState.attribute2 === '' ? '' : dataState.attribute2)
-        formData.append("sku", dataState.sku)
-        formData.append("price", dataState.price)
-        formData.append("stock", dataState.stock)
-        formData.append("weight", dataState.weight)
-        formData.append("is_default", dataState.is_default)
-        formData.append("is_active", dataState.is_active)
-        formData.append("file", dataState?.file ?? '')
-
-        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/product/${idProduct}/variant`, {
-            method: 'POST',
-            body: formData,
-            headers: HEADER
-        })
-            .then(res => res.json())
-            .then(res => {
-                if (res.code === 200) {
-                    fetchDetailProducts()
-                    setModalCreateVariantIsOpen(false)
-                    swal("Poof! Your data has been created!", {
-                        icon: "success",
-                    });
-                } else {
-                    document?.querySelector('div[type=modal]')?.scrollIntoView({behavior: "smooth"})// window.scroll(0,0)
-                    setError(res.msg)
-                    if (res.code === 401) {
-                        router.push('/auth/login')
-                    }
-                }
-            })
-            .finally(() => {
-                setIsLoading(false)
-            })
+        // setIsLoading(true)
+        // setError('')
+        //
+        // const formData = new FormData();
+        // formData.append("attribute1", dataState.attribute1)
+        // formData.append("attribute2", dataState.attribute2 === '' ? '' : dataState.attribute2)
+        // formData.append("sku", dataState.sku)
+        // formData.append("price", dataState.price)
+        // formData.append("stock", dataState.stock)
+        // formData.append("weight", dataState.weight)
+        // formData.append("is_default", dataState.is_default)
+        // formData.append("is_active", dataState.is_active)
+        // formData.append("file", dataState?.file ?? '')
+        //
+        // const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/product/${idProduct}/variant`, {
+        //     method: 'POST',
+        //     body: formData,
+        //     headers: HEADER
+        // })
+        //     .then(res => res.json())
+        //     .then(res => {
+        //         if (res.code === 200) {
+        //             fetchDetailProducts()
+        //             setModalCreateVariantIsOpen(false)
+        //             swal("Poof! Your data has been created!", {
+        //                 icon: "success",
+        //             });
+        //         } else {
+        //             document?.querySelector('div[type=modal]')?.scrollIntoView({behavior: "smooth"})// window.scroll(0,0)
+        //             setError(res.msg)
+        //             if (res.code === 401) {
+        //                 router.push('/auth/login')
+        //             }
+        //         }
+        //     })
+        //     .finally(() => {
+        //         setIsLoading(false)
+        //     })
     }
 
     const changeStatus = (status) => {
@@ -344,8 +396,8 @@ export default function ProductDetail() {
         formData.append("description", dataDetail.description)
         formData.append("product_category_id", dataDetail.category_id)
         formData.append("partner_id", dataDetail.partner_id);
-        formData.append(`variants[0]`, dataDetail.variant1)
-        formData.append(`variants[1]`, dataDetail.variant2)
+        formData.append(`variants[0]`, selectedValueVariantOne.value === null ? '' : selectedValueVariantOne.value)
+        formData.append(`variants[1]`, selectedValueVariantTwo.value === null ? '' : selectedValueVariantTwo.value)
         formData.append("detail[0][key]", 'Condition')
         formData.append("detail[1][key]", 'Minimum Order')
         formData.append("detail[0][value]", dataDetail.condition)
@@ -380,72 +432,52 @@ export default function ProductDetail() {
     const handleSubmitEditVariant = async e => {
         e.preventDefault()
 
-        setIsLoading(true)
-        setError('')
-
-        const formData = new FormData();
-        formData.append("_method", 'PUT')
-        formData.append("attribute1", dataState.attribute1)
-        formData.append("attribute2", dataState.attribute2 === '' ? '' : dataState.attribute2)
-        formData.append("sku", dataState.sku)
-        formData.append("price", dataState.price)
-        formData.append("stock", dataState.stock)
-        formData.append("weight", dataState.weight)
-        formData.append("is_default", dataState.is_default)
-        formData.append("is_active", dataState.is_active)
-        if (dataState.file !== null) {
-            formData.append("file", dataState.file)
-        }
-
-        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/product/${idProduct}/variant/${dataState.id}`, {
-            method: 'POST',
-            body: formData,
-            headers: HEADER
-        })
-            .then(res => res.json())
-            .then(res => {
-                if (res.code === 200) {
-                    fetchDetailProducts()
-                    setModalEditVariantIsOpen(false)
-                    swal("Poof! Your data has been update!", {
-                        icon: "success",
-                    });
-                } else {
-                    document?.querySelector('div[type=modal]')?.scrollIntoView({behavior: "smooth"})// window.scroll(0,0)
-                    setError(res.msg)
-                    if (res.code === 401) {
-                        router.push('/auth/login')
-                    }
-                }
-            })
-            .finally(() => {
-                setIsLoading(false)
-            })
+        // setIsLoading(true)
+        // setError('')
+        //
+        // const formData = new FormData();
+        // formData.append("_method", 'PUT')
+        // formData.append("attribute1", dataState.attribute1)
+        // formData.append("attribute2", dataState.attribute2 === '' ? '' : dataState.attribute2)
+        // formData.append("sku", dataState.sku)
+        // formData.append("price", dataState.price)
+        // formData.append("stock", dataState.stock)
+        // formData.append("weight", dataState.weight)
+        // formData.append("is_default", dataState.is_default)
+        // formData.append("is_active", dataState.is_active)
+        // if (dataState.file !== null) {
+        //     formData.append("file", dataState.file)
+        // }
+        //
+        // const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/product/${idProduct}/variant/${dataState.id}`, {
+        //     method: 'POST',
+        //     body: formData,
+        //     headers: HEADER
+        // })
+        //     .then(res => res.json())
+        //     .then(res => {
+        //         if (res.code === 200) {
+        //             fetchDetailProducts()
+        //             setModalEditVariantIsOpen(false)
+        //             swal("Poof! Your data has been update!", {
+        //                 icon: "success",
+        //             });
+        //         } else {
+        //             document?.querySelector('div[type=modal]')?.scrollIntoView({behavior: "smooth"})// window.scroll(0,0)
+        //             setError(res.msg)
+        //             if (res.code === 401) {
+        //                 router.push('/auth/login')
+        //             }
+        //         }
+        //     })
+        //     .finally(() => {
+        //         setIsLoading(false)
+        //     })
     }
 
     const handleDeleteVariant = async (idVariant) => {
-        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/product/${idProduct}/variant/${idVariant}`, {
-            method: 'DELETE',
-            headers: HEADER
-        })
-            .then(res => {
-                if (res.status !== 200)
-                    throw Error
-                return res.json()
-            })
-            .then(res => {
-                if (res.code === 200) {
-                    fetchDetailProducts()
-                } else {
-                    setError(res.msg)
-                    if (res.code === 401) {
-                        router.push('/auth/login')
-                    }
-                }
-            })
-            .finally(() => {
-                setIsLoading(false)
-            })
+        const newVariants = variants.filter(variant => variant.id !== idVariant);
+        setVariants(newVariants);
     }
 
     const handleDeleteGallery = async (idGallery) => {
@@ -727,36 +759,59 @@ export default function ProductDetail() {
                                                     onChange={handleChange}
                                                 />
 
+
+
                                                 <div className="grid grid-cols-2 gap-6">
-                                                    <SelectGroup
-                                                        label="Type Variant 1 *"
-                                                        name="variant1"
-                                                        defaultValue={variantData.find(variant => variant.value === dataDetail?.variant1)}
-                                                        options={variantData}
-                                                        onChange={option => {
-                                                            setDataDetail({
-                                                                ...dataDetail,
-                                                                variant1: option.value
-                                                            })
-                                                        }}
-                                                        required
-                                                    />
+                                                    <div>
+                                                        <label className="block text-sm font-medium text-gray-700 mb-1">
+                                                            Key Variant 1
+                                                        </label>
+                                                        <CreatableSelect
+                                                            className="mb-3"
+                                                            components={components}
+                                                            inputValue={inputValueOne}
+                                                            isClearable
+                                                            menuIsOpen={false}
+                                                            onChange={newValue => setValueVariantOne(newValue)}
+                                                            onInputChange={newValue => setinputValueOne(newValue)}
+                                                            onKeyDown={handleKeyDownOne}
+                                                            placeholder="Type variant and press enter..."
+                                                            value={selectedValueVariantOne}
+                                                        />
+                                                    </div>
+                                                    {/*<SelectGroup*/}
+                                                    {/*    label="Type Variant 1 *"*/}
+                                                    {/*    name="variant1"*/}
+                                                    {/*    defaultValue={variantData.find(variant => variant.value === dataDetail?.variant1)}*/}
+                                                    {/*    options={variantData}*/}
+                                                    {/*    onChange={option => {*/}
+                                                    {/*        setDataDetail({*/}
+                                                    {/*            ...dataDetail,*/}
+                                                    {/*            variant1: option.value*/}
+                                                    {/*        })*/}
+                                                    {/*    }}*/}
+                                                    {/*    required*/}
+                                                    {/*/>*/}
 
                                                     {
                                                         dataDetail.variant2 ?
-                                                            <SelectGroup
-                                                                label="Type Variant 1 *"
-                                                                name="variant1"
-                                                                defaultValue={variantData.find(variant => variant.value === dataDetail?.variant2)}
-                                                                options={variantData}
-                                                                onChange={option => {
-                                                                    setDataDetail({
-                                                                        ...dataDetail,
-                                                                        variant2: option.value
-                                                                    })
-                                                                }}
-                                                                required
-                                                            />
+                                                            <div>
+                                                                <label className="block text-sm font-medium text-gray-700 mb-1">
+                                                                    Key Variant 2
+                                                                </label>
+                                                                <CreatableSelect
+                                                                    className="mb-3"
+                                                                    components={components}
+                                                                    inputValue={inputValueTwo}
+                                                                    isClearable
+                                                                    menuIsOpen={false}
+                                                                    onChange={newValue => setValueVariantTwo(newValue)}
+                                                                    onInputChange={newValue => setinputValueTwo(newValue)}
+                                                                    onKeyDown={handleKeyDownTwo}
+                                                                    placeholder="Type variant and press enter..."
+                                                                    value={selectedValueVariantTwo}
+                                                                />
+                                                            </div>
                                                             : ''
 
                                                     }
