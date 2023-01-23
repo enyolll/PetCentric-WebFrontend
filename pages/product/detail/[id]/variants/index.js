@@ -90,20 +90,6 @@ export default function ProductDetail() {
         fetchDetailProducts()
     }, [])
 
-    const tableVariants = [
-        {name: 'no', text: 'No.'},
-        {name: `product_gallery?.image_url`, text: 'Image', render: item => Images(item.product_gallery?.image_url)},
-        {name: 'attribute1', text: variants1},
-        {name: `attribute2`, text: variants2 ? variants2 : ''},
-        {name: 'sku', text: 'SKU'},
-        {name: 'price', text: 'Price'},
-        {name: 'stock', text: 'Stock'},
-        {name: 'weight', text: 'Weight'},
-        {name: 'is_default', text: 'Is Main', render: item => IsDefault(item)},
-        {name: 'is_active', text: 'Is Active', render: item => Status(item)},
-        {name: 'created_at', text: 'Created At', render: item => FormatDateYMD(item.created_at)},
-    ]
-
     const fetchPartners = async () => {
         setIsLoading(true)
         const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/partner`, {
@@ -169,6 +155,7 @@ export default function ProductDetail() {
                 const addedIndexVariants = res.data.product_variants.map((item, index) => ({
                     ...item,
                     no: index + 1,
+                    imageUrl: item?.product_gallery?.image_url
                 }))
                 const addedIndexGallery = res.data.product_galleries.map((item, index) => ({
                     ...item,
@@ -213,6 +200,7 @@ export default function ProductDetail() {
 
 
     const openEditVariantModal = (index, variant) => {
+        console.log(variant)
         setDataState({
             id: variant.id,
             attribute1: variant.attribute1,
@@ -245,52 +233,12 @@ export default function ProductDetail() {
 
         setVariants([...variants, dataState])
         setModalCreateVariantIsOpen(false)
-
-        // setIsLoading(true)
-        // setError('')
-        //
-        // const formData = new FormData();
-        // formData.append("attribute1", dataState.attribute1)
-        // formData.append("attribute2", dataState.attribute2 === '' ? '' : dataState.attribute2)
-        // formData.append("sku", dataState.sku)
-        // formData.append("price", dataState.price)
-        // formData.append("stock", dataState.stock)
-        // formData.append("weight", dataState.weight)
-        // formData.append("is_default", dataState.is_default)
-        // formData.append("is_active", dataState.is_active)
-        // formData.append("file", dataState?.file ?? '')
-        //
-        // const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/product/${idProduct}/variant`, {
-        //     method: 'POST',
-        //     body: formData,
-        //     headers: HEADER
-        // })
-        //     .then(res => res.json())
-        //     .then(res => {
-        //         if (res.code === 200) {
-        //             fetchDetailProducts()
-        //             setModalCreateVariantIsOpen(false)
-        //             swal("Poof! Your data has been created!", {
-        //                 icon: "success",
-        //             });
-        //         } else {
-        //             document?.querySelector('div[type=modal]')?.scrollIntoView({behavior: "smooth"})// window.scroll(0,0)
-        //             setError(res.msg)
-        //             if (res.code === 401) {
-        //                 router.push('/auth/login')
-        //             }
-        //         }
-        //     })
-        //     .finally(() => {
-        //         setIsLoading(false)
-        //     })
     }
 
     const handleDeleteVariant = async (idVariant) => {
         const newVariants = variants.filter(variant => variant.id !== idVariant);
         setVariants(newVariants);
     }
-
 
     const handleKeyDownOne = event => {
         if (!inputValueOne) return
@@ -423,6 +371,19 @@ export default function ProductDetail() {
         formData.append("detail[1][value]", dataDetail.minimum)
         formData.append("status", dataDetail.status)
 
+        // Update variant
+        variants.map((item, index) => {
+            formData.append(`group_variants[${index}][id]`, item.id)
+            formData.append(`group_variants[${index}][attribute1]`, item.attribute1)
+            formData.append(`group_variants[${index}][attribute2]`, item.attribute2 === null ? '' : item.attribute2)
+            formData.append(`group_variants[${index}][sku]`, item.sku)
+            formData.append(`group_variants[${index}][price]`, item.price)
+            formData.append(`group_variants[${index}][stock]`, item.stock)
+            formData.append(`group_variants[${index}][is_default]`, item.is_default)
+            formData.append(`group_variants[${index}][is_active]`, item.is_active)
+            formData.append(`group_variants[${index}][file]`, item.file)
+        })
+
         const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/product/${dataDetail.id}`, {
             method: 'POST',
             body: formData,
@@ -476,7 +437,6 @@ export default function ProductDetail() {
                 setIsLoading(false)
             })
     }
-
 
     const handleVariantDeleteConfirmation = (idVariant) => {
         swal({
@@ -855,7 +815,7 @@ export default function ProductDetail() {
                                                         <td className="py-2">
                                                             <img
                                                                 className="shadow object-cover rounded border-none h-10"
-                                                                src={valProducts.product_gallery?.image_url}
+                                                                src={valProducts.imageUrl}
                                                             />
                                                         </td>
                                                         <td className="py-4">
@@ -901,15 +861,6 @@ export default function ProductDetail() {
                                         </table>
                                     </div>
                                 </div>
-
-                                {/*<Table*/}
-                                {/*    columns={tableVariants}*/}
-                                {/*    rows={variants}*/}
-                                {/*    customClass={'pt-5'}*/}
-                                {/*    setRows={setVariants}*/}
-                                {/*    onDeleteCallback={(itemId) => handleVariantDeleteConfirmation(itemId)}*/}
-                                {/*    onEditCallback={(item) => openEditVariantModal(item)}*/}
-                                {/*/>*/}
                             </div>
                         </div>
                         <div className="grid grid-cols-2 gap-4">
@@ -1050,7 +1001,8 @@ export default function ProductDetail() {
                                 onChange={(e) => {
                                     setDataState({
                                         ...dataState,
-                                        file: e.target.files[0]
+                                        file: e.target.files[0],
+                                        imageUrl: window.URL.createObjectURL(e.target.files[0])
                                     })
                                 }}
                                 autoFocus
@@ -1171,12 +1123,13 @@ export default function ProductDetail() {
                                 name="file"
                                 label="Change Photos"
                                 type="file"
-                                defaultValue={dataState.file}
+                                defaultValue={dataState.imageUrl}
                                 placeholder="File"
                                 onChange={(e) => {
                                     setDataState({
                                         ...dataState,
-                                        file: e.target.files[0]
+                                        file: e.target.files[0],
+                                        imageUrl: window.URL.createObjectURL(e.target.files[0])
                                     })
                                 }}
                                 autoFocus
