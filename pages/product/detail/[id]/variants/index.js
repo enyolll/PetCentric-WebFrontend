@@ -934,7 +934,7 @@ export default function ProductDetail({
                         </form>
                     </RegularModal>
 
-                    {/* create variant modal */}
+                    {/*modal create variant */}
                     <RegularModal
                         isOpen={modalCreateVariantIsOpen}
                         setIsOpen={setModalCreateVariantIsOpen}
