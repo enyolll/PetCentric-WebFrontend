@@ -11,6 +11,7 @@ import RegularModal from "components/Modal/RegularModal";
 import InputGroups from "components/Input/InputGroup";
 import SelectGroup from "components/Input/SelectGroup";
 import TextareaGroup from "../../../../../components/Input/TextareaGroup";
+import CreatableSelect from "react-select/creatable";
 
 
 const HEADER = {
@@ -37,11 +38,52 @@ const variantData = [
     {label: "Size", value: "size"}
 ]
 
+const components = {
+    DropdownIndicator: null
+}
+
+const createOption = label => ({
+    label,
+    value: label
+})
+
 const checkPermission = (userContext, permissionName) => {
     return (userContext?.roles[0]?.name === 'Super Admin' || userContext?.permissions.map(item => item.name).includes(permissionName))
 }
 
-export default function ProductDetail() {
+export async function getServerSideProps(ctx) {
+    const cookies = nookies.get(ctx)
+
+    const resVariant = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/variant`, {
+        method: 'GET',
+        headers: {
+            accept: 'application/json',
+            authorization: 'Bearer ' + cookies.token,
+        },
+
+    })
+        .then(res => {
+            console.log(res.status)
+            return res.json()
+        })
+        .catch(err => console.error(err))
+
+    const variantsOption = resVariant.data.map(variant => ({
+        label: variant.title,
+        value: variant.title
+    }))
+
+    return {
+        props: {
+            variantsOptions: variantsOption,
+        },
+    }
+}
+
+export default function ProductDetail({
+                                          variantsOptions,
+                                          ...props
+                                      }) {
     const color = "light"
 
     const user = useContext(UserContext)
@@ -52,6 +94,7 @@ export default function ProductDetail() {
     const [dataDetail, setDataDetail] = useState([])
     const [detailProduct, setDetailProduct] = useState([])
     const [variants, setVariants] = useState([])
+    const [deletedVariant, setDeleteVariant] = useState([])
     const [variants1, setKeyVariant1] = useState('')
     const [variants2, setKeyVariant2] = useState('')
     const [imageGallery, setImageGallery] = useState([])
@@ -63,6 +106,13 @@ export default function ProductDetail() {
     const [partnerData, setPartnerData] = useState([]);
     const [categoryData, setCategoryData] = useState([]);
 
+    const [selectedValueVariantOne, setValueVariantOne] = useState([])
+    const [inputValueOne, setinputValueOne] = useState("")
+
+    const [selectedValueVariantTwo, setValueVariantTwo] = useState([])
+    const [inputValueTwo, setinputValueTwo] = useState("")
+
+
     const [error, setError] = useState('')
     const [message, setMessage] = useState('')
     const [isLoading, setIsLoading] = useState(false)
@@ -73,19 +123,6 @@ export default function ProductDetail() {
         fetchDetailProducts()
     }, [])
 
-    const tableVariants = [
-        {name: 'no', text: 'No.'},
-        {name: `product_gallery?.image_url`, text: 'Image', render: item => Images(item.product_gallery?.image_url)},
-        {name: 'attribute1', text: variants1},
-        {name: `attribute2`, text: variants2 ? variants2 : ''},
-        {name: 'sku', text: 'SKU'},
-        {name: 'price', text: 'Price'},
-        {name: 'stock', text: 'Stock'},
-        {name: 'weight', text: 'Weight'},
-        {name: 'is_default', text: 'Is Main', render: item => IsDefault(item)},
-        {name: 'is_active', text: 'Is Active', render: item => Status(item)},
-        {name: 'created_at', text: 'Created At', render: item => FormatDateYMD(item.created_at)},
-    ]
 
     const fetchPartners = async () => {
         setIsLoading(true)
@@ -152,6 +189,7 @@ export default function ProductDetail() {
                 const addedIndexVariants = res.data.product_variants.map((item, index) => ({
                     ...item,
                     no: index + 1,
+                    imageUrl: item?.product_gallery?.image_url
                 }))
                 const addedIndexGallery = res.data.product_galleries.map((item, index) => ({
                     ...item,
@@ -173,6 +211,8 @@ export default function ProductDetail() {
                 setKeyVariant1(res.data.variants?.variant1)
                 setKeyVariant2(res.data.variants?.variant2)
                 setImageGallery(addedIndexGallery)
+                setValueVariantOne({label: res.data.variants.variant1, value: res.data.variants.variant1})
+                setValueVariantTwo({label: res.data.variants.variant2, value: res.data.variants.variant2})
 
             })
             .catch(err => console.error(err))
@@ -192,8 +232,9 @@ export default function ProductDetail() {
         })
     }
 
-    const openEditVariantModal = (variant) => {
-        console.log('openEditVariantModal', variant)
+
+    const openEditVariantModal = (index, variant) => {
+        console.log(variant)
         setDataState({
             id: variant.id,
             attribute1: variant.attribute1,
@@ -206,6 +247,63 @@ export default function ProductDetail() {
             is_active: variant.is_active,
         })
         setModalEditVariantIsOpen(true)
+    }
+
+    const handleSubmitEditVariant = async e => {
+        e.preventDefault()
+
+        const index = variants.findIndex(variant => variant.id === dataState.id);
+
+        console.log('data state', dataState)
+        const newData = [...variants]
+        newData[index] = {...variants[index], ...dataState}
+
+        setVariants(newData)
+        setDataState('')
+        setModalEditVariantIsOpen(false)
+    }
+
+    const handleSubmitCreateVariant = async e => {
+        e.preventDefault()
+
+        setVariants([...variants, dataState])
+        setModalCreateVariantIsOpen(false)
+    }
+
+    const handleDeleteVariant = async (idVariant) => {
+        const newVariants = variants.filter(variant => variant.id !== idVariant);
+        setDeleteVariant([...deletedVariant, idVariant])
+        setVariants(newVariants);
+    }
+
+    const handleKeyDownOne = event => {
+        if (!inputValueOne) return
+        switch (event.key) {
+            case "Enter":
+            case "Tab":
+                setValueVariantOne(prev => createOption(inputValueOne))
+                setDataDetail({
+                    ...dataDetail,
+                    variant1: inputValueOne,
+                })
+                setinputValueOne("")
+                event.preventDefault()
+        }
+    }
+
+    const handleKeyDownTwo = event => {
+        if (!inputValueTwo) return
+        switch (event.key) {
+            case "Enter":
+            case "Tab":
+                setValueVariantTwo(prev => createOption(inputValueTwo))
+                setDataDetail({
+                    ...dataDetail,
+                    variant2: inputValueTwo,
+                })
+                setinputValueTwo("")
+                event.preventDefault()
+        }
     }
 
     const handleSubmitCreateGallery = async e => {
@@ -281,49 +379,6 @@ export default function ProductDetail() {
             })
     }
 
-    const handleSubmitCreateVariant = async e => {
-        e.preventDefault()
-
-        setIsLoading(true)
-        setError('')
-
-        const formData = new FormData();
-        formData.append("attribute1", dataState.attribute1)
-        formData.append("attribute2", dataState.attribute2 === '' ? '' : dataState.attribute2)
-        formData.append("sku", dataState.sku)
-        formData.append("price", dataState.price)
-        formData.append("stock", dataState.stock)
-        formData.append("weight", dataState.weight)
-        formData.append("is_default", dataState.is_default)
-        formData.append("is_active", dataState.is_active)
-        formData.append("file", dataState?.file ?? '')
-
-        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/product/${idProduct}/variant`, {
-            method: 'POST',
-            body: formData,
-            headers: HEADER
-        })
-            .then(res => res.json())
-            .then(res => {
-                if (res.code === 200) {
-                    fetchDetailProducts()
-                    setModalCreateVariantIsOpen(false)
-                    swal("Poof! Your data has been created!", {
-                        icon: "success",
-                    });
-                } else {
-                    document?.querySelector('div[type=modal]')?.scrollIntoView({behavior: "smooth"})// window.scroll(0,0)
-                    setError(res.msg)
-                    if (res.code === 401) {
-                        router.push('/auth/login')
-                    }
-                }
-            })
-            .finally(() => {
-                setIsLoading(false)
-            })
-    }
-
     const changeStatus = (status) => {
         setDataDetail({
                 ...dataDetail,
@@ -344,13 +399,50 @@ export default function ProductDetail() {
         formData.append("description", dataDetail.description)
         formData.append("product_category_id", dataDetail.category_id)
         formData.append("partner_id", dataDetail.partner_id);
-        formData.append(`variants[0]`, dataDetail.variant1)
-        formData.append(`variants[1]`, dataDetail.variant2)
+        formData.append(`variants[0]`, dataDetail.variant1 ?? '')
+        formData.append(`variants[1]`, dataDetail.variant2 ?? '')
         formData.append("detail[0][key]", 'Condition')
         formData.append("detail[1][key]", 'Minimum Order')
         formData.append("detail[0][value]", dataDetail.condition)
         formData.append("detail[1][value]", dataDetail.minimum)
         formData.append("status", dataDetail.status)
+
+        // Update variant
+        variants.map((item, index) => {
+            if (item.hasOwnProperty('id')) {
+                formData.append(`group_variants[${index}][id]`, item.id ?? '')
+                formData.append(`group_variants[${index}][attribute1]`, item.attribute1 ?? '')
+                formData.append(`group_variants[${index}][attribute2]`, item.attribute2 ?? '')
+                formData.append(`group_variants[${index}][sku]`, item.sku ?? '')
+                formData.append(`group_variants[${index}][price]`, item.price ?? '')
+                formData.append(`group_variants[${index}][stock]`, item.stock ?? '')
+                formData.append(`group_variants[${index}][weight]`, item.weight ?? '')
+                formData.append(`group_variants[${index}][is_default]`, item.is_default ?? '')
+                formData.append(`group_variants[${index}][is_active]`, item.is_active ?? '')
+                if(typeof item.file === 'object') {
+                    formData.append(`group_variants[${index}][file]`, item.file ?? '')
+                }
+            } else {
+                formData.append(`group_variants[${index}][id]`, '')
+                formData.append(`group_variants[${index}][attribute1]`, item.attribute1 ?? '')
+                formData.append(`group_variants[${index}][attribute2]`, item.attribute2 ?? '')
+                formData.append(`group_variants[${index}][sku]`, item.sku ?? '')
+                formData.append(`group_variants[${index}][price]`, item.price ?? '')
+                formData.append(`group_variants[${index}][stock]`, item.stock ?? '')
+                formData.append(`group_variants[${index}][weight]`, item.weight ?? '')
+                formData.append(`group_variants[${index}][is_default]`, item.is_default ?? '')
+                formData.append(`group_variants[${index}][is_active]`, item.is_active ?? '')
+                if(typeof item.file === 'object') {
+                    formData.append(`group_variants[${index}][file]`, item.file ?? '')
+                }
+            }
+        })
+
+        deletedVariant.map((item, index) => {
+            formData.append(`group_deleted_variant_ids[${index}]`, item ?? '')
+        })
+
+
 
         const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/product/${dataDetail.id}`, {
             method: 'POST',
@@ -366,77 +458,6 @@ export default function ProductDetail() {
                     router.push('/product')
                 } else {
                     document?.querySelector('div[type=modal]')?.scrollIntoView({behavior: "smooth"})// window.scroll(0,0)
-                    setError(res.msg)
-                    if (res.code === 401) {
-                        router.push('/auth/login')
-                    }
-                }
-            })
-            .finally(() => {
-                setIsLoading(false)
-            })
-    }
-
-    const handleSubmitEditVariant = async e => {
-        e.preventDefault()
-
-        setIsLoading(true)
-        setError('')
-
-        const formData = new FormData();
-        formData.append("_method", 'PUT')
-        formData.append("attribute1", dataState.attribute1)
-        formData.append("attribute2", dataState.attribute2 === '' ? '' : dataState.attribute2)
-        formData.append("sku", dataState.sku)
-        formData.append("price", dataState.price)
-        formData.append("stock", dataState.stock)
-        formData.append("weight", dataState.weight)
-        formData.append("is_default", dataState.is_default)
-        formData.append("is_active", dataState.is_active)
-        if (dataState.file !== null) {
-            formData.append("file", dataState.file)
-        }
-
-        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/product/${idProduct}/variant/${dataState.id}`, {
-            method: 'POST',
-            body: formData,
-            headers: HEADER
-        })
-            .then(res => res.json())
-            .then(res => {
-                if (res.code === 200) {
-                    fetchDetailProducts()
-                    setModalEditVariantIsOpen(false)
-                    swal("Poof! Your data has been update!", {
-                        icon: "success",
-                    });
-                } else {
-                    document?.querySelector('div[type=modal]')?.scrollIntoView({behavior: "smooth"})// window.scroll(0,0)
-                    setError(res.msg)
-                    if (res.code === 401) {
-                        router.push('/auth/login')
-                    }
-                }
-            })
-            .finally(() => {
-                setIsLoading(false)
-            })
-    }
-
-    const handleDeleteVariant = async (idVariant) => {
-        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/product/${idProduct}/variant/${idVariant}`, {
-            method: 'DELETE',
-            headers: HEADER
-        })
-            .then(res => {
-                if (res.status !== 200)
-                    throw Error
-                return res.json()
-            })
-            .then(res => {
-                if (res.code === 200) {
-                    fetchDetailProducts()
-                } else {
                     setError(res.msg)
                     if (res.code === 401) {
                         router.push('/auth/login')
@@ -475,34 +496,6 @@ export default function ProductDetail() {
             .finally(() => {
                 setIsLoading(false)
             })
-    }
-
-
-    const handleVariantDeleteConfirmation = (idVariant) => {
-        swal({
-            title: "Are you sure?",
-            text: "Once deleted, you will not be able to recover this data!",
-            icon: "warning",
-            buttons: true,
-            dangerMode: true,
-        })
-            .then(async (willDelete) => {
-                if (willDelete) {
-                    try {
-                        await handleDeleteVariant(idVariant)
-                        swal("Poof! Your data has been deleted!", {
-                            icon: "success",
-                        });
-                    } catch (error) {
-                        console.error(error)
-                        swal("Oops! Something wrong with our server!", {
-                            icon: "warning",
-                        });
-                    }
-                } else {
-                    swal("Your data is safe!");
-                }
-            });
     }
 
     const handleGalleryDeleteConfirmation = (idGallery) => {
@@ -727,39 +720,44 @@ export default function ProductDetail() {
                                                     onChange={handleChange}
                                                 />
 
+
+
                                                 <div className="grid grid-cols-2 gap-6">
-                                                    <SelectGroup
-                                                        label="Type Variant 1 *"
-                                                        name="variant1"
-                                                        defaultValue={variantData.find(variant => variant.value === dataDetail?.variant1)}
-                                                        options={variantData}
-                                                        onChange={option => {
-                                                            setDataDetail({
+                                                    <div>
+                                                        <label className="block text-sm font-medium text-gray-700 mb-1">
+                                                            Key Variant 1
+                                                        </label>
+                                                        <CreatableSelect
+                                                            className="mb-3"
+                                                            components={components}
+                                                            isClearable
+                                                            defaultValue={{label: dataDetail.variant1, value: dataDetail.variant1}}
+                                                            options={variantsOptions}
+                                                            onChange={newValue => setDataDetail({
                                                                 ...dataDetail,
-                                                                variant1: option.value
-                                                            })
-                                                        }}
-                                                        required
-                                                    />
+                                                                variant1: newValue.value,
+                                                            })}
+                                                            placeholder="Type variant and press enter..."
+                                                        />
+                                                    </div>
+                                                    <div>
+                                                        <label className="block text-sm font-medium text-gray-700 mb-1">
+                                                            Key Variant 2
+                                                        </label>
+                                                        <CreatableSelect
+                                                            className="mb-3"
+                                                            components={components}
+                                                            isClearable
+                                                            defaultValue={{label: dataDetail.variant2, value: dataDetail.variant2}}
+                                                            options={variantsOptions}
+                                                            onChange={newValue => setDataDetail({
+                                                                ...dataDetail,
+                                                                variant2: newValue.value,
+                                                            })}
+                                                            placeholder="Type variant and press enter..."
+                                                        />
+                                                    </div>
 
-                                                    {
-                                                        dataDetail.variant2 ?
-                                                            <SelectGroup
-                                                                label="Type Variant 1 *"
-                                                                name="variant1"
-                                                                defaultValue={variantData.find(variant => variant.value === dataDetail?.variant2)}
-                                                                options={variantData}
-                                                                onChange={option => {
-                                                                    setDataDetail({
-                                                                        ...dataDetail,
-                                                                        variant2: option.value
-                                                                    })
-                                                                }}
-                                                                required
-                                                            />
-                                                            : ''
-
-                                                    }
 
                                                 </div>
                                             </div>
@@ -809,14 +807,75 @@ export default function ProductDetail() {
                             <div className="relative w-full">
 
                                 <hr/>
-                                <Table
-                                    columns={tableVariants}
-                                    rows={variants}
-                                    customClass={'pt-5'}
-                                    setRows={setVariants}
-                                    onDeleteCallback={(itemId) => handleVariantDeleteConfirmation(itemId)}
-                                    onEditCallback={(item) => openEditVariantModal(item)}
-                                />
+                                <div className=" relative rounded-xl overflow-auto p-5">
+                                    <div className="shadow-sm overflow-hidden my-8">
+                                        <table className="border-collapse table-auto w-full text-sm ">
+                                            <thead className="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+                                            <tr className="text-left">
+                                                <th style={{ width: "5%" }}>No</th>
+                                                <th style={{ width: "15%" }}>Image</th>
+                                                <th style={{ width: "15%" }}>{variants1}</th>
+                                                <th style={{ width: "15%" }}>{variants2 === null ? '' : variants2 }</th>
+                                                <th style={{ width: "10%" }}>SKU</th>
+                                                <th style={{ width: "10%" }}>Stock</th>
+                                                <th style={{ width: "20%" }}>Price</th>
+                                                <th style={{ width: "20%" }}>Action</th>
+                                            </tr>
+                                            </thead>
+                                            <tbody>
+                                            {variants.map((valProducts, index) => {
+                                                return (
+                                                    <tr>
+                                                        <td className="py-4">{index + 1}</td>
+                                                        <td className="py-2">
+                                                            <img
+                                                                className="shadow object-cover rounded border-none h-10"
+                                                                src={valProducts.imageUrl}
+                                                            />
+                                                        </td>
+                                                        <td className="py-4">
+                                                            <td>{valProducts.attribute1}</td>
+                                                        </td>
+                                                        <td className="py-4">
+                                                            <td>{valProducts.attribute2}</td>
+                                                        </td>
+                                                        <td className="py-4">
+                                                            <td>{valProducts.sku}</td>
+                                                        </td>
+                                                        <td className="py-4">
+                                                            <td>{valProducts.stock}</td>
+                                                        </td>
+                                                        <td className="py-4">
+                                                            <td>
+                                                                Rp.{" "}
+                                                                {valProducts.price.toLocaleString("id-ID")}
+                                                            </td>
+                                                        </td>
+                                                        <td className="py-4">
+                                                            <td>
+                                                                <div className="flex">
+                                                                    <button
+                                                                        onClick={e => handleDeleteVariant(valProducts.id)}
+                                                                        className={`text-sm uppercase px-2 py-1 rounded shadow  mr-3 my-auto `}
+                                                                    >
+                                                                        <i className="fas fa-trash"></i>
+                                                                    </button>
+                                                                    <button
+                                                                        onClick={e => openEditVariantModal(index, valProducts)}
+                                                                        className={`text-sm uppercase px-2 py-1 rounded shadow  mr-3 my-auto `}
+                                                                    >
+                                                                        <i className="fas fa-edit"></i>
+                                                                    </button>
+                                                                </div>
+                                                            </td>
+                                                        </td>
+                                                    </tr>
+                                                );
+                                            })}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                         <div className="grid grid-cols-2 gap-4">
@@ -894,19 +953,14 @@ export default function ProductDetail() {
                                 autoFocus
                             />
 
-                            {
-                                dataDetail.variant2 ?
-                                    <InputGroups
-                                        name="attribute2"
-                                        label="Variant 2"
-                                        maxLength="15"
-                                        placeholder="Variant 2"
-                                        onChange={handleChangeVariant}
-                                        autoFocus
-                                    />
-                                    :
-                                    ''
-                            }
+                            <InputGroups
+                                name="attribute2"
+                                label="Variant 2"
+                                maxLength="15"
+                                placeholder="Variant 2"
+                                onChange={handleChangeVariant}
+                                autoFocus
+                            />
 
 
                             <InputGroups
@@ -957,7 +1011,8 @@ export default function ProductDetail() {
                                 onChange={(e) => {
                                     setDataState({
                                         ...dataState,
-                                        file: e.target.files[0]
+                                        file: e.target.files[0],
+                                        imageUrl: window.URL.createObjectURL(e.target.files[0])
                                     })
                                 }}
                                 autoFocus
@@ -1015,20 +1070,15 @@ export default function ProductDetail() {
                                 onChange={handleChangeVariant}
                                 autoFocus
                             />
-                            {
-                                dataState.attribute2 !== null ?
-                                    <InputGroups
-                                        name="attribute2"
-                                        label={`Variant ${dataDetail.variant2}`}
-                                        defaultValue={dataState.attribute2}
-                                        placeholder="Variant 2"
-                                        onChange={handleChangeVariant}
-                                        autoFocus
-                                    />
-                                    :
-                                    ''
 
-                            }
+                            <InputGroups
+                                name="attribute2"
+                                label={`Variant ${dataDetail.variant2}`}
+                                defaultValue={dataState.attribute2}
+                                placeholder="Variant 2"
+                                onChange={handleChangeVariant}
+                                autoFocus
+                            />
 
                             <InputGroups
                                 name="sku"
@@ -1078,12 +1128,13 @@ export default function ProductDetail() {
                                 name="file"
                                 label="Change Photos"
                                 type="file"
-                                defaultValue={dataState.file}
+                                defaultValue={dataState.imageUrl}
                                 placeholder="File"
                                 onChange={(e) => {
                                     setDataState({
                                         ...dataState,
-                                        file: e.target.files[0]
+                                        file: e.target.files[0],
+                                        imageUrl: window.URL.createObjectURL(e.target.files[0])
                                     })
                                 }}
                                 autoFocus
