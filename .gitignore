@@ -28,3 +28,7 @@ out/
 commit.sh
 
 pages/prototype
+
+# lock file
+package-lock.json
+yarn.lock
