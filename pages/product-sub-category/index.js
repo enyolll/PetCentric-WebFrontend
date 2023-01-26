@@ -93,7 +93,7 @@ const checkPermission = (userContext, permissionName) => {
 
 const columnsTable = [
   {name: 'no', text: 'No.'},
-  {name: 'name', text: 'Name'},
+  {name: 'name', text: 'Sub Category'},
   {name: 'parent?.name', text: 'Category'},
   {name: 'created_at', text: 'Created At', render: item => FormatDateYMD(item.created_at)},
 ]
@@ -361,7 +361,7 @@ export default function ProductSubCategory({productCategoryOptions}) {
         <form autoComplete="off" onSubmit={handleSubmitCreate} className="">
             <InputGroups
                 name="name"
-                label="Name"
+                label="Sub Category"
                 placeholder="Product Sub Category Name"
                 onChange={handleChangeField}
                 required
@@ -402,7 +402,7 @@ export default function ProductSubCategory({productCategoryOptions}) {
         <form autoComplete="off" onSubmit={handleSubmitEdit} className="">
             <InputGroups
                 name="name"
-                label="Name"
+                label="Sub Category"
                 defaultValue={dataState.name}
                 placeholder="Product Sub Category Name"
                 onChange={handleChangeField}
