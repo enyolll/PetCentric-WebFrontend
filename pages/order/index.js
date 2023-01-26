@@ -13,7 +13,7 @@ import { Switch } from "@headlessui/react";
 import FormatDateYMD from "Utils/Date/FormatDateYMD";
 import ButtonDropdown from "components/Dropdowns/ButtonDropdown";
 import FormatToRp from "Utils/Currency/FormatToRp";
-
+import Datepicker from "react-tailwindcss-datepicker"; 
 
 export async function getServerSideProps(ctx) {
   const cookies = nookies.get(ctx)
@@ -170,19 +170,19 @@ const statusOrderOptions = [
   },
 ]
 
-const columnsTable = [
-  {name: 'no', text: 'No.'},
-  {name: 'customer?.fullname', text: 'Customer', render: item => item?.customer?.fullname},
-  {name: 'membership?.title', text: 'Membership', render: item => item?.membership?.title},
-  {name: 'trx_no', text: 'Order Number'},
-  {name: 'type', text: 'Type'},
-  {name: 'amount', text: 'Total Payment', render: item => (new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", minimumFractionDigits:0 }).format(item.amount)) },
-  {name: 'transfer_at', text: 'Transafer At'},
-  {name: 'status_order', text: 'Status Order'},
-  {name: 'partner?.partner_name', text: 'Partner', render: item => item?.partner?.partner_name},
-  // {name: 'pet_category.type', text: 'Category'},
-  {name: 'created_at', text: 'Created At', render: item => FormatDateYMD(item.created_at)},
-]
+// const columnsTable = [
+//   {name: 'no', text: 'No.'},
+//   {name: 'customer?.fullname', text: 'Customer', render: item => item?.customer?.fullname},
+//   {name: 'membership?.title', text: 'Membership', render: item => item?.membership?.title},
+//   {name: 'trx_no', text: 'Order Number'},
+//   {name: 'type', text: 'Type'},
+//   {name: 'amount', text: 'Total Payment', render: item => (new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", minimumFractionDigits:0 }).format(item.amount)) },
+//   {name: 'transfer_at', text: 'Transafer At'},
+//   {name: 'status_order', text: 'Status Order'},
+//   {name: 'partner?.partner_name', text: 'Partner', render: item => item?.partner?.partner_name},
+//   // {name: 'pet_category.type', text: 'Category'},
+//   {name: 'created_at', text: 'Created At', render: item => FormatDateYMD(item.created_at)},
+// ]
 
 function download(filename, text) {
   var pom = document.createElement('a');
@@ -212,6 +212,10 @@ export default function Order({
   const [orders, setOrders] = useState([])
   const [openTab, setOpenTab] = useState(1);
   const [modalEditIsOpen, setModalEditIsOpen] = useState(false);
+  const [filterDateRange, setFilterDateRange] = useState({ 
+    startDate: new Date(), 
+    endDate: new Date().setMonth(11) 
+  }); 
 
   const [dataState, setDataState] = useState({
       start: '',
@@ -364,13 +368,13 @@ export default function Order({
                 <div className="relative w-full px-4 max-w-full flex justify-between">
                   <h3
                     className={
-                      "font-semibold text-lg " +
+                      "w-full font-semibold text-lg " +
                       (color === "light" ? "text-blueGray-700" : "text-white")
                     }
                   >
                     Order Data
                   </h3>
-                  <div className="inline-flex justify-between items-center">
+                  <div className="w-full inline-flex justify-between items-center">
                       <div className="w-full inline-flex px-4">
                         {/* <InputGroups
                             name="is_membership"
@@ -413,7 +417,7 @@ export default function Order({
                           >
                           Export
                         </Button> */}
-                        <ButtonDropdown
+                        {/* <ButtonDropdown
                           buttontext="Export"
                           // list={['Bembership', 'Booking']}
                           list={transTypeOptions.map(item=>item.value)}
@@ -421,7 +425,12 @@ export default function Order({
                             settransType(value)
                             handleExport(value)
                           }}
-                        />
+                        /> */}
+                        {/* date range filter */}
+                        <Datepicker 
+                          value={filterDateRange} 
+                          onChange={setFilterDateRange} 
+                        /> 
                       </div>
                     {/* } */}
                   </div>
