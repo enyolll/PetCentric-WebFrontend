@@ -69,6 +69,8 @@ export default function Sidebar() {
         partner: false,
         master: false,
         menu: false,
+        service: false,
+        shipment: false,
         marketplaceManagement: false,
         petInformation: false,
         transaction: false,
@@ -245,7 +247,16 @@ export default function Sidebar() {
                         {/* Navigation */}
 
                         <ul className="md:flex-col md:min-w-full flex flex-col list-none">
-                            <MenuItem name="Dashboard" pathname="/"/>
+                            <MenuItem name="Dashboard" icon="grip" pathname="/"/>
+                            {checkPermission(user, "read booking") && (
+                                <MenuItem name="Booking" icon="book-bookmark" pathname="/booking"/>
+                            )}
+                            {checkPermission(user, "read point") && (
+                                <MenuItem name="Point" pathname="/point"/>
+                            )}
+                            {checkPermission(user, "read memberships") && (
+                                <MenuItem name="Membership (Transaction)" pathname="/membership"/>
+                            )}
 
                             <li className="items-center">
                                 <div
@@ -256,11 +267,11 @@ export default function Sidebar() {
                                             userManagement: !isMenuOpen.userManagement,
                                         });
                                         window.location.hash = "userManagement";
-                                    }}
-                                >
-                  <span className="text-xs uppercase py-3 font-bold block text-blueGray-700 ">
-                    User Management
-                  </span>
+                                    }}>
+                                    <span className="text-xs uppercase py-3 font-bold block text-blueGray-700 ">
+                                    <li className="fa fa-users-gear mr-2"></li>
+                                        User Management
+                                    </span>
                                     {/* <span className="text-xs uppercase py-3 font-bold block text-blueGray-700 ">^</span> */}
                                     <svg
                                         sidebar-toggle-item=""
@@ -282,7 +293,7 @@ export default function Sidebar() {
                                     } ml-2 md:flex-col md:min-w-full flex flex-col list-none`}
                                 >
                                     {checkPermission(user, "read user") && (
-                                        <MenuItem name="User" pathname="/user"/>
+                                        <MenuItem name="Admin" pathname="/user"/>
                                     )}
                                     {checkPermission(user, "read user") && (
                                         <MenuItem name="Operator" pathname="/operator"/>
@@ -293,62 +304,11 @@ export default function Sidebar() {
                                     {checkPermission(user, "read privilege") && (
                                         <MenuItem name="Privilege" pathname="/privilege"/>
                                     )}
-                                    {checkPermission(user, "read customer") && (
-                                        <MenuItem name="Customer" pathname="/customer"/>
-                                    )}
                                 </ul>
                             </li>
-
-                            <li className="items-center">
-                                <div
-                                    className="inline-flex justify-between w-full cursor-pointer"
-                                    onClick={() => {
-                                        setIsMenuOpen({
-                                            ...isMenuOpen,
-                                            marketplaceManagement: !isMenuOpen.marketplaceManagement,
-                                        });
-                                        window.location.hash = "marketplaceManagement";
-                                    }}
-                                >
-                  <span className="text-xs uppercase py-3 font-bold block text-blueGray-700 ">
-                    Marketplace Management
-                  </span>
-                                    {/* <span className="text-xs uppercase py-3 font-bold block text-blueGray-700 ">^</span> */}
-                                    <svg
-                                        sidebar-toggle-item=""
-                                        className="w-6 h-6 my-auto"
-                                        fill="currentColor"
-                                        viewBox="0 0 20 20"
-                                        xmlns="http://www.w3.org/2000/svg"
-                                    >
-                                        <path
-                                            fill-rule="evenodd"
-                                            d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
-                                            clip-rule="evenodd"
-                                        />
-                                    </svg>
-                                </div>
-                                <ul
-                                    className={`${
-                                        !isMenuOpen.marketplaceManagement && "hidden"
-                                    } ml-2 md:flex-col md:min-w-full flex flex-col list-none`}
-                                >
-                                    {checkPermission(user, "read product") && (
-                                        <MenuItem name="List Product" pathname="/product"/>
-                                    )}
-                                    {checkPermission(user, "create product") && (
-                                        <MenuItem name="Add Product" pathname="/product/create"/>
-                                    )}
-                                    {/* {checkPermission(user, "Product Category") && ( */}
-                                    <MenuItem name="Product Category" pathname="/product-category"/>
-                                    {/* )} */}
-                                    {/* {checkPermission(user, "Sub Category") && ( */}
-                                    <MenuItem name="Sub Category" pathname="/product-sub-category"/>
-                                    {/* {checkPermission(user, "variant") && ( */}
-                                    <MenuItem name="Variant" pathname="/variant"/>
-                                    {/* )} */}
-                                </ul>
-                            </li>
+                            {checkPermission(user, "read customer") && (
+                                <MenuItem name="Customer" pathname="/customer"/>
+                            )}
 
                             <li className="items-center">
                                 <div
@@ -359,11 +319,11 @@ export default function Sidebar() {
                                             partner: !isMenuOpen.partner,
                                         });
                                         window.location.hash = "partner";
-                                    }}
-                                >
-                  <span className="text-xs uppercase py-3 font-bold block text-blueGray-700 ">
-                    Partner
-                  </span>
+                                    }}>
+                                     <span className="text-xs uppercase py-3 font-bold block text-blueGray-700 ">
+                                         <li className="fa fa-shop mr-2"></li>
+                                         Partner
+                                     </span>
                                     {/* <span className="text-xs uppercase py-3 font-bold block text-blueGray-700 ">^</span> */}
                                     <svg
                                         sidebar-toggle-item=""
@@ -385,22 +345,126 @@ export default function Sidebar() {
                                     } ml-2 md:flex-col md:min-w-full flex flex-col list-none`}
                                 >
                                     {checkPermission(user, "read partner") && (
-                                        <MenuItem name="Partner" pathname="/partner"/>
+                                        <MenuItem name="Partner Information" icon="store" pathname="/partner"/>
                                     )}
-                                    {checkPermission(user, "read treatment") && (
-                                        <MenuItem name="Treatment" pathname="/treatment"/>
+                                    {checkPermission(user, "read schedule") && (
+                                        <MenuItem name="Schedule" icon="calendar-days" pathname="/schedule"/>
                                     )}
                                     {checkPermission(user, "read groomer") && (
                                         <MenuItem name="Groomer" pathname="/groomer"/>
                                     )}
                                     {checkPermission(user, "read doctor") && (
-                                        <MenuItem name="Doctor" pathname="/doctor"/>
+                                        <MenuItem name="Doctor" icon="user-nurse" pathname="/doctor"/>
                                     )}
-                                    {checkPermission(user, "read schedule") && (
-                                        <MenuItem name="Schedule" pathname="/schedule"/>
+
+                                </ul>
+                            </li>
+
+                            <li className="items-center">
+                                <div
+                                    className="inline-flex justify-between w-full cursor-pointer"
+                                    onClick={() => {
+                                        setIsMenuOpen({
+                                            ...isMenuOpen,
+                                            marketplaceManagement: !isMenuOpen.marketplaceManagement,
+                                        });
+                                        window.location.hash = "marketplaceManagement";
+                                    }}>
+                                    <span className="text-xs uppercase py-3 font-bold block text-blueGray-700 ">
+                                        <li className="fa fa-box mr-2"></li>
+                                        Product
+                                    </span>
+                                    {/* <span className="text-xs uppercase py-3 font-bold block text-blueGray-700 ">^</span> */}
+                                    <svg
+                                        sidebar-toggle-item=""
+                                        className="w-6 h-6 my-auto"
+                                        fill="currentColor"
+                                        viewBox="0 0 20 20"
+                                        xmlns="http://www.w3.org/2000/svg"
+                                    >
+                                        <path
+                                            fill-rule="evenodd"
+                                            d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
+                                            clip-rule="evenodd"
+                                        />
+                                    </svg>
+                                </div>
+                                <ul
+                                    className={`${
+                                        !isMenuOpen.marketplaceManagement && "hidden"
+                                    } ml-2 md:flex-col md:min-w-full flex flex-col list-none`}
+                                >
+                                    {checkPermission(user, "create product") && (
+                                        <MenuItem name="Add Product" icon="boxes-packing" pathname="/product/create"/>
+                                    )}
+                                    {checkPermission(user, "read product") && (
+                                        <MenuItem name="List Product" icon="boxes-stacked" pathname="/product"/>
+                                    )}
+                                    {/* {checkPermission(user, "Product Category") && ( */}
+                                    <MenuItem name="Product Category" pathname="/product-category"/>
+                                    {/* )} */}
+                                    {/* {checkPermission(user, "Sub Category") && ( */}
+                                    <MenuItem name="Sub Category" pathname="/product-sub-category"/>
+                                    {/* {checkPermission(user, "variant") && ( */}
+                                    <MenuItem name="Variant" pathname="/variant"/>
+                                    {/* )} */}
+                                </ul>
+                            </li>
+
+
+                            <li className="items-center">
+                                <div
+                                    className="inline-flex justify-between w-full cursor-pointer"
+                                    onClick={() => {
+                                        setIsMenuOpen({
+                                            ...isMenuOpen,
+                                            service: !isMenuOpen.service,
+                                        });
+                                        window.location.hash = "service";
+                                    }}>
+                                    <span className="text-xs uppercase py-3 font-bold block text-blueGray-700 ">Service</span>
+                                    {/* <span className="text-xs uppercase py-3 font-bold block text-blueGray-700 ">^</span> */}
+                                    <svg
+                                        sidebar-toggle-item=""
+                                        className="w-6 h-6 my-auto"
+                                        fill="currentColor"
+                                        viewBox="0 0 20 20"
+                                        xmlns="http://www.w3.org/2000/svg"
+                                    >
+                                        <path
+                                            fill-rule="evenodd"
+                                            d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
+                                            clip-rule="evenodd"
+                                        />
+                                    </svg>
+                                </div>
+                                <ul
+                                    className={`${
+                                        !isMenuOpen.service && "hidden"
+                                    } ml-2 md:flex-col md:min-w-full flex flex-col list-none`}
+                                >
+                                    {checkPermission(user, "read service") && (
+                                        <MenuItem name="Service Type" pathname="/service"/>
+                                    )}
+                                    {checkPermission(user, "read treatment") && (
+                                        <MenuItem name="Treatment" icon="hospital" pathname="/treatment"/>
+                                    )}
+                                    {checkPermission(user, "read treatment category") && (
+                                        <MenuItem
+                                            name="Treatment Category"
+                                            pathname="/treatment-category"
+                                        />
                                     )}
                                 </ul>
                             </li>
+
+                            {checkPermission(user, "transaction memberships") && (
+                                <MenuItem
+                                    name="Membership Type"
+                                    pathname="/transaction-membership"
+                                />
+                            )}
+
 
                             <li className="items-center">
                                 <div
@@ -411,11 +475,11 @@ export default function Sidebar() {
                                             petInformation: !isMenuOpen.petInformation,
                                         });
                                         window.location.hash = "petInformation";
-                                    }}
-                                >
-                  <span className="text-xs uppercase py-3 font-bold block text-blueGray-700 ">
-                    Pet Information
-                  </span>
+                                    }}>
+                                    <span className="text-xs uppercase py-3 font-bold block text-blueGray-700 ">
+                                        <li className="fa fa-paw mr-2"></li>
+                                        Pet Information
+                                    </span>
                                     {/* <span className="text-xs uppercase py-3 font-bold block text-blueGray-700 ">^</span> */}
                                     <svg
                                         sidebar-toggle-item=""
@@ -449,7 +513,7 @@ export default function Sidebar() {
                                         <MenuItem name="Hair Type" pathname="/hair-type"/>
                                     )}
                                     {checkPermission(user, "read health status") && (
-                                        <MenuItem name="Health Status" pathname="/health-status"/>
+                                        <MenuItem name="Health Status" icon="heart-pulse" pathname="/health-status"/>
                                     )}
                                 </ul>
                             </li>
@@ -458,13 +522,16 @@ export default function Sidebar() {
                                 <div
                                     className="inline-flex justify-between w-full cursor-pointer"
                                     onClick={() => {
-                                        setIsMenuOpen({...isMenuOpen, menu: !isMenuOpen.menu});
-                                        window.location.hash = "menu";
-                                    }}
-                                >
-                  <span className="text-xs uppercase py-3 font-bold block text-blueGray-700 ">
-                    Menu
-                  </span>
+                                        setIsMenuOpen({
+                                            ...isMenuOpen,
+                                            shipment: !isMenuOpen.shipment,
+                                        });
+                                        window.location.hash = "shipment";
+                                    }}>
+                                    <span className="text-xs uppercase py-3 font-bold block text-blueGray-700 ">
+                                        <li className="fa fa-truck-fast mr-2"></li>
+                                        Shipment
+                                    </span>
                                     {/* <span className="text-xs uppercase py-3 font-bold block text-blueGray-700 ">^</span> */}
                                     <svg
                                         sidebar-toggle-item=""
@@ -482,178 +549,194 @@ export default function Sidebar() {
                                 </div>
                                 <ul
                                     className={`${
-                                        !isMenuOpen.menu && "hidden"
+                                        !isMenuOpen.shipment && "hidden"
                                     } ml-2 md:flex-col md:min-w-full flex flex-col list-none`}
                                 >
+                                    {/*disini*/}
+                                    {
+                                        user?.partner_id !== null ?
+                                            <MenuItem name="Shipping" icon="cart-flatbed" pathname="/shipping"/>
+                                            : ''
+                                    }
+                                    {checkPermission(user, "read expedition") && (
+                                        <MenuItem name="Expedition" icon="truck" pathname="/expedition"/>
+                                    )}
                                     {checkPermission(user, "read district") && (
                                         <MenuItem name="District" pathname="/district"/>
                                     )}
                                     {checkPermission(user, "read city") && (
-                                        <MenuItem name="City" pathname="/city"/>
-                                    )}
-                                    {checkPermission(user, "read expedition") && (
-                                        <MenuItem name="Expedition" pathname="/expedition"/>
+                                        <MenuItem name="City" icon="city" pathname="/city"/>
                                     )}
                                 </ul>
                             </li>
 
-                            <li className="items-center">
-                                <div
-                                    className="inline-flex justify-between w-full cursor-pointer"
-                                    onClick={() => {
-                                        setIsMenuOpen({
-                                            ...isMenuOpen,
-                                            marketing: !isMenuOpen.marketing,
-                                        });
-                                        window.location.hash = "marketing";
-                                    }}
-                                >
-                  <span className="text-xs uppercase py-3 font-bold block text-blueGray-700 ">
-                    Marketing
-                  </span>
-                                    {/* <span className="text-xs uppercase py-3 font-bold block text-blueGray-700 ">^</span> */}
-                                    <svg
-                                        sidebar-toggle-item=""
-                                        className="w-6 h-6 my-auto"
-                                        fill="currentColor"
-                                        viewBox="0 0 20 20"
-                                        xmlns="http://www.w3.org/2000/svg"
-                                    >
-                                        <path
-                                            fill-rule="evenodd"
-                                            d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
-                                            clip-rule="evenodd"
-                                        />
-                                    </svg>
-                                </div>
-                                <ul
-                                    className={`${
-                                        !isMenuOpen.marketing && "hidden"
-                                    } ml-2 md:flex-col md:min-w-full flex flex-col list-none`}
-                                >
-                                    {checkPermission(user, "read promo") && (
-                                        <MenuItem name="Promo" pathname="/marketing/promo"/>
-                                    )}
-                                </ul>
-                            </li>
-
-                            <li className="items-center">
-                                <div
-                                    className="inline-flex justify-between w-full cursor-pointer"
-                                    onClick={() => {
-                                        setIsMenuOpen({
-                                            ...isMenuOpen,
-                                            master: !isMenuOpen.master,
-                                        });
-                                        window.location.hash = "master";
-                                    }}
-                                >
-                  <span className="text-xs uppercase py-3 font-bold block text-blueGray-700 ">
-                    Master
-                  </span>
-                                    {/* <span className="text-xs uppercase py-3 font-bold block text-blueGray-700 ">^</span> */}
-                                    <svg
-                                        sidebar-toggle-item=""
-                                        className="w-6 h-6 my-auto"
-                                        fill="currentColor"
-                                        viewBox="0 0 20 20"
-                                        xmlns="http://www.w3.org/2000/svg"
-                                    >
-                                        <path
-                                            fill-rule="evenodd"
-                                            d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
-                                            clip-rule="evenodd"
-                                        />
-                                    </svg>
-                                </div>
-                                <ul
-                                    className={`${
-                                        !isMenuOpen.master && "hidden"
-                                    } ml-2 md:flex-col md:min-w-full flex flex-col list-none`}
-                                >
-                                    {checkPermission(user, "read service") && (
-                                        <MenuItem name="Service" pathname="/service"/>
-                                    )}
-                                    {checkPermission(user, "read treatment category") && (
-                                        <MenuItem
-                                            name="Treatment Category"
-                                            pathname="/treatment-category"
-                                        />
-                                    )}
-                                    {checkPermission(user, "read product category") && (
-                                        <MenuItem
-                                            name="Product Category"
-                                            pathname="/product-category"
-                                        />
-                                    )}
-                                    {checkPermission(user, "read memberships") && (
-                                        <MenuItem name="Membership" pathname="/membership"/>
-                                    )}
-                                </ul>
-                            </li>
-
-                            <li className="items-center">
-                                <div
-                                    className="inline-flex justify-between w-full cursor-pointer"
-                                    onClick={() => {
-                                        setIsMenuOpen({
-                                            ...isMenuOpen,
-                                            transaction: !isMenuOpen.transaction,
-                                        });
-                                        window.location.hash = "transaction";
-                                    }}
-                                >
-                  <span className="text-xs uppercase py-3 font-bold block text-blueGray-700 ">
-                    Transaction
-                  </span>
-                                    {/* <span className="text-xs uppercase py-3 font-bold block text-blueGray-700 ">^</span> */}
-                                    <svg
-                                        sidebar-toggle-item=""
-                                        className="w-6 h-6 my-auto"
-                                        fill="currentColor"
-                                        viewBox="0 0 20 20"
-                                        xmlns="http://www.w3.org/2000/svg"
-                                    >
-                                        <path
-                                            fill-rule="evenodd"
-                                            d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
-                                            clip-rule="evenodd"
-                                        />
-                                    </svg>
-                                </div>
-                                <ul
-                                    className={`${
-                                        !isMenuOpen.transaction && "hidden"
-                                    } ml-2 md:flex-col md:min-w-full flex flex-col list-none`}
-                                >
-                                    {checkPermission(user, "read booking") && (
-                                        <MenuItem name="Booking" pathname="/booking"/>
-                                    )}
-
-                                    {checkPermission(user, "read history transaction") && (
-                                        <MenuItem name="History" pathname="/transaction"/>
-                                    )}
-
-                                    {checkPermission(user, "transaction memberships") && (
-                                        <MenuItem
-                                            name="Membership"
-                                            pathname="/transaction-membership"
-                                        />
-                                    )}
-                                    {checkPermission(user, "read point") && (
-                                        <MenuItem name="Point" pathname="/point"/>
-                                    )}
-                                </ul>
-                            </li>
-                            {
-                                user?.partner_id !== null ?
-                                    <MenuItem name="Shipping" pathname="/shipping"/>
-                                    : ''
-                            }
-
-                            {checkPermission(user, "read news") && (
-                                <MenuItem name="News" pathname="/news"/>
+                            {checkPermission(user, "read promo") && (
+                                <MenuItem name="Promotion" icon="percent" pathname="/marketing/promo"/>
                             )}
+                            {checkPermission(user, "read history transaction") && (
+                                <MenuItem name="Transaction History" icon="receipt" pathname="/transaction"/>
+                            )}
+                            {checkPermission(user, "read news") && (
+                                <MenuItem name="Newsletter" icon="book" pathname="/news"/>
+                            )}
+                            {/*aku*/}
+
+                            {/*<li className="items-center">*/}
+                            {/*    <div*/}
+                            {/*        className="inline-flex justify-between w-full cursor-pointer"*/}
+                            {/*        onClick={() => {*/}
+                            {/*            setIsMenuOpen({...isMenuOpen, menu: !isMenuOpen.menu});*/}
+                            {/*            window.location.hash = "menu";*/}
+                            {/*        }}>*/}
+                            {/*        <span className="text-xs uppercase py-3 font-bold block text-blueGray-700 ">Menu</span>*/}
+                            {/*        /!* <span className="text-xs uppercase py-3 font-bold block text-blueGray-700 ">^</span> *!/*/}
+                            {/*        <svg*/}
+                            {/*            sidebar-toggle-item=""*/}
+                            {/*            className="w-6 h-6 my-auto"*/}
+                            {/*            fill="currentColor"*/}
+                            {/*            viewBox="0 0 20 20"*/}
+                            {/*            xmlns="http://www.w3.org/2000/svg"*/}
+                            {/*        >*/}
+                            {/*            <path*/}
+                            {/*                fill-rule="evenodd"*/}
+                            {/*                d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"*/}
+                            {/*                clip-rule="evenodd"*/}
+                            {/*            />*/}
+                            {/*        </svg>*/}
+                            {/*    </div>*/}
+                            {/*    <ul*/}
+                            {/*        className={`${*/}
+                            {/*            !isMenuOpen.menu && "hidden"*/}
+                            {/*        } ml-2 md:flex-col md:min-w-full flex flex-col list-none`}*/}
+                            {/*    >*/}
+                            {/*        */}
+                            {/*    </ul>*/}
+                            {/*</li>*/}
+
+                            {/*<li className="items-center">*/}
+                            {/*    <div*/}
+                            {/*        className="inline-flex justify-between w-full cursor-pointer"*/}
+                            {/*        onClick={() => {*/}
+                            {/*            setIsMenuOpen({*/}
+                            {/*                ...isMenuOpen,*/}
+                            {/*                marketing: !isMenuOpen.marketing,*/}
+                            {/*            });*/}
+                            {/*            window.location.hash = "marketing";*/}
+                            {/*        }}>*/}
+                            {/*        <span className="text-xs uppercase py-3 font-bold block text-blueGray-700 ">Marketing</span>*/}
+                            {/*        /!* <span className="text-xs uppercase py-3 font-bold block text-blueGray-700 ">^</span> *!/*/}
+                            {/*        <svg*/}
+                            {/*            sidebar-toggle-item=""*/}
+                            {/*            className="w-6 h-6 my-auto"*/}
+                            {/*            fill="currentColor"*/}
+                            {/*            viewBox="0 0 20 20"*/}
+                            {/*            xmlns="http://www.w3.org/2000/svg"*/}
+                            {/*        >*/}
+                            {/*            <path*/}
+                            {/*                fill-rule="evenodd"*/}
+                            {/*                d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"*/}
+                            {/*                clip-rule="evenodd"*/}
+                            {/*            />*/}
+                            {/*        </svg>*/}
+                            {/*    </div>*/}
+                            {/*    <ul*/}
+                            {/*        className={`${*/}
+                            {/*            !isMenuOpen.marketing && "hidden"*/}
+                            {/*        } ml-2 md:flex-col md:min-w-full flex flex-col list-none`}*/}
+                            {/*    >*/}
+                            {/*       */}
+                            {/*    </ul>*/}
+                            {/*</li>*/}
+
+                            {/*<li className="items-center">*/}
+                            {/*    <div*/}
+                            {/*        className="inline-flex justify-between w-full cursor-pointer"*/}
+                            {/*        onClick={() => {*/}
+                            {/*            setIsMenuOpen({*/}
+                            {/*                ...isMenuOpen,*/}
+                            {/*                master: !isMenuOpen.master,*/}
+                            {/*            });*/}
+                            {/*            window.location.hash = "master";*/}
+                            {/*        }}>*/}
+                            {/*        <span className="text-xs uppercase py-3 font-bold block text-blueGray-700 ">Master</span>*/}
+                            {/*        /!* <span className="text-xs uppercase py-3 font-bold block text-blueGray-700 ">^</span> *!/*/}
+                            {/*        <svg*/}
+                            {/*            sidebar-toggle-item=""*/}
+                            {/*            className="w-6 h-6 my-auto"*/}
+                            {/*            fill="currentColor"*/}
+                            {/*            viewBox="0 0 20 20"*/}
+                            {/*            xmlns="http://www.w3.org/2000/svg"*/}
+                            {/*        >*/}
+                            {/*            <path*/}
+                            {/*                fill-rule="evenodd"*/}
+                            {/*                d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"*/}
+                            {/*                clip-rule="evenodd"*/}
+                            {/*            />*/}
+                            {/*        </svg>*/}
+                            {/*    </div>*/}
+                            {/*    <ul*/}
+                            {/*        className={`${*/}
+                            {/*            !isMenuOpen.master && "hidden"*/}
+                            {/*        } ml-2 md:flex-col md:min-w-full flex flex-col list-none`}*/}
+                            {/*    >*/}
+                            {/*        {checkPermission(user, "read treatment") && (*/}
+                            {/*            <MenuItem name="Treatment" pathname="/treatment"/>*/}
+                            {/*        )}*/}
+                            {/*        {checkPermission(user, "read treatment category") && (*/}
+                            {/*            <MenuItem*/}
+                            {/*                name="Treatment Category"*/}
+                            {/*                pathname="/treatment-category"*/}
+                            {/*            />*/}
+                            {/*        )}*/}
+                            {/*        {checkPermission(user, "read product category") && (*/}
+                            {/*            <MenuItem*/}
+                            {/*                name="Product Category"*/}
+                            {/*                pathname="/product-category"*/}
+                            {/*            />*/}
+                            {/*        )}*/}
+                            {/*    </ul>*/}
+                            {/*</li>*/}
+
+
+                            {/*<li className="items-center">*/}
+                            {/*    <div*/}
+                            {/*        className="inline-flex justify-between w-full cursor-pointer"*/}
+                            {/*        onClick={() => {*/}
+                            {/*            setIsMenuOpen({*/}
+                            {/*                ...isMenuOpen,*/}
+                            {/*                transaction: !isMenuOpen.transaction,*/}
+                            {/*            });*/}
+                            {/*            window.location.hash = "transaction";*/}
+                            {/*        }}>*/}
+                            {/*        <span className="text-xs uppercase py-3 font-bold block text-blueGray-700 ">Transaction</span>*/}
+                            {/*        /!* <span className="text-xs uppercase py-3 font-bold block text-blueGray-700 ">^</span> *!/*/}
+                            {/*        <svg*/}
+                            {/*            sidebar-toggle-item=""*/}
+                            {/*            className="w-6 h-6 my-auto"*/}
+                            {/*            fill="currentColor"*/}
+                            {/*            viewBox="0 0 20 20"*/}
+                            {/*            xmlns="http://www.w3.org/2000/svg"*/}
+                            {/*        >*/}
+                            {/*            <path*/}
+                            {/*                fill-rule="evenodd"*/}
+                            {/*                d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"*/}
+                            {/*                clip-rule="evenodd"*/}
+                            {/*            />*/}
+                            {/*        </svg>*/}
+                            {/*    </div>*/}
+                            {/*    <ul*/}
+                            {/*        className={`${*/}
+                            {/*            !isMenuOpen.transaction && "hidden"*/}
+                            {/*        } ml-2 md:flex-col md:min-w-full flex flex-col list-none`}*/}
+                            {/*    >*/}
+
+
+                            {/*        */}
+
+                            {/*    </ul>*/}
+                            {/*</li>*/}
+
+
 
                             {/*
               {checkPermission(user, 'read user') &&
