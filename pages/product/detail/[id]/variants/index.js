@@ -106,13 +106,6 @@ export default function ProductDetail({
     const [partnerData, setPartnerData] = useState([]);
     const [categoryData, setCategoryData] = useState([]);
 
-    const [selectedValueVariantOne, setValueVariantOne] = useState([])
-    const [inputValueOne, setinputValueOne] = useState("")
-
-    const [selectedValueVariantTwo, setValueVariantTwo] = useState([])
-    const [inputValueTwo, setinputValueTwo] = useState("")
-
-
     const [error, setError] = useState('')
     const [message, setMessage] = useState('')
     const [isLoading, setIsLoading] = useState(false)
@@ -211,8 +204,6 @@ export default function ProductDetail({
                 setKeyVariant1(res.data.variants?.variant1)
                 setKeyVariant2(res.data.variants?.variant2)
                 setImageGallery(addedIndexGallery)
-                setValueVariantOne({label: res.data.variants.variant1, value: res.data.variants.variant1})
-                setValueVariantTwo({label: res.data.variants.variant2, value: res.data.variants.variant2})
 
             })
             .catch(err => console.error(err))
@@ -253,7 +244,6 @@ export default function ProductDetail({
 
         const index = variants.findIndex(variant => variant.id === dataState.id);
 
-        console.log('data state', dataState)
         const newData = [...variants]
         newData[index] = {...variants[index], ...dataState}
 
@@ -273,36 +263,6 @@ export default function ProductDetail({
         const newVariants = variants.filter(variant => variant.id !== idVariant);
         setDeleteVariant([...deletedVariant, idVariant])
         setVariants(newVariants);
-    }
-
-    const handleKeyDownOne = event => {
-        if (!inputValueOne) return
-        switch (event.key) {
-            case "Enter":
-            case "Tab":
-                setValueVariantOne(prev => createOption(inputValueOne))
-                setDataDetail({
-                    ...dataDetail,
-                    variant1: inputValueOne,
-                })
-                setinputValueOne("")
-                event.preventDefault()
-        }
-    }
-
-    const handleKeyDownTwo = event => {
-        if (!inputValueTwo) return
-        switch (event.key) {
-            case "Enter":
-            case "Tab":
-                setValueVariantTwo(prev => createOption(inputValueTwo))
-                setDataDetail({
-                    ...dataDetail,
-                    variant2: inputValueTwo,
-                })
-                setinputValueTwo("")
-                event.preventDefault()
-        }
     }
 
     const handleSubmitCreateGallery = async e => {
@@ -380,7 +340,6 @@ export default function ProductDetail({
                 status: status,
             }
         )
-        console.log(status)
     }
 
     const handleSubmitEditProduct = async e => {
@@ -723,7 +682,6 @@ export default function ProductDetail({
                                                         <CreatableSelect
                                                             className="mb-3"
                                                             components={components}
-                                                            isClearable
                                                             defaultValue={{label: dataDetail.variant1, value: dataDetail.variant1}}
                                                             options={variantsOptions}
                                                             onChange={newValue => setDataDetail({
@@ -740,7 +698,7 @@ export default function ProductDetail({
                                                         <CreatableSelect
                                                             className="mb-3"
                                                             components={components}
-                                                            isClearable
+                                                            
                                                             defaultValue={{label: dataDetail.variant2, value: dataDetail.variant2}}
                                                             options={variantsOptions}
                                                             onChange={newValue => setDataDetail({
