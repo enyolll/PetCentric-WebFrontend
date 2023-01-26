@@ -269,7 +269,7 @@ export default function Sidebar() {
                                         window.location.hash = "userManagement";
                                     }}>
                                     <span className="text-xs uppercase py-3 font-bold block text-blueGray-700 ">
-                                    <li className="fa fa-users-gear mr-2"></li>
+                                    <i className="fa fa-users-gear mr-2"></i>
                                         User Management
                                     </span>
                                     {/* <span className="text-xs uppercase py-3 font-bold block text-blueGray-700 ">^</span> */}
@@ -321,7 +321,7 @@ export default function Sidebar() {
                                         window.location.hash = "partner";
                                     }}>
                                      <span className="text-xs uppercase py-3 font-bold block text-blueGray-700 ">
-                                         <li className="fa fa-shop mr-2"></li>
+                                         <i className="fa fa-shop mr-2"></i>
                                          Partner
                                      </span>
                                     {/* <span className="text-xs uppercase py-3 font-bold block text-blueGray-700 ">^</span> */}
@@ -371,7 +371,7 @@ export default function Sidebar() {
                                         window.location.hash = "marketplaceManagement";
                                     }}>
                                     <span className="text-xs uppercase py-3 font-bold block text-blueGray-700 ">
-                                        <li className="fa fa-box mr-2"></li>
+                                        <i className="fa fa-box mr-2"></i>
                                         Product
                                     </span>
                                     {/* <span className="text-xs uppercase py-3 font-bold block text-blueGray-700 ">^</span> */}
@@ -477,7 +477,7 @@ export default function Sidebar() {
                                         window.location.hash = "petInformation";
                                     }}>
                                     <span className="text-xs uppercase py-3 font-bold block text-blueGray-700 ">
-                                        <li className="fa fa-paw mr-2"></li>
+                                        <i className="fa fa-paw mr-2"></i>
                                         Pet Information
                                     </span>
                                     {/* <span className="text-xs uppercase py-3 font-bold block text-blueGray-700 ">^</span> */}
@@ -529,7 +529,7 @@ export default function Sidebar() {
                                         window.location.hash = "shipment";
                                     }}>
                                     <span className="text-xs uppercase py-3 font-bold block text-blueGray-700 ">
-                                        <li className="fa fa-truck-fast mr-2"></li>
+                                        <i className="fa fa-truck-fast mr-2"></i>
                                         Shipment
                                     </span>
                                     {/* <span className="text-xs uppercase py-3 font-bold block text-blueGray-700 ">^</span> */}
