@@ -12,30 +12,16 @@ import InputGroups from "components/Input/InputGroup";
 import SelectGroup from "components/Input/SelectGroup";
 import TextareaGroup from "../../../../../components/Input/TextareaGroup";
 import CreatableSelect from "react-select/creatable";
-
+import Switch from "react-switch";
 
 const HEADER = {
     accept: 'application/json',
     authorization: 'Bearer ' + parseCookies().token,
 }
 
-const activeOptions = [
-    {label: "Active", value: 1},
-    {label: "Nonactive", value: 0},
-]
-
-const isDefaultOptions = [
-    {label: "Yes", value: 1},
-    {label: "No", value: 0},
-]
 
 const conditionOptions = [
     {label: "New", value: "new"}, {label: "Secondhand", value: "secondhand"}
-]
-
-const variantData = [
-    { label: "Color", value: "color"},
-    {label: "Size", value: "size"}
 ]
 
 const components = {
@@ -91,6 +77,7 @@ export default function ProductDetail({
     const idProduct = router.query.id
 
     const [dataState, setDataState] = useState([])
+    const [enabled, setEnabled] = useState(false)
     const [dataDetail, setDataDetail] = useState([])
     const [detailProduct, setDetailProduct] = useState([])
     const [variants, setVariants] = useState([])
@@ -370,8 +357,8 @@ export default function ProductDetail({
                 formData.append(`group_variants[${index}][price]`, item.price ?? '')
                 formData.append(`group_variants[${index}][stock]`, item.stock ?? '')
                 formData.append(`group_variants[${index}][weight]`, item.weight ?? '')
-                formData.append(`group_variants[${index}][is_default]`, item.is_default ?? '')
-                formData.append(`group_variants[${index}][is_active]`, item.is_active ?? '')
+                formData.append(`group_variants[${index}][is_default]`, item.is_default ? 1 : 0 ?? '')
+                formData.append(`group_variants[${index}][is_active]`, item.is_active ? 1 : 0 ?? '')
                 if(typeof item.file === 'object') {
                     formData.append(`group_variants[${index}][file]`, item.file ?? '')
                 }
@@ -383,8 +370,8 @@ export default function ProductDetail({
                 formData.append(`group_variants[${index}][price]`, item.price ?? '')
                 formData.append(`group_variants[${index}][stock]`, item.stock ?? '')
                 formData.append(`group_variants[${index}][weight]`, item.weight ?? '')
-                formData.append(`group_variants[${index}][is_default]`, item.is_default ?? '')
-                formData.append(`group_variants[${index}][is_active]`, item.is_active ?? '')
+                formData.append(`group_variants[${index}][is_default]`, item.is_default ? 1 : 0 ?? '')
+                formData.append(`group_variants[${index}][is_active]`, item.is_active ? 1 : 0 ?? '')
                 if(typeof item.file === 'object') {
                     formData.append(`group_variants[${index}][file]`, item.file ?? '')
                 }
@@ -474,6 +461,20 @@ export default function ProductDetail({
                     swal("Your data is safe!");
                 }
             });
+    }
+
+    const handleMain = () => {
+        setDataState({
+            ...dataState,
+            is_default: !dataState.is_default
+        })
+    }
+
+    const handleActive = () => {
+        setDataState({
+            ...dataState,
+            is_active: !dataState.is_active
+        })
     }
 
     return (
@@ -839,52 +840,6 @@ export default function ProductDetail({
                         </div>
                     </form>
 
-                    {/* create variant modal */}
-                    <RegularModal
-                        isOpen={modalCreateGalleryIsOpen}
-                        setIsOpen={setModalCreateGalleryIsOpen}
-                        title="Create Variant"
-                    >
-                        <div className="text-center text-red-500">
-                            {error && (<span>{error}</span>)}
-                        </div>
-                        <form autoComplete="off" onSubmit={handleSubmitCreateGallery}>
-
-                            <InputGroups
-                                name="file"
-                                label="Photos"
-                                type="file"
-                                placeholder="File"
-                                onChange={(e) => {
-                                    setDataState({
-                                        ...dataState,
-                                        file: e.target.files[0]
-                                    })
-                                }}
-                                autoFocus
-                            />
-
-                            <SelectGroup
-                                label="Is Main *"
-                                name="is_default"
-                                options={isDefaultOptions}
-                                onChange={option => {
-                                    setDataState({
-                                        ...dataState,
-                                        is_default: option.value
-                                    })
-                                }}
-                                required
-                            />
-
-                            <Button
-                                type="submit"
-                                disabled={isLoading}
-                            >Submit</Button>
-
-                        </form>
-                    </RegularModal>
-
                     {/*modal create variant */}
                     <RegularModal
                         isOpen={modalCreateVariantIsOpen}
@@ -897,7 +852,7 @@ export default function ProductDetail({
                         <form autoComplete="off" onSubmit={handleSubmitCreateVariant}>
                             <InputGroups
                                 name="attribute1"
-                                label="Variant 1"
+                                label={`Variant ${dataDetail.variant1}`}
                                 placeholder="Variant 1"
                                 maxLength="15"
                                 onChange={handleChangeVariant}
@@ -906,13 +861,12 @@ export default function ProductDetail({
 
                             <InputGroups
                                 name="attribute2"
-                                label="Variant 2"
+                                label={`Variant ${dataDetail.variant2}`}
                                 maxLength="15"
                                 placeholder="Variant 2"
                                 onChange={handleChangeVariant}
                                 autoFocus
                             />
-
 
                             <InputGroups
                                 name="sku"
@@ -969,31 +923,27 @@ export default function ProductDetail({
                                 autoFocus
                             />
 
-                            <SelectGroup
-                                label="Is Main *"
-                                name="is_default"
-                                options={isDefaultOptions}
-                                onChange={option => {
-                                    setDataState({
-                                        ...dataState,
-                                        is_default: option.value
-                                    })
-                                }}
-                                required
-                            />
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">
+                                    Is Main
+                                </label>
+                                <Switch
+                                    onChange={handleMain}
+                                    checked={dataState.is_default}
+                                    className="react-switch"
+                                />
+                            </div>
 
-                            <SelectGroup
-                                label="Is Active *"
-                                name="is_active"
-                                options={activeOptions}
-                                onChange={option => {
-                                    setDataState({
-                                        ...dataState,
-                                        is_active: option.value
-                                    })
-                                }}
-                                required
-                            />
+                            <div className="mb-5">
+                                <label className="block text-sm font-medium text-gray-700 mb-1">
+                                    Is Active
+                                </label>
+                                <Switch
+                                    onChange={handleActive}
+                                    checked={dataState.is_active}
+                                    className="react-switch"
+                                />
+                            </div>
 
                             <Button
                                 type="submit"
@@ -1091,33 +1041,27 @@ export default function ProductDetail({
                                 autoFocus
                             />
 
-                            <SelectGroup
-                                label="Is Main *"
-                                name="is_default"
-                                defaultValue={isDefaultOptions.find(option => option.value === dataState?.is_default)}
-                                options={isDefaultOptions}
-                                onChange={option => {
-                                    setDataState({
-                                        ...dataState,
-                                        is_default: option.value
-                                    })
-                                }}
-                                required
-                            />
+                            <div>
+                                <label className="block text-sm font-medium text-gray-700 mb-1">
+                                    Is Main
+                                </label>
+                                <Switch
+                                    onChange={handleMain}
+                                    checked={dataState.is_default}
+                                    className="react-switch"
+                                />
+                            </div>
 
-                            <SelectGroup
-                                label="Is Active *"
-                                name="is_active"
-                                defaultValue={activeOptions.find(activeOption => activeOption.value === dataState?.is_active)}
-                                options={activeOptions}
-                                onChange={option => {
-                                    setDataState({
-                                        ...dataState,
-                                        is_active: option.value
-                                    })
-                                }}
-                                required
-                            />
+                            <div className="mb-5">
+                                <label className="block text-sm font-medium text-gray-700 mb-1">
+                                    Is Active
+                                </label>
+                                <Switch
+                                    onChange={handleActive}
+                                    checked={dataState.is_active}
+                                    className="react-switch"
+                                />
+                            </div>
 
                             <Button
                                 type="submit"
