@@ -234,7 +234,6 @@ export default function ProductDetail({
 
 
     const openEditVariantModal = (index, variant) => {
-        console.log(variant)
         setDataState({
             id: variant.id,
             attribute1: variant.attribute1,
@@ -310,7 +309,6 @@ export default function ProductDetail({
         e.preventDefault()
 
         setIsLoading(true)
-        setError('')
 
         const { files } = e.target
 
@@ -334,7 +332,6 @@ export default function ProductDetail({
                     });
                 } else {
                     document?.querySelector('div[type=modal]')?.scrollIntoView({behavior: "smooth"})// window.scroll(0,0)
-                    setError(res.msg)
                     if (res.code === 401) {
                         router.push('/auth/login')
                     }
@@ -348,7 +345,6 @@ export default function ProductDetail({
     const handleIsDefaultGallery = async (id) => {
 
         setIsLoading(true)
-        setError('')
 
         const formData = new FormData();
         formData.append("_method", 'PUT')
@@ -368,7 +364,6 @@ export default function ProductDetail({
                     });
                 } else {
                     document?.querySelector('div[type=modal]')?.scrollIntoView({behavior: "smooth"})// window.scroll(0,0)
-                    setError(res.msg)
                     if (res.code === 401) {
                         router.push('/auth/login')
                     }
@@ -392,7 +387,6 @@ export default function ProductDetail({
         e.preventDefault()
 
         setIsLoading(true)
-        setError('')
 
         var formData = new FormData();
         formData.append("title", dataDetail.title);
@@ -458,7 +452,6 @@ export default function ProductDetail({
                     router.push('/product')
                 } else {
                     document?.querySelector('div[type=modal]')?.scrollIntoView({behavior: "smooth"})// window.scroll(0,0)
-                    setError(res.msg)
                     if (res.code === 401) {
                         router.push('/auth/login')
                     }
