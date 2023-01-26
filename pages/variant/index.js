@@ -86,7 +86,7 @@ const checkPermission = (userContext, permissionName) => {
 }
 
 const columnsTable = [
-  // {name: 'no', text: 'No.'},
+  {name: 'no', text: 'No.'},
   {name: 'title', text: 'Name'},
   {name: 'partner?.partner_name', text: 'Partner', render: item => item.partner?.partner_name},
   {name: 'created_at', text: 'Created At', render: item => FormatDateYMD(item.created_at)},
@@ -163,8 +163,7 @@ export default function Variant({partnerOptions}) {
 
       var formData = new FormData();
       formData.append("title", dataState.title);
-      formData.append("partner_id", dataState.partner_id);
-      formData.append("photo", dataState.photo);
+      formData.append("partner_id", dataState?.partner_id ?? '');
 
       const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/variant`,{
           method: 'POST',
@@ -209,7 +208,7 @@ export default function Variant({partnerOptions}) {
     var formData = new FormData();
     formData.append("_method", 'PUT');
     formData.append("title", dataState.title);
-    formData.append("partner_id", dataState.partner_id);
+    formData.append("partner_id", dataState?.partner_id ?? '');
 
     const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/variant/${dataState.id}`,{
         method: 'POST',
@@ -326,7 +325,7 @@ export default function Variant({partnerOptions}) {
                       (color === "light" ? "text-blueGray-700" : "text-white")
                     }
                   >
-                    Global Variant
+                    Variant
                   </h3>
                   <div className="">
                     {checkPermission(user, 'create variant') && !user?.partner_id &&
@@ -363,59 +362,6 @@ export default function Variant({partnerOptions}) {
             </div>
           </div>
         </div>
-        <div className="w-full mb-12 px-4">
-          <div
-            className={
-              "relative flex flex-col min-w-0 break-words w-full mb-6 shadow-lg rounded " +
-              (color === "light" ? "bg-white" : "bg-blueGray-700 text-white")
-            }
-          >
-            <div className="rounded-t mb-0 px-4 py-3 border-0">
-              <div className="flex flex-wrap items-center">
-                <div className="relative w-full px-4 max-w-full flex justify-between">
-                  <h3
-                    className={
-                      "font-semibold text-lg " +
-                      (color === "light" ? "text-blueGray-700" : "text-white")
-                    }
-                  >
-                    Partner Variant Data
-                  </h3>
-                  <div className="">
-                    {checkPermission(user, 'create variant') && 
-                      <Button
-                        onClick={() => setModalCreateIsOpen(true)}
-                        >
-                        Create
-                      </Button>
-                    }
-                    {/* <Link href="/variant/create">
-                      <Button>Create</Button>
-                    </Link> */}
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div className="relative w-full">
-
-              <hr />
-              {/* Projects table */}
-              <Table
-                columns={columnsTable.filter(item => !!user?.partner_id ? item.text !== 'Partner' : item)}
-                rows={variants.filter(item => !!item.partner_id)}
-                setRows={setVariants}
-                onEditCallback={checkPermission(user, 'edit variant') 
-                    ? (item) => ((item.partner_id && user?.partner_id) ? openEditModal(item) : undefined) 
-                    : undefined
-                  }
-                onDeleteCallback={checkPermission(user, 'delete variant')
-                    ? (itemId) => handleDeleteConfirmation(itemId)
-                    : undefined
-                  }
-              />
-            </div>
-          </div>
-        </div>
       </div>
 
       {/* create modal */}
@@ -431,13 +377,13 @@ export default function Variant({partnerOptions}) {
         <form autoComplete="off" onSubmit={handleSubmitCreate} className="">
             <InputGroups
                 name="title"
-                label="Name *"
+                label="Title *"
                 placeholder="Variant Title"
                 onChange={handleChangeField}
                 required
                 autoFocus
             />
-            {!(user?.partner?.id) && 
+            {/* {!(user?.partner?.id) && 
               <SelectGroup
                 label="Partner *"
                 name="partner_id"
@@ -449,7 +395,7 @@ export default function Variant({partnerOptions}) {
                   })
                 }} 
               />
-            }
+            } */}
 
 
             <Button 
@@ -474,14 +420,14 @@ export default function Variant({partnerOptions}) {
         <form autoComplete="off" onSubmit={handleSubmitEdit} className="">
             <InputGroups
                 name="title"
-                label="Name *"
+                label="Title *"
                 defaultValue={dataState.title}
                 placeholder="Variant Name"
                 onChange={handleChangeField}
                 required
                 autoFocus
             />
-            {!(user?.partner?.id)  &&
+            {/* {!(user?.partner?.id)  &&
               <SelectGroup
                 label="Partner *"
                 name="partner_id"
@@ -494,7 +440,7 @@ export default function Variant({partnerOptions}) {
                   })
                 }} 
               />
-            }
+            } */}
 
             <Button 
               type="submit"
