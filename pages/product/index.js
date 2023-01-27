@@ -92,15 +92,6 @@ export default function Product() {
         })
     }
 
-    const openModalStatus = async (e, product) => {
-        setDataState({
-            id: product.id,
-            title: product.title,
-            status: product.status,
-            descriptionReject: product.product_status.description
-        })
-        setModaStatusIsOpen(true)
-    }
 
     const openEditModal = (product) => {
         const variantsTemp = []
@@ -593,10 +584,6 @@ export default function Product() {
                                                                 className={`text-sm uppercase px-2 py-1 rounded shadow  mr-3 my-auto `}
                                                             >
                                                                 <i className="fas fa-trash"></i></button>,
-                                                            <button
-                                                                onClick={e => openModalStatus(e, item)}
-                                                                className={`text-sm uppercase px-2 py-1 rounded shadow  mr-1 my-auto `}
-                                                            ><i className="fas fa-ellipsis-vertical"></i></button>,
                                                             <IconDropdown
                                                                 icon="fas fa-ellipsis-vertical"
                                                                 list={['Approve', 'Reject']}
@@ -641,10 +628,11 @@ export default function Product() {
                                                                 className={`text-sm uppercase px-2 py-1 rounded shadow  mr-3 my-auto `}
                                                             >
                                                                 <i className="fas fa-trash"></i></button>,
-                                                            <button
-                                                                onClick={e => openModalStatus(e, item)}
-                                                                className={`text-sm uppercase px-2 py-1 rounded shadow  mr-1 my-auto `}
-                                                            ><i className="fas fa-ellipsis-vertical"></i></button>,
+                                                            <IconDropdown
+                                                                icon="fas fa-ellipsis-vertical"
+                                                                list={['Approve', 'Reject']}
+                                                                onClick={e => handleSubmitStatus(e, item)}
+                                                            />
                                                         ]}
                                                     />
                                                 </div>
@@ -684,10 +672,11 @@ export default function Product() {
                                                                 className={`text-sm uppercase px-2 py-1 rounded shadow  mr-3 my-auto `}
                                                             >
                                                                 <i className="fas fa-trash"></i></button>,
-                                                            <button
-                                                                onClick={e => openModalStatus(e, item)}
-                                                                className={`text-sm uppercase px-2 py-1 rounded shadow  mr-1 my-auto `}
-                                                            ><i className="fas fa-ellipsis-vertical"></i></button>,
+                                                            <IconDropdown
+                                                                icon="fas fa-ellipsis-vertical"
+                                                                list={['Approve', 'Reject']}
+                                                                onClick={e => handleSubmitStatus(e, item)}
+                                                            />
                                                         ]}
                                                     />
                                                 </div>
@@ -727,10 +716,11 @@ export default function Product() {
                                                                 className={`text-sm uppercase px-2 py-1 rounded shadow  mr-3 my-auto `}
                                                             >
                                                                 <i className="fas fa-trash"></i></button>,
-                                                            <button
-                                                                onClick={e => openModalStatus(e, item)}
-                                                                className={`text-sm uppercase px-2 py-1 rounded shadow  mr-1 my-auto `}
-                                                            ><i className="fas fa-ellipsis-vertical"></i></button>,
+                                                            <IconDropdown
+                                                                icon="fas fa-ellipsis-vertical"
+                                                                list={['Approve', 'Reject']}
+                                                                onClick={e => handleSubmitStatus(e, item)}
+                                                            />
                                                         ]}
                                                     />
                                                 </div>
@@ -770,10 +760,11 @@ export default function Product() {
                                                                 className={`text-sm uppercase px-2 py-1 rounded shadow  mr-3 my-auto `}
                                                             >
                                                                 <i className="fas fa-trash"></i></button>,
-                                                            <button
-                                                                onClick={e => openModalStatus(e, item)}
-                                                                className={`text-sm uppercase px-2 py-1 rounded shadow  mr-1 my-auto `}
-                                                            ><i className="fas fa-ellipsis-vertical"></i></button>,
+                                                            <IconDropdown
+                                                                icon="fas fa-ellipsis-vertical"
+                                                                list={['Approve', 'Reject']}
+                                                                onClick={e => handleSubmitStatus(e, item)}
+                                                            />
                                                         ]}
                                                     />
                                                 </div>
@@ -784,56 +775,6 @@ export default function Product() {
                             </div>
                         </div>
                         {/*End Tabs*/}
-                        {/* status modal */}
-                        <RegularModal
-                            isOpen={modalStatusIsOpen}
-                            setIsOpen={setModaStatusIsOpen}
-                            title="Change Status Product"
-                        >
-                            <div className="text-center text-red-500">
-                                {error && (<span>{error}</span>)}
-                            </div>
-                            <form autoComplete="off" onSubmit={handleSubmitStatus}>
-
-                                <h6 className="text-lg font-normal leading-normal mt-0 mb-2 text-blueGray-800 mb-4">
-                                    {dataState.title}
-                                </h6>
-
-                                <SelectGroup
-                                    label="Update Status Product *"
-                                    name="statusProduct"
-                                    defaultValue={statusOptionForAdmin.find(statusProduct => statusProduct.value === dataState?.status)}
-                                    options={(user?.partner?.id) ? statusOptionForPartner : statusOptionForAdmin}
-                                    onChange={option => {
-                                        setDataState({
-                                            ...dataState,
-                                            status: option.value
-                                        })
-                                    }}
-                                    required
-                                />
-
-                                {
-                                    dataState?.status === 3 ?
-                                        <InputGroups
-                                            name="descriptionReject"
-                                            label="Reason Rejected"
-                                            defaultValue={dataState.descriptionReject}
-                                            placeholder="For example, because the product contains sara"
-                                            onChange={handleChangeField}
-                                            required
-                                            autoFocus
-                                        />
-                                        : ''
-                                }
-
-                                <Button
-                                    type="submit"
-                                    disabled={isLoading}
-                                >Submit</Button>
-
-                            </form>
-                        </RegularModal>
 
                         {/* edit modal */}
                         <RegularModal
