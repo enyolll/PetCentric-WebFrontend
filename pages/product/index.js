@@ -11,6 +11,7 @@ import swal from 'sweetalert'
 import FormatDateYMD from "Utils/Date/FormatDateYMD";
 import TextareaGroup from "../../components/Input/TextareaGroup";
 import SelectGroup from "../../components/Input/SelectGroup";
+import IconDropdown from "../../components/Dropdowns/IconDropdown";
 
 
 const HEADER = {
@@ -278,17 +279,16 @@ export default function Product() {
             })
     }
 
-    const handleSubmitStatus = async e => {
-        e.preventDefault()
+    const handleSubmitStatus =  async (val, item) => {
         setIsLoading(true)
         setError('')
 
         var formData = new FormData();
         formData.append("_method", "PUT");
-        formData.append("status", dataState.status);
-        formData.append("description", dataState.descriptionReject);
+        formData.append("status", val === 'Approve' ? 2 : 3);
+        formData.append("description", '');
 
-        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/product/${dataState.id}/status`, {
+        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/product/${item.id}/status`, {
             method: 'POST',
             body: formData,
             headers: HEADER
@@ -297,13 +297,15 @@ export default function Product() {
             .then(res => {
                 if (res.code === 200) {
                     fetchProducts()
-                    setModaStatusIsOpen(false)
                     swal("Poof! Your product status has been update!", {
                         icon: "success",
                     });
                 } else {
                     document?.querySelector('div[type=modal]')?.scrollIntoView({behavior: "smooth"})// window.scroll(0,0)
                     setError(res.msg)
+                    swal(res.msg, {
+                        icon: "error",
+                    });
                     if (res.code === 401) {
                         router.push('/auth/login')
                     }
@@ -595,6 +597,11 @@ export default function Product() {
                                                                 onClick={e => openModalStatus(e, item)}
                                                                 className={`text-sm uppercase px-2 py-1 rounded shadow  mr-1 my-auto `}
                                                             ><i className="fas fa-ellipsis-vertical"></i></button>,
+                                                            <IconDropdown
+                                                                icon="fas fa-ellipsis-vertical"
+                                                                list={['Approve', 'Reject']}
+                                                                onClick={e => handleSubmitStatus(e, item)}
+                                                            />
                                                         ]}
                                                     />
                                                 </div>
