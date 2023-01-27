@@ -39,12 +39,49 @@ const components = {
     DropdownIndicator: null
 }
 
+const variantData = [
+    { label: "Color", value: "color"},
+    {label: "Size", value: "size"}
+]
+
 const createOption = label => ({
     label,
     value: label
 })
 
-export default function AddProduct() {
+export async function getServerSideProps(ctx) {
+    const cookies = nookies.get(ctx)
+
+    const resVariant = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/variant`, {
+        method: 'GET',
+        headers: {
+            accept: 'application/json',
+            authorization: 'Bearer ' + cookies.token,
+        },
+
+    })
+        .then(res => {
+            console.log(res.status)
+            return res.json()
+        })
+        .catch(err => console.error(err))
+
+    const variantsOption = resVariant.data.map(variant => ({
+        label: variant.title,
+        value: variant.title
+    }))
+
+    return {
+        props: {
+            variantsOptions: variantsOption,
+        },
+    }
+}
+
+export default function AddProduct( {
+                                        variantsOptions,
+                                        ...props
+                                    }) {
     const color = "light"
 
     const user = useContext(UserContext);
@@ -260,6 +297,7 @@ export default function AddProduct() {
     const changeSelectedKey = (index) => (e) => {
         if (index === 0) {
             setKeyVariantOne(e)
+            console.log(e)
             setShowNonTableCartesian(true)
             setShowTableCartesian(false)
         } else {
@@ -439,33 +477,33 @@ export default function AddProduct() {
                                     Product Photo
                                 </h6>
                                 <div className="grid grid-cols-6 gap-5 border border-solid rounded-md p-3 mt-2">
-                                    {
-                                        imageList.map((e, indexImgProduct) => {
-                                            return <div>
-                                                {
-                                                    imageProduct[indexImgProduct] !== undefined ? <label
-                                                            htmlFor={`group_images[${indexImgProduct}][file]`}> <img  src={imageProduct[indexImgProduct] !== undefined ? imageProduct[indexImgProduct].objectUrl : ''} className="shadow w-full object-cover rounded h-30 border-none"/> </label>
-                                                        : <label
-                                                            htmlFor={`group_images[${indexImgProduct}][file]`}>
-                                                            <div
-                                                                className="box-content border-dashed border-2 w-full border-sky-500 rounded h-30 grid place-items-center">
-                                                                <div className="fa fa-image"></div>
-                                                                {indexImgProduct + 1 === 1 ? 'Main Photos' : `Photos ${indexImgProduct+1}`}
-                                                            </div>
-                                                        </label>
-                                                }
+                                {
+                                    imageList.map((e, indexImgProduct) => {
+                                        return <div>
+                                            {
+                                                imageProduct[indexImgProduct] !== undefined ? <label
+                                                        htmlFor={`group_images[${indexImgProduct}][file]`}> <img  src={imageProduct[indexImgProduct] !== undefined ? imageProduct[indexImgProduct].objectUrl : ''} className="shadow w-full object-cover rounded h-30 border-none"/> </label>
+                                                    : <label
+                                                        htmlFor={`group_images[${indexImgProduct}][file]`}>
+                                                        <div
+                                                            className="box-content border-dashed border-2 w-full border-sky-500 rounded h-30 grid place-items-center">
+                                                            <div className="fa fa-image"></div>
+                                                            {indexImgProduct + 1 === 1 ? 'Main Photos' : `Photos ${indexImgProduct+1}`}
+                                                        </div>
+                                                    </label>
+                                            }
 
-                                                <input id={`group_images[${indexImgProduct}][file]`} type="file" name={`${indexImgProduct}`} hidden onChange={handleChangeImageProduct} />
+                                            <input id={`group_images[${indexImgProduct}][file]`} type="file" name={`${indexImgProduct}`} hidden onChange={handleChangeImageProduct} />
 
-                                                <div className="flex justify-center">
-                                                    <div>
-                                                        <p className="mt-1">{ imageProduct[indexImgProduct] !== undefined &&  indexImgProduct + 1 === 1 ? 'Main Photos' : '' }</p>
-                                                    </div>
+                                            <div className="flex justify-center">
+                                                <div>
+                                                    <p className="mt-1">{ imageProduct[indexImgProduct] !== undefined &&  indexImgProduct + 1 === 1 ? 'Main Photos' : '' }</p>
                                                 </div>
                                             </div>
-                                        })
-                                    }
-                                </div>
+                                        </div>
+                                    })
+                                }
+                            </div>
                             </div>
                             <div className="p-4 pb-6 bg-white shadow-md rounded mt-6">
                                 <h6 className="text-xl font-normal leading-normal mt-0 mb-2 text-blueGray-800">
@@ -564,32 +602,43 @@ export default function AddProduct() {
                                     {listVariants.map((element, index) => {
                                         return <div className="flex mt-3">
                                             <div className="mr-4 w-20">
-                                                <SelectGroup
-                                                    label={`Type Variant #${index+1}`}
-                                                    name={`keyVariant${index+1}`}
+                                                {/*<SelectGroup*/}
+                                                {/*    label={`Type Variant #${index+1}`}*/}
+                                                {/*    name={`keyVariant${index+1}`}*/}
+                                                {/*    onChange={changeSelectedKey(index)}*/}
+                                                {/*    options={*/}
+                                                {/*        index === 1 ? selectedKeyVariantOne.value === 'color' ? [*/}
+                                                {/*                {label: "Size", value: "size"}*/}
+                                                {/*            ] : [*/}
+                                                {/*                { label: "Color", value: "color"}*/}
+                                                {/*            ] :*/}
+                                                {/*            [*/}
+                                                {/*                { label: "Color", value: "color"},*/}
+                                                {/*                {label: "Size", value: "size"}*/}
+                                                {/*            ]*/}
+                                                {/*    }*/}
+                                                {/*    required*/}
+                                                {/*/>*/}
+                                                <label className="block text-sm font-medium text-gray-700 mb-1">
+                                                    {`Type Variant #${index+1}`}
+                                                </label>
+                                                <CreatableSelect
+                                                    className="mb-3"
+                                                    components={components}
+                                                    // defaultValue={{label: dataDetail.variant1, value: dataDetail.variant1}}
+                                                    options={variantsOptions}
                                                     onChange={changeSelectedKey(index)}
-                                                    options={
-                                                        index === 1 ? selectedKeyVariantOne.value === 'color' ? [
-                                                                {label: "Size", value: "size"}
-                                                            ] : [
-                                                                { label: "Color", value: "color"}
-                                                            ] :
-                                                            [
-                                                                { label: "Color", value: "color"},
-                                                                {label: "Size", value: "size"}
-                                                            ]
-                                                    }
-                                                    required
+                                                    placeholder="Type variant and press enter..."
                                                 />
                                             </div>
 
                                             {
                                                 index === 0 ? selectedKeyVariantOne.length !== 0 ?
-                                                        selectedKeyVariantOne.value === 'color' ?
+                                                        selectedKeyVariantOne.value === selectedKeyVariantOne.value ?
                                                             <div className="flex flex-auto">
                                                                 <div className="flex-auto w-full">
                                                                     <label className="block text-sm font-medium text-gray-700 mb-1">
-                                                                        Color Variant
+                                                                        { selectedKeyVariantOne.value } Variant
                                                                     </label>
                                                                     <CreatableSelect
                                                                         components={components}
@@ -680,8 +729,11 @@ export default function AddProduct() {
                                                             <div className="flex flex-auto">
                                                                 <div className="flex-auto w-full">
                                                                     <label className="block text-sm font-medium text-gray-700 mb-1">
-                                                                        Size Variant
+                                                                        { selectedKeyVariantOne.value } Variant
                                                                     </label>
+                                                                    {/*<label className="block text-sm font-medium text-gray-700 mb-1">*/}
+                                                                    {/*    Size Variant*/}
+                                                                    {/*</label>*/}
                                                                     <CreatableSelect
                                                                         components={components}
                                                                         inputValue={inputValueOne}
@@ -771,11 +823,11 @@ export default function AddProduct() {
                                                         : ''
                                                     :
                                                     selectedKeyVariantTwo.length !== 0 ?
-                                                        selectedKeyVariantTwo.value === 'color' ?
+                                                        selectedKeyVariantTwo.value === selectedValueVariantTwo.value ?
                                                             <div className="flex flex-auto">
                                                                 <div className="flex-auto w-full">
                                                                     <label className="block text-sm font-medium text-gray-700 mb-1">
-                                                                        Color Variant
+                                                                        { selectedKeyVariantTwo.value } Variant
                                                                     </label>
                                                                     <CreatableSelect
                                                                         components={components}
@@ -805,10 +857,11 @@ export default function AddProduct() {
                                                                     </button>
                                                                 </div>
                                                             </div> :
+                                                            //aaa
                                                             <div className="flex flex-auto">
                                                                 <div className="flex-auto w-full">
                                                                     <label className="block text-sm font-medium text-gray-700 mb-1">
-                                                                        Size Variant
+                                                                        { selectedKeyVariantTwo.value } Variant
                                                                     </label>
                                                                     <CreatableSelect
                                                                         components={components}

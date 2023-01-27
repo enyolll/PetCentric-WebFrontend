@@ -2771,6 +2771,14 @@ select {
   height: 6rem;
 }
 
+.h-30 {
+  height: 9rem;
+}
+
+.h-50 {
+  height: 13.6rem;
+}
+
 .h-auto {
   height: auto;
 }
