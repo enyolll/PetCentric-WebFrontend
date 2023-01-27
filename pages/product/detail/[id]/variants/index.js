@@ -166,15 +166,18 @@ export default function ProductDetail({
                 }
             })
             .then(res => {
+                const galleries = []
                 const addedIndexVariants = res.data.product_variants.map((item, index) => ({
                     ...item,
                     no: index + 1,
                     imageUrl: item?.product_gallery?.image_url
                 }))
-                const addedIndexGallery = res.data.product_galleries.map((item, index) => ({
-                    ...item,
-                    no: index + 1,
-                }))
+                const addedIndexGallery = res.data.product_galleries.map((item, index) =>
+                {
+                    if (item.is_variant === 0) {
+                        galleries.push(item)
+                    }
+                })
                 setDetailProduct(res.data)
                 setDataDetail({
                     id: res.data.id,
@@ -190,7 +193,7 @@ export default function ProductDetail({
                 setVariants(addedIndexVariants)
                 setKeyVariant1(res.data.variants?.variant1)
                 setKeyVariant2(res.data.variants?.variant2)
-                setImageGallery(addedIndexGallery)
+                setImageGallery(galleries)
 
             })
             .catch(err => console.error(err))
