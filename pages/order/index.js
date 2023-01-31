@@ -14,6 +14,7 @@ import FormatDateYMD from "Utils/Date/FormatDateYMD";
 import ButtonDropdown from "components/Dropdowns/ButtonDropdown";
 import FormatToRp from "Utils/Currency/FormatToRp";
 import Datepicker from "react-tailwindcss-datepicker"; 
+import { OrderStatus } from "Utils/Order/Status";
 
 export async function getServerSideProps(ctx) {
   const cookies = nookies.get(ctx)
@@ -114,9 +115,8 @@ const now = [
 const getOrdersData = async (
   start = '',
   end = '',
-  filterName = '',
-  filterValue = '',
-  transType = false,
+  status = '',
+  search = '',
   callback
 ) => {
   if(!!start && !!!end)
@@ -124,7 +124,7 @@ const getOrdersData = async (
   if(!!end && !!!start)
     start = now;
   const cookies = parseCookies()
-  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/admin/orders?start=${start}&end=${end}&collumn_search=${filterName}&search=${filterValue}`, {
+  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/admin/orders?start=${start}&end=${end}&status=${status}&search=${search}`, {
     method: 'GET',
     headers: {
       accept: 'application/json',
@@ -211,7 +211,7 @@ export default function Order({
 
   const [orders, setOrders] = useState([])
   const [openTab, setOpenTab] = useState(1);
-  const [modalEditIsOpen, setModalEditIsOpen] = useState(false);
+  const [trackingModalIsOpen, setTrackingModalIsOpen] = useState(true);
   const [filterDateRange, setFilterDateRange] = useState({ 
     startDate: new Date(), 
     endDate: new Date().setMonth(11) 
@@ -220,11 +220,8 @@ export default function Order({
   const [dataState, setDataState] = useState({
       start: '',
       end: '',
-      status_order: '',
-      filter_name: '',
-      filter_value: '',
-      service: '',
-      partner: '',
+      status: '',
+      search: '',
   });
   const [transType, settransType] = useState('')
   const [error, setError] = useState('')
@@ -244,9 +241,8 @@ export default function Order({
     getOrdersData(
       dataState.start, 
       dataState.end, 
-      dataState.filter_name, 
-      dataState.filter_value, 
-      transType,
+      dataState.status, 
+      dataState.search, 
       (data) => {
         setOrders(data)
       }
@@ -262,14 +258,14 @@ export default function Order({
 
   
 
-  const openEditModal = (order) => {
+  const openTrackingModal = (order) => {
     setDataState({
       ...dataState,
       id : order.id,
       status_order: order.status_order
     })
     console.log(dataState);
-    setModalEditIsOpen(true)
+    setTrackingModalIsOpen(true)
     console.log(dataState)
   }
   
@@ -298,7 +294,7 @@ export default function Order({
         if(res.code === 200){
           updateOrdersData()
           console.log('success')
-          setModalEditIsOpen(false)
+          setTrackingModalIsOpen(false)
         }else{
           setError(res.msg)
           if(res.code === 401){
@@ -469,7 +465,8 @@ export default function Order({
                       <div className="w-full grid grid-cols-3 justify-center">
                         <div id="product" className="px-4 w-full flex flex-col border-r">
                           <div className="border rounded inline-flex justify-between">
-                            <img width="56px" height="56px" src="/img/user-icon.png" alt="" />
+                          {/* {JSON.stringify(order.order_partners?.[0]?.order_partner_products?.[0])} */}
+                            <img  className="object-cover" width="60px" height="60px" src={order.order_partners?.[0]?.order_partner_products?.[0]?.product?.product_gallery?.image_url} alt="" />
                             <div className="px-2 w-full flex flex-col whitespace-pre-wrap">
                               <span>{order.order_partners?.[0]?.order_partner_products?.[0]?.title}</span>
                               <span>SKU : {order.order_partners?.[0]?.order_partner_products?.[0]?.sku}</span>
@@ -507,10 +504,23 @@ export default function Order({
                       <span>Total Payment</span>
                       <span>{order.price_total}</span>
                     </div>
-                    <div className="px-4 py-2 w-full inline-flex justify-end">
-                      <div className="w-20">
-                        <Button>Tracking</Button>
+                    <div className="px-4 py-2 w-full inline-flex justify-end space-x-4">
+                    {order.order_status.status === OrderStatus.Shipping && (
+
+                      <div className="w-32">
+                        <Button  className="w-32" onClick={() => openTrackingModal(1)}>Tracking</Button>
                       </div>
+                    )}
+                    {order.order_status.status === OrderStatus.New && (
+                      <>
+                        <div className="w-52">
+                          <Button >Confirm Payment</Button>
+                        </div>
+                        <div className="w-32">
+                          <Button outlined>Reject</Button>
+                        </div>
+                      </>
+                    )}
                     </div>
                   </div>
                 ))}
@@ -522,38 +532,45 @@ export default function Order({
 
 
       
-      {/* edit modal */}
+      {/* Tracking Modal modal */}
       <RegularModal
-        isOpen={modalEditIsOpen}
-        setIsOpen={setModalEditIsOpen}
-        title="Update Order"
+        isOpen={trackingModalIsOpen}
+        setIsOpen={setTrackingModalIsOpen}
+        title="Tracking"
       >
-        {/* form */}
-        <div className="text-center text-red-500">
-          {error && (<span>{error}</span>)}
+        <div className="w-full flex flex-col space-y-4">
+          <div className="w-full grid grid-cols-2 gap-4">
+            <div className="px-12 flex flex-col space-y-2">
+              <strong>Expedition</strong>
+              <p>JNE - Trucking</p>
+            </div>
+            <div className="px-12 flex flex-col space-y-2">
+              <strong>Estimation Arrival</strong>
+              <p>03-04 June 2023</p>
+            </div>
+            <div className="px-12 flex flex-col space-y-2">
+              <strong>Service</strong>
+              <p>JNE - Trucking</p>
+            </div>
+            <div className="px-12 flex flex-col space-y-2">
+              <strong>Status</strong>
+              <p>Delivered</p>
+            </div>
           </div>
-        <form autoComplete="off" onSubmit={handleSubmitEdit} className="">
-            <SelectGroup
-              label="Status Order *"
-              name="status_order"
-              options={statusOrderOptions}
-              defaultValue={statusOrderOptions.find(option => option.value === dataState.status_order)}
-              onChange={option => {
-                setDataState({
-                  ...dataState,
-                  status_order: option.value
-                })
-              }} 
-              isDisabled={dataState.status_order === 'Complete'}
-              required
-            />
-
-            <Button 
-              type="submit"
-              disabled={isLoading || dataState.status_order === 'Complete'}  
-            >Submit</Button>
-
-        </form>
+          <div className="px-12 w-full inline-flex space-y-12 border-t-2 border-b-2 py-4">
+            <strong>No. Resi</strong>
+            <p>TLJC3DFC83RX5HWR</p>
+          </div>
+          <div className="p-6 flex flex-col">
+            {new Array(5).fill(1).map((item, index) => (
+              <div className="relative w-full flex flex-col space-y-4 pb-6 pl-6 " style={{ borderLeft:'3px solid', borderStyle: 'dashed' }}>
+                <div className="w-4 h-4 rounded-full  absolute" style={{ background: 'green', left: '-9px' }}></div>
+                <strong className="mt-0" style={{ margin:'0px' }}>WITH DELIVERY COURIER [JAKARTA, SP PANCORAN]</strong>
+                <p>08.46 WIB | 04 June 2023</p>
+              </div>
+            ))}
+          </div>
+        </div>
       </RegularModal>
     </>
   );
