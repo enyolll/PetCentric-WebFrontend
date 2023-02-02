@@ -9,6 +9,7 @@ import swal from 'sweetalert'
 import TextareaGroup from "../../../components/Input/TextareaGroup";
 import UserContext from "contexts/UserContext";
 import CreatableSelect from "react-select/creatable"
+import Switch from "react-switch";
 
 
 
@@ -17,32 +18,9 @@ const HEADER = {
     authorization: 'Bearer ' + parseCookies().token,
 }
 
-const colorOptions = [
-    { label: "Merah", value: "merah"},
-    { label: "Biru", value: "biru",},
-    { label: "Hijau", value: "hijau"},
-];
-
-
-const sizeOptions = [
-    { label: "23", value: "23"},
-    { label: "34", value: "34"},
-    { label: "45", value: "45" },
-];
-
-const optionStatus = [
-    { label: "Active", value: '1'},
-    { label: "InActive", value: '0'},
-];
-
 const components = {
     DropdownIndicator: null
 }
-
-const variantData = [
-    { label: "Color", value: "color"},
-    {label: "Size", value: "size"}
-]
 
 const createOption = label => ({
     label,
@@ -321,7 +299,11 @@ export default function AddProduct( {
     }
 
     const handleToggle =  index => e => {
-        setToggle({...toggle, [index]: e.value})
+        setToggle(prevToggles => {
+            const newToggles = {...prevToggles};
+            newToggles[index] = !newToggles[index];
+            return newToggles;
+        });
     }
 
     const handleSubmit = async e => {
@@ -385,7 +367,7 @@ export default function AddProduct( {
                 formData.append(`group_variants[${index}][price]`, dataState[`price_${index}`])
                 formData.append(`group_variants[${index}][stock]`, dataState[`stock_${index}`])
                 formData.append(`group_variants[${index}][weight]`, dataState[`weight_${index}`])
-                formData.append(`group_variants[${index}][is_active]`, toggle[index])
+                formData.append(`group_variants[${index}][is_active]`, toggle[index] ? 1 : 0)
                 formData.append(`group_variants[${index}][is_default]`, index === 0 ? 1 : 0)
             })
         } else {
@@ -394,7 +376,7 @@ export default function AddProduct( {
                 formData.append(`group_variants[${index}][price]`, dataState[`price_${index}`])
                 formData.append(`group_variants[${index}][stock]`, dataState[`stock_${index}`])
                 formData.append(`group_variants[${index}][weight]`, dataState[`weight_${index}`])
-                formData.append(`group_variants[${index}][is_active]`, toggle[index])
+                formData.append(`group_variants[${index}][is_active]`, toggle[index] ? 1 : 0)
                 formData.append(`group_variants[${index}][is_default]`, index === 0 ? 1 : 0)
             })
         }
@@ -979,6 +961,7 @@ export default function AddProduct( {
                                                                     <InputGroups
                                                                         name={`price_${indexTableNonCartesian}`}
                                                                         onChange={handleChange}
+                                                                        defaultValue={0}
                                                                         placeholder="Rp. 64.000"
                                                                         required
                                                                     />
@@ -1008,11 +991,20 @@ export default function AddProduct( {
                                                                     />
                                                                 </td>
                                                                 <td>
-                                                                    <SelectGroup
-                                                                        options={optionStatus}
-                                                                        name={`status`}
+                                                                    <Switch
                                                                         onChange={handleToggle(indexTableNonCartesian)}
-                                                                        required
+                                                                        checked={toggle[indexTableNonCartesian]}
+                                                                        className="react-switch"
+                                                                        boxShadow="0px 1px 5px rgba(0, 0, 0, 0.6)"
+                                                                        activeBoxShadow="0px 0px 1px 10px rgba(0, 0, 0, 0.2)"
+                                                                        height={20}
+                                                                        width={48}
+                                                                        id="material-switch"
+                                                                        onColor="#B0ED78"
+                                                                        onHandleColor="#5CC623"
+                                                                        handleDiameter={30}
+                                                                        uncheckedIcon={false}
+                                                                        checkedIcon={false}
                                                                     />
                                                                 </td>
                                                             </tr>
@@ -1093,6 +1085,7 @@ export default function AddProduct( {
                                                                             name={`price_${indexTableCartesian}`}
                                                                             onChange={handleChange}
                                                                             placeholder="Rp. 64.000"
+                                                                            defaultValue={0}
                                                                             required
                                                                         />
                                                                     </td>
@@ -1121,11 +1114,20 @@ export default function AddProduct( {
                                                                         />
                                                                     </td>
                                                                     <td>
-                                                                        <SelectGroup
-                                                                            options={optionStatus}
-                                                                            name={`status`}
+                                                                        <Switch
                                                                             onChange={handleToggle(indexTableCartesian)}
-                                                                            required
+                                                                            checked={toggle[indexTableCartesian]}
+                                                                            className="react-switch"
+                                                                            boxShadow="0px 1px 5px rgba(0, 0, 0, 0.6)"
+                                                                            activeBoxShadow="0px 0px 1px 10px rgba(0, 0, 0, 0.2)"
+                                                                            height={20}
+                                                                            width={48}
+                                                                            id="material-switch"
+                                                                            onColor="#B0ED78"
+                                                                            onHandleColor="#5CC623"
+                                                                            handleDiameter={30}
+                                                                            uncheckedIcon={false}
+                                                                            checkedIcon={false}
                                                                         />
                                                                     </td>
                                                                 </tr>
@@ -1171,6 +1173,7 @@ export default function AddProduct( {
                                                 label="Price *"
                                                 onChange={handleChange}
                                                 placeholder="Rp. 64.000"
+                                                defaultValue={0}
                                                 required
                                             />
                                         </div>
@@ -1180,21 +1183,6 @@ export default function AddProduct( {
                                             Manage Product
                                         </h6>
                                         <div>
-                                            {/*<SelectGroup*/}
-                                            {/*    label="Status Product *"*/}
-                                            {/*    name={`group_variants[0][is_active]`}*/}
-                                            {/*    defaultValue={{label: "Active",value: 1}}*/}
-                                            {/*    options={[{label: "Nonactive",*/}
-                                            {/*        value: 0},{label: "Active",*/}
-                                            {/*        value: 1}]}*/}
-                                            {/*    onChange={option => {*/}
-                                            {/*        setSelectData({*/}
-                                            {/*            ...selectData,*/}
-                                            {/*            status_product : option.value*/}
-                                            {/*        })*/}
-                                            {/*    }}*/}
-                                            {/*    required*/}
-                                            {/*/>*/}
                                             <div hidden>
                                                 <InputGroups
                                                     hidden
