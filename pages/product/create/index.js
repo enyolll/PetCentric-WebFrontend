@@ -332,6 +332,7 @@ export default function AddProduct( {
         formData.append("title", dataState.title)
         formData.append("description", dataState.description)
         formData.append("product_category_id", selectData.product_category_id)
+        formData.append("status", dataState.status)
         if (selectedKeyVariantOne.length !== 0) {
             formData.append("variants[0]", selectedKeyVariantOne.value === undefined ? '' : selectedKeyVariantOne.value)
         }
@@ -444,6 +445,14 @@ export default function AddProduct( {
                 setInputValueTwo("")
                 event.preventDefault()
         }
+    }
+
+    const changeStatus = (status) => {
+        setDataState({
+                ...dataState,
+                status: status,
+            }
+        )
     }
 
     return (
@@ -940,7 +949,7 @@ export default function AddProduct( {
                                                             <th>Price *</th>
                                                             <th>Stock *</th>
                                                             <th>SKU *</th>
-                                                            <th>Weight *</th>
+                                                            <th>Weight (gram)*</th>
                                                             <th>Status *</th>
                                                         </tr>
                                                         </thead>
@@ -1017,6 +1026,7 @@ export default function AddProduct( {
                                                 <InputGroups
                                                     label="Min Order *"
                                                     name="min_order"
+                                                    defaultValue={1}
                                                     onChange={handleChange}
                                                     placeholder="Min Order"
                                                     required
@@ -1051,7 +1061,7 @@ export default function AddProduct( {
                                                                 <th>Price *</th>
                                                                 <th>Stock *</th>
                                                                 <th>SKU *</th>
-                                                                <th>Weight *</th>
+                                                                <th>Weight (gram)*</th>
                                                                 <th>Status *</th>
                                                             </tr>
                                                             </thead>
@@ -1130,6 +1140,7 @@ export default function AddProduct( {
                                                         label="Min Order *"
                                                         name="min_order"
                                                         onChange={handleChange}
+                                                        defaultValue={1}
                                                         placeholder="Min Order"
                                                         required
                                                     />
@@ -1151,6 +1162,7 @@ export default function AddProduct( {
                                                 label="Min Order *"
                                                 name="min_order"
                                                 onChange={handleChange}
+                                                defaultValue={1}
                                                 placeholder="Min Order"
                                                 required
                                             />
@@ -1195,7 +1207,7 @@ export default function AddProduct( {
                                             </div>
                                             <InputGroups
                                                 name="weight_single"
-                                                label="Weight *"
+                                                label="Weight (gram)*"
                                                 placeholder="Weight..."
                                                 type="number"
                                                 onChange={handleChange}
@@ -1221,9 +1233,18 @@ export default function AddProduct( {
                                 </div> : ''
                             }
                             <hr className="my-6"/>
-                            <Button type="submit" disabled={isLoading}>
-                                Save Product
-                            </Button>
+                            {/*<Button type="submit" disabled={isLoading}>*/}
+                            {/*    Save Product*/}
+                            {/*</Button>*/}
+
+                            <div className="grid grid-cols-2 gap-4">
+                                <Button type="submit" disabled={isLoading} onClick={() => changeStatus(0)}>
+                                    Save as Draft
+                                </Button>
+                                <Button type="submit" disabled={isLoading} onClick={() => changeStatus(1)}>
+                                    Save Request Approval
+                                </Button>
+                            </div>
                         </div>
                     </div>
                 </form>
