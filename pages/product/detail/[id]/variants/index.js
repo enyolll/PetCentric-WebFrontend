@@ -933,7 +933,17 @@ export default function ProductDetail({
                                 <Switch
                                     onChange={handleMain}
                                     checked={dataState.is_default}
+                                    boxShadow="0px 1px 5px rgba(0, 0, 0, 0.6)"
+                                    activeBoxShadow="0px 0px 1px 10px rgba(0, 0, 0, 0.2)"
+                                    height={20}
+                                    width={48}
                                     className="react-switch"
+                                    id="material-switch"
+                                    onColor="#B0ED78"
+                                    onHandleColor="#5CC623"
+                                    handleDiameter={30}
+                                    uncheckedIcon={false}
+                                    checkedIcon={false}
                                 />
                             </div>
 
@@ -944,7 +954,17 @@ export default function ProductDetail({
                                 <Switch
                                     onChange={handleActive}
                                     checked={dataState.is_active}
+                                    boxShadow="0px 1px 5px rgba(0, 0, 0, 0.6)"
+                                    activeBoxShadow="0px 0px 1px 10px rgba(0, 0, 0, 0.2)"
+                                    height={20}
+                                    width={48}
                                     className="react-switch"
+                                    id="material-switch"
+                                    onColor="#B0ED78"
+                                    onHandleColor="#5CC623"
+                                    handleDiameter={30}
+                                    uncheckedIcon={false}
+                                    checkedIcon={false}
                                 />
                             </div>
 
@@ -1052,6 +1072,17 @@ export default function ProductDetail({
                                     onChange={handleMain}
                                     checked={dataState.is_default}
                                     className="react-switch"
+                                    boxShadow="0px 1px 5px rgba(0, 0, 0, 0.6)"
+                                    activeBoxShadow="0px 0px 1px 10px rgba(0, 0, 0, 0.2)"
+                                    height={20}
+                                    width={48}
+                                    className="react-switch"
+                                    id="material-switch"
+                                    onColor="#B0ED78"
+                                    onHandleColor="#5CC623"
+                                    handleDiameter={30}
+                                    uncheckedIcon={false}
+                                    checkedIcon={false}
                                 />
                             </div>
 
@@ -1063,6 +1094,17 @@ export default function ProductDetail({
                                     onChange={handleActive}
                                     checked={dataState.is_active}
                                     className="react-switch"
+                                    boxShadow="0px 1px 5px rgba(0, 0, 0, 0.6)"
+                                    activeBoxShadow="0px 0px 1px 10px rgba(0, 0, 0, 0.2)"
+                                    height={20}
+                                    width={48}
+                                    className="react-switch"
+                                    id="material-switch"
+                                    onColor="#B0ED78"
+                                    onHandleColor="#5CC623"
+                                    handleDiameter={30}
+                                    uncheckedIcon={false}
+                                    checkedIcon={false}
                                 />
                             </div>
 

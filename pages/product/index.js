@@ -571,7 +571,7 @@ export default function Product() {
                                                                 onClick={e => router.push(`/product/detail/${item.id}/variants`)}
                                                                 className={`text-sm uppercase px-2 py-1 rounded shadow  mr-3 my-auto `}
                                                             >
-                                                                <i className="fas fa-circle-info"></i>
+                                                                <i className="fas fa-edit"></i>
                                                             </button>,
                                                             
                                                             <button
@@ -610,7 +610,7 @@ export default function Product() {
                                                                 onClick={e => router.push(`/product/detail/${item.id}/variants`)}
                                                                 className={`text-sm uppercase px-2 py-1 rounded shadow  mr-3 my-auto `}
                                                             >
-                                                                <i className="fas fa-circle-info"></i>
+                                                                <i className="fas fa-edit"></i>
                                                             </button>,
                                                             
                                                             <button
@@ -649,7 +649,7 @@ export default function Product() {
                                                                 onClick={e => router.push(`/product/detail/${item.id}/variants`)}
                                                                 className={`text-sm uppercase px-2 py-1 rounded shadow  mr-3 my-auto `}
                                                             >
-                                                                <i className="fas fa-circle-info"></i>
+                                                                <i className="fas fa-edit"></i>
                                                             </button>,
                                                             
                                                             <button
@@ -688,7 +688,7 @@ export default function Product() {
                                                                 onClick={e => router.push(`/product/detail/${item.id}/variants`)}
                                                                 className={`text-sm uppercase px-2 py-1 rounded shadow  mr-3 my-auto `}
                                                             >
-                                                                <i className="fas fa-circle-info"></i>
+                                                                <i className="fas fa-edit"></i>
                                                             </button>,
                                                             
                                                             <button
@@ -727,7 +727,7 @@ export default function Product() {
                                                                 onClick={e => router.push(`/product/detail/${item.id}/variants`)}
                                                                 className={`text-sm uppercase px-2 py-1 rounded shadow  mr-3 my-auto `}
                                                             >
-                                                                <i className="fas fa-circle-info"></i>
+                                                                <i className="fas fa-edit"></i>
                                                             </button>,
                                                             
                                                             <button
