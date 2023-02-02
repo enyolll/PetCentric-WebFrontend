@@ -255,9 +255,8 @@ export default function Sidebar() {
                                 <MenuItem name="Point" pathname="/point"/>
                             )}
                             {checkPermission(user, "read memberships") && (
-                                <MenuItem name="Membership (Transaction)" pathname="/membership"/>
+                                <MenuItem name="Membership Transaction" pathname="/transaction-membership"/>
                             )}
-
                             <li className="items-center">
                                 <div
                                     className="inline-flex justify-between w-full cursor-pointer"
@@ -461,7 +460,7 @@ export default function Sidebar() {
                             {checkPermission(user, "transaction memberships") && (
                                 <MenuItem
                                     name="Membership Type"
-                                    pathname="/transaction-membership"
+                                    pathname="/membership"
                                 />
                             )}
 
