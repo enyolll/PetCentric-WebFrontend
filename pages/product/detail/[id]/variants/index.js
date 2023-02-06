@@ -452,9 +452,9 @@ export default function ProductDetail({ variantsOptions, ...props }) {
           });
           router.push("/product");
         } else {
-          document
-            ?.querySelector("div[type=modal]")
-            ?.scrollIntoView({ behavior: "smooth" }); // window.scroll(0,0)
+          swal("Oops! " + res.msg, {
+            icon: "warning",
+          });
           if (res.code === 401) {
             router.push("/auth/login");
           }
