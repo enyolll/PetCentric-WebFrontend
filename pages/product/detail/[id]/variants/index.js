@@ -64,14 +64,63 @@ export async function getServerSideProps(ctx) {
     value: variant.title,
   }));
 
+  const resPartner = await fetch(
+    `${process.env.NEXT_PUBLIC_API_URL}/api/v1/partner`,
+    {
+      method: "GET",
+      headers: {
+        accept: "application/json",
+        authorization: "Bearer " + cookies.token,
+      },
+    }
+  )
+    .then((res) => {
+      console.log(res.status);
+      return res.json();
+    })
+    .catch((err) => console.error(err));
+
+  const partners = [];
+  resPartner.data.map((element, index) => {
+    partners.push({ label: element.partner_name, value: element.id });
+  });
+
+  const resCategory = await fetch(
+    `${process.env.NEXT_PUBLIC_API_URL}/api/v1/product_category`,
+    {
+      method: "GET",
+      headers: {
+        accept: "application/json",
+        authorization: "Bearer " + cookies.token,
+      },
+    }
+  )
+    .then((res) => {
+      console.log(res.status);
+      return res.json();
+    })
+    .catch((err) => console.error(err));
+
+  const categories = [];
+  resCategory.data.map((element, index) => {
+    categories.push({ label: element.name, value: element.id });
+  });
+
   return {
     props: {
       variantsOptions: variantsOption,
+      partnerData: partners,
+      categoryData: categories,
     },
   };
 }
 
-export default function ProductDetail({ variantsOptions, ...props }) {
+export default function ProductDetail({
+  variantsOptions,
+  partnerData,
+  categoryData,
+  ...props
+}) {
   const color = "light";
 
   const user = useContext(UserContext);
@@ -98,62 +147,13 @@ export default function ProductDetail({ variantsOptions, ...props }) {
     "img6",
   ]);
 
-  const [partnerData, setPartnerData] = useState([]);
-  const [categoryData, setCategoryData] = useState([]);
-
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
-    fetchCategory();
-    fetchPartners();
     fetchDetailProducts();
   }, []);
-
-  const fetchPartners = async () => {
-    await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/partner`, {
-      method: "GET",
-      headers: HEADER,
-    })
-      .then((res) => {
-        if (res.status === 200) {
-          return res.json();
-        } else {
-          console.log("not 200");
-        }
-      })
-      .then((res) => {
-        const partners = [];
-        res.data.map((element, index) => {
-          partners.push({ label: element.partner_name, value: element.id });
-        });
-        setPartnerData(partners);
-      })
-      .catch((err) => console.error(err));
-  };
-
-  const fetchCategory = async () => {
-    await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/product_category`, {
-      method: "GET",
-      headers: HEADER,
-    })
-      .then((res) => {
-        if (res.status === 200) {
-          return res.json();
-        } else {
-          console.log("not 200");
-        }
-      })
-      .then((res) => {
-        const categories = [];
-        res.data.map((element, index) => {
-          categories.push({ label: element.name, value: element.id });
-        });
-        setCategoryData(categories);
-      })
-      .catch((err) => console.error(err));
-  };
 
   const fetchDetailProducts = async () => {
     setIsLoading(true);
