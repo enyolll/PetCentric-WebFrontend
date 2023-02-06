@@ -159,7 +159,7 @@ export default function MarketingPromotion() {
       .then((res) => res.json())
       .then((res) => {
         if (res.code === 200) {
-          fetchPromotionProducts();
+          fetchPromo();
           console.log("success");
           setModalCreateIsOpen(false);
         } else {
@@ -231,7 +231,7 @@ export default function MarketingPromotion() {
       })
       .then((res) => {
         if (res.code === 200) {
-          fetchPromotionProducts();
+          fetchPromo();
           console.log("success");
         } else {
           setError(res.msg);
