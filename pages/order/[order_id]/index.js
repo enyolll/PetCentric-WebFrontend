@@ -121,7 +121,7 @@ export default function OrderDetail({
                   <div className="w-full inline-flex justify-between items-center">
                       <div className="w-full text-right flex flex-col space-y-2">
                         <strong className="text-blue-500">Invoice No.</strong>
-                        <p>Iruka Pet Aesthetic Bandung</p>
+                        <p>{order?.order_partners?.map(item => item.partner_name).join(', ')}</p>
                       </div>
                   </div>
                 </div>
@@ -131,19 +131,23 @@ export default function OrderDetail({
                 <div className="w-full grid grid-cols-2 px-12 gap-4">
                   <div className="w-full flex flex-col space-y-2">
                     <strong>Seller</strong>
-                    <p>{order?.order_partners?.map(item => item.partner_name)}.join(', ')</p>
+                    <p>{order?.order_partners?.map(item => item.partner_name).join(', ')}</p>
                   </div>
                   <div className="w-full flex flex-col space-y-2">
                     <strong>Account Name</strong>
-                    <p>Ibu Budi</p>
+                    <p>{order?.customer?.username}</p>
                   </div>
                   <div className="w-full flex flex-col space-y-2">
                     <strong>Purchase Date</strong>
-                    <p>31 May 2023</p>
+                    <p>{new Date(order?.created_at)?.toDateString()}</p>
                   </div>
                   <div className="w-full flex flex-col space-y-2">
                     <strong>Shipping Address</strong>
-                    <p>Budi - 085733179537 <br /> JL. Yuk Kemana aja bosen nih. Kel. Manapaun Kec. Dimanapun. Kab. Reday Kapanpun</p>
+                    <p>
+                      {order?.order_customer_address?.name} - {order?.order_customer_address?.phone_number} 
+                      <br /> 
+                      {order?.order_customer_address?.full_address}  
+                    </p>
                   </div>
                 </div>  
                 <div className="mt-4 w-full block overflow-x-scroll px-12">

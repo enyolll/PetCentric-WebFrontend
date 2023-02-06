@@ -211,16 +211,16 @@ export default function Order({
 
   const [orders, setOrders] = useState([])
   const [openTab, setOpenTab] = useState(1);
-  const [trackingModalIsOpen, setTrackingModalIsOpen] = useState(true);
+  const [trackingModalIsOpen, setTrackingModalIsOpen] = useState(false);
   const [filterDateRange, setFilterDateRange] = useState({ 
     startDate: new Date(), 
-    endDate: new Date().setMonth(11) 
+    endDate: new Date(new Date().setMonth(11)) 
   }); 
 
   const [dataState, setDataState] = useState({
-      start: '',
-      end: '',
-      status: '',
+      // start: '',
+      // end: '',
+      // status: '',
       search: '',
   });
   const [transType, settransType] = useState('')
@@ -234,15 +234,25 @@ export default function Order({
 
   useEffect(() => {
     updateOrdersData()
+  }, [openTab]);
+
+
+  useEffect(() => {
+    updateOrdersData()
   }, [dataState, transType]);
 
 
   const updateOrdersData = () => {
+    console.log({
+      filterDateRange,
+      // filterDateRange.filterDateRange.startDate, 
+      // filterDateRange.filterDateRange.endDate, 
+    })
     getOrdersData(
-      dataState.start, 
-      dataState.end, 
-      dataState.status, 
-      dataState.search, 
+      filterDateRange.startDate.toISOString().substring(0,10), 
+      filterDateRange.endDate.toISOString().substring(0,10), 
+      openTab, 
+      search, 
       (data) => {
         setOrders(data)
       }
@@ -368,43 +378,9 @@ export default function Order({
                       (color === "light" ? "text-blueGray-700" : "text-white")
                     }
                   >
-                    Order Data
+                    Order
                   </h3>
                   <div className="w-full inline-flex justify-between items-center">
-                      <div className="w-full inline-flex px-4">
-                        {/* <InputGroups
-                            name="is_membership"
-                            type="checkbox"
-                            label="Membership"
-                            onChange={(e) => {
-                              if(e.target.checked)
-                                settransType(true)
-                              else
-                                settransType(false)
-                            } }
-                            value={transType}
-                        /> */}
-                        {/* <div className="mb-4 inline-flex w-full items-center">
-                          <label htmlFor='is_membership' className="m-1 block text-sm font-medium text-gray-700">
-                            Membership
-                          </label>
-                          <div className="m-1 min-w-1">
-                            <input
-                              type='checkbox'
-                              name='is_membership'
-                              id='is_membership'
-                              className={`shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md `}
-                              onChange={(e) => {
-                                if(e.target.checked)
-                                  settransType(true)
-                                else
-                                  settransType(false)
-                              } }
-                              value={transType}
-                            />
-                          </div>
-                        </div> */}
-                      </div>
                     {/* {checkPermission(user, 'export order') &&  */}
                       <div className="w-full">
                         {/* <Button
@@ -557,7 +533,7 @@ export default function Order({
               <p>Delivered</p>
             </div>
           </div>
-          <div className="px-12 w-full inline-flex space-y-12 border-t-2 border-b-2 py-4">
+          <div className="px-12 w-full inline-flex justify-between space-y-12 border-t-2 border-b-2 py-4">
             <strong>No. Resi</strong>
             <p>TLJC3DFC83RX5HWR</p>
           </div>
