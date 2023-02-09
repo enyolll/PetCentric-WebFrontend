@@ -1,4 +1,4 @@
-import {useState, useEffect, useContext} from "react";
+import {useState, useEffect, useContext, useCallback} from "react";
 import Admin from "layouts/Admin.js";
 import Button from "components/Atoms/Button";
 import nookies, { parseCookies } from "nookies";
@@ -14,7 +14,10 @@ import FormatDateYMD from "Utils/Date/FormatDateYMD";
 import ButtonDropdown from "components/Dropdowns/ButtonDropdown";
 import FormatToRp from "Utils/Currency/FormatToRp";
 import Datepicker from "react-tailwindcss-datepicker"; 
-import { OrderStatus } from "Utils/Order/Status";
+import { getColorClass, OrderStatus } from "Utils/Order/Status";
+import { debounce } from 'lodash'
+import Link from "next/link";
+import AddDays from "Utils/Date/AddDays";
 
 export async function getServerSideProps(ctx) {
   const cookies = nookies.get(ctx)
@@ -112,77 +115,12 @@ const now = [
 ].join('-');
 
 
-const getOrdersData = async (
-  start = '',
-  end = '',
-  status = '',
-  search = '',
-  callback
-) => {
-  if(!!start && !!!end)
-    end = now;
-  if(!!end && !!!start)
-    start = now;
-  const cookies = parseCookies()
-  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/admin/orders?start=${start}&end=${end}&status=${status}&search=${search}`, {
-    method: 'GET',
-    headers: {
-      accept: 'application/json',
-      authorization: 'Bearer ' + cookies.token,
-    }
-    
-  })
-  .then(res => {
-    if(res.status === 200){
-      return res.json()
-    }else{  
-      console.log('not 200')
-      if(res.status === 401){
-        router.push('/auth/login')
-      }else{
-        router.push('/500')
-      }
-    }
-  })
-  .catch(err => console.error(err))
-  .then(res => {    
-    const addedIndex = res.data?.map((item, index) => ({
-      ...item,
-      no: index + 1,
-    }))
-    callback(addedIndex)
-  })
-}
 
 const checkPermission = (userContext, permissionName) => {
   return (userContext?.roles[0]?.name === 'Super Admin' || userContext?.permissions?.map(item => item.name).includes(permissionName))
 }
 
 
-const statusOrderOptions = [
-  {
-    label: 'Complete',
-    value: 'Complete',
-  },
-  {
-    label: 'Failed',
-    value: 'Failed',
-  },
-]
-
-// const columnsTable = [
-//   {name: 'no', text: 'No.'},
-//   {name: 'customer?.fullname', text: 'Customer', render: item => item?.customer?.fullname},
-//   {name: 'membership?.title', text: 'Membership', render: item => item?.membership?.title},
-//   {name: 'trx_no', text: 'Order Number'},
-//   {name: 'type', text: 'Type'},
-//   {name: 'amount', text: 'Total Payment', render: item => (new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", minimumFractionDigits:0 }).format(item.amount)) },
-//   {name: 'transfer_at', text: 'Transafer At'},
-//   {name: 'status_order', text: 'Status Order'},
-//   {name: 'partner?.partner_name', text: 'Partner', render: item => item?.partner?.partner_name},
-//   // {name: 'pet_category.type', text: 'Category'},
-//   {name: 'created_at', text: 'Created At', render: item => FormatDateYMD(item.created_at)},
-// ]
 
 function download(filename, text) {
   var pom = document.createElement('a');
@@ -199,6 +137,16 @@ function download(filename, text) {
   }
 }
 
+
+const TABS = [
+  {text: 'All Order', status: 0},
+  {text: 'New order', status: OrderStatus.New},
+  {text: 'Waiting Confirmation', status: OrderStatus.ConfirmedByOperator},
+  {text: 'Ready To Ship', status: OrderStatus.AcceptedByPartner},
+  {text: 'Shipping', status: OrderStatus.Shipping},
+  {text: 'Completed', status: OrderStatus.Completed},
+  {text: 'Failed', status: OrderStatus.Failed},
+]
 export default function Order({
   partnerOptions,
   serviceOptions,
@@ -209,12 +157,15 @@ export default function Order({
 
   const user = useContext(UserContext)
 
+  const [dataReceipt, setDataReceipt] = useState([{orderId:'', receipt: ''}]);
+  const [dataRajaOngkir, setDataRajaOngkir] = useState({})
+  const [selectedOrder, setSelectedOrder] = useState({});
   const [orders, setOrders] = useState([])
-  const [openTab, setOpenTab] = useState(1);
+  const [openTab, setOpenTab] = useState(0);
   const [trackingModalIsOpen, setTrackingModalIsOpen] = useState(false);
   const [filterDateRange, setFilterDateRange] = useState({ 
-    startDate: new Date(), 
-    endDate: new Date(new Date().setMonth(11)) 
+    startDate: null, //new Date('01/01/2022'), 
+    endDate: null, //new Date('01/01/2999') 
   }); 
 
   const [dataState, setDataState] = useState({
@@ -223,34 +174,81 @@ export default function Order({
       // status: '',
       search: '',
   });
-  const [transType, settransType] = useState('')
   const [error, setError] = useState('')
   const [search, setSearch] = useState('')
   const [isLoading, setIsLoading] = useState(false);
+
 
   useEffect(() => {
     updateOrdersData()
   }, []);
 
   useEffect(() => {
+    // console.log(filterDateRange)
+    // debounce(updateOrdersData, 500)
     updateOrdersData()
-  }, [openTab]);
+  }, [openTab, filterDateRange, search]);
+
+  
+  const getOrdersData = async (
+    start = '',
+    end = '',
+    status = '',
+    search = '',
+    callback
+  ) => {
+    setIsLoading(true)
+    if(!!start && !!!end)
+      end = now;
+    if(!!end && !!!start)
+      start = now;
+    if(!status) 
+      status = '';
+    const cookies = parseCookies()
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/admin/orders?start_date=${start}&end_date=${end}&status=${status}&search=${search}`, {
+      method: 'GET',
+      headers: {
+        accept: 'application/json',
+        authorization: 'Bearer ' + cookies.token,
+      }
+      
+    })
+    .then(res => {
+      if(res.status === 200){
+        return res.json()
+      }else{  
+        console.log('not 200')
+        if(res.status === 401){
+          router.push('/auth/login')
+        }else{
+          router.push('/500')
+        }
+      }
+    })
+    .catch(err => console.error(err))
+    .then(res => {    
+      const addedIndex = res.data?.map((item, index) => ({
+        ...item,
+        no: index + 1,
+      }))
+      callback(addedIndex)
+    })
+    .finally(() => setIsLoading(false))
+  }
 
 
-  useEffect(() => {
-    updateOrdersData()
-  }, [dataState, transType]);
+  const getOrdersDataFn = useCallback(debounce(getOrdersData, 500), []);
 
 
   const updateOrdersData = () => {
-    console.log({
-      filterDateRange,
-      // filterDateRange.filterDateRange.startDate, 
-      // filterDateRange.filterDateRange.endDate, 
-    })
-    getOrdersData(
-      filterDateRange.startDate.toISOString().substring(0,10), 
-      filterDateRange.endDate.toISOString().substring(0,10), 
+    const filterDateParam = {...filterDateRange}
+    if(!!filterDateRange.startDate && !!filterDateRange.endDate){
+      filterDateParam.startDate = new Date(filterDateRange.startDate)
+      filterDateParam.endDate = new Date(filterDateRange.endDate)
+    }
+    getOrdersDataFn(
+      filterDateParam?.startDate?.toISOString()?.substring(0,10), 
+      filterDateParam?.endDate?.toISOString()?.substring(0,10), 
       openTab, 
       search, 
       (data) => {
@@ -259,27 +257,51 @@ export default function Order({
     );
   }
   
-  const handleChangeField = e => {
-    setDataState({
-        ...dataState,
-        [e.target.name]: e.target.value
-    })  
-  }
 
   
 
-  const openTrackingModal = (order) => {
-    setDataState({
-      ...dataState,
-      id : order.id,
-      status_order: order.status_order
-    })
-    console.log(dataState);
+  const openTrackingModal = async (order) => {
+    const cookies = parseCookies()
+    setIsLoading(true)
     setTrackingModalIsOpen(true)
-    console.log(dataState)
+    setSelectedOrder(order)
+    
+    var formData = new FormData();
+    formData.append("order_id", order.id);
+    formData.append("partner_id", user?.partner_id);
+
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/admin/orders/tracking`, {
+      method: 'POST',
+      body: formData,
+      headers: {
+        accept: 'application/json',
+        authorization: 'Bearer ' + cookies.token,
+      }
+      
+    })
+    .then(res => {
+      if(res.status === 200){
+        return res.json()
+      }else{  
+        console.log('not 200')
+        if(res.status === 401){
+          router.push('/auth/login')
+        }else{
+          router.push('/500')
+        }
+      }
+    })
+    .catch(err => console.error(err))
+    .then(res => {
+      // const resJson = res.json()
+      // console.log(res.data)
+      setDataRajaOngkir(res.data.rajaongkir.result)
+      return res
+    })
+    .finally(() => setIsLoading(false))
   }
   
-  const handleSubmitEdit = async e  => {
+  const handleSubmitConfirmByAdmin = async (e, orderId)  => {
     e.preventDefault()
     
     setIsLoading(true)
@@ -289,9 +311,9 @@ export default function Order({
     // console.log(cookies)
 
     var formData = new FormData();
-    formData.append("status_order", dataState.status_order);
+    formData.append("order_id", orderId);
 
-    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/orders/${dataState.id}`,{
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/admin/orders/confirm`,{
         method: 'POST',
         body: formData,
         headers: {
@@ -304,7 +326,44 @@ export default function Order({
         if(res.code === 200){
           updateOrdersData()
           console.log('success')
-          setTrackingModalIsOpen(false)
+        }else{
+          setError(res.msg)
+          if(res.code === 401){
+            router.push('/auth/login')
+          }
+        }
+    })
+    .finally(() => {
+      setIsLoading(false)
+    })  
+  }
+  
+  const handleSubmitConfirmByPartner = async (e, orderId, confirmation)  => {
+    e.preventDefault()
+    
+    setIsLoading(true)
+    setError('')
+
+    const cookies = parseCookies()
+    // console.log(cookies)
+
+    var formData = new FormData();
+    formData.append("order_id", orderId);
+    formData.append("status", confirmation);
+
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/partner/orders/confirm`,{
+        method: 'POST',
+        body: formData,
+        headers: {
+            accept: 'application/json',
+            authorization: 'Bearer ' + cookies.token,
+        }
+    })
+    .then(res => res.json())
+    .then(res => {
+        if(res.code === 200){
+          updateOrdersData()
+          console.log('success')
         }else{
           setError(res.msg)
           if(res.code === 401){
@@ -317,47 +376,44 @@ export default function Order({
     })  
   }
 
-  
-  const handleExport = async (transTypeParam = '') => {
-    // e.preventDefault()
+
+  const handleSubmitReceipt = async (e, orderId, receipt)  => {
+    e.preventDefault()
     
     setIsLoading(true)
     setError('')
 
     const cookies = parseCookies()
-
     // console.log(cookies)
-    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/export_order?start=${dataState.start}&end=${dataState.end}&service=${dataState.service?.value ?? ''}&partner=${dataState.partner?.value ?? ''}&type=${!!transTypeParam ? transTypeParam : ''}`, {
-        method: 'GET',
+
+    var formData = new FormData();
+    formData.append("order_id", orderId);
+    formData.append("receipt", receipt);
+
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/partner/orders/ready_to_ship`,{
+        method: 'POST',
+        body: formData,
         headers: {
-            accept: 'text/csv',
+            accept: 'application/json',
             authorization: 'Bearer ' + cookies.token,
-        },
+        }
     })
-    // .then(this.checkStatus.bind(this))
-    .then((response) => response.text())
-    .then((responseText) => download(`order.csv`, responseText))
-    .catch((error) => {
-        console.error(error)
+    .then(res => res.json())
+    .then(res => {
+        if(res.code === 200){
+          updateOrdersData()
+          console.log('success')
+        }else{
+          setError(res.msg)
+          if(res.code === 401){
+            router.push('/auth/login')
+          }
+        }
     })
-    // .then(response => response.blob())
-    // .then(blob => saveAs(blob, 'test.csv'))
-    // .then(res => res.json())
-    // .then(res => {
-    //     if(res.code === 200){
-    //       console.log('success')
-    //     }else{
-    //       setError(res.msg)
-    //       if(res.code === 401){
-    //         router.push('/auth/login')
-    //       }
-    //     }
-    // })
     .finally(() => {
       setIsLoading(false)
-    })
+    })  
   }
-
 
   return (
     <>
@@ -411,6 +467,7 @@ export default function Order({
             </div>
             <div className="relative w-full">
               <OrderTab
+                tabs={TABS.filter(item => (!!user?.partner_id ? item.status !== OrderStatus.New : true))}
                 openTab={openTab}
                 setOpenTab={setOpenTab}
               />
@@ -427,25 +484,34 @@ export default function Order({
                   />
               </div>
               <div className="p-4 flex-col space-y-4">
+                {isLoading && (
+                  <p className="w-full text-center">Loading ..</p>
+                )}
                 {orders.map(order => (
                   <div className="w-full rounded-lg shadow-lg border">
                     <div className="px-4 py-2 w-full inline-flex justify-between ">
                       <div>
-                        <span className="text-[#5A90E1]">{order.code}</span> / <span>{new Date(order.created_at).toLocaleTimeString()}</span>
+                        <Link href={`/order/${order.id}`}>
+                          <a href={`/order/${order.id}`} className="text-blue-500 font-semibold hover:underline">{order.code}</a> 
+                        </Link>
+                        {' '} / {' '}  
+                        <span>{new Date(order.created_at).toLocaleString('en', {dateStyle:'long', timeStyle: 'short'})} WIB</span>
                       </div>
                       <div>
-                        <span>{order.order_status?.title}</span>
+                        <strong 
+                          className={`font-semibold ${getColorClass(order.order_status?.status)}`} 
+                        >{order.order_status?.title}</strong>
                       </div>
                     </div>
                     <div className="py-4 w-full justify-between border-t border-b">
                       <div className="w-full grid grid-cols-3 justify-center">
                         <div id="product" className="px-4 w-full flex flex-col border-r">
-                          <div className="border rounded inline-flex justify-between">
+                          <div className="p-4 border rounded inline-flex justify-between">
                           {/* {JSON.stringify(order.order_partners?.[0]?.order_partner_products?.[0])} */}
-                            <img  className="object-cover" width="60px" height="60px" src={order.order_partners?.[0]?.order_partner_products?.[0]?.product?.product_gallery?.image_url} alt="" />
+                            <img  className="object-contain  object-top" width="60px" height="60px" src={order.order_partners?.[0]?.order_partner_products?.[0]?.product?.product_gallery?.image_url} alt="" />
                             <div className="px-2 w-full flex flex-col whitespace-pre-wrap">
                               <span>{order.order_partners?.[0]?.order_partner_products?.[0]?.title}</span>
-                              <span>SKU : {order.order_partners?.[0]?.order_partner_products?.[0]?.sku}</span>
+                              <span className="text-gray-500">SKU : {order.order_partners?.[0]?.order_partner_products?.[0]?.sku}</span>
                               <span>
                                 {FormatToRp(order.order_partners?.[0]?.order_partner_products?.[0]?.price_original)} 
                                 {' '} x {' '} 
@@ -454,48 +520,91 @@ export default function Order({
                               </span>
                             </div>
                           </div>
-                          <div className="text-right">
+                          <div className="text-right font-semibold">
                             {order.order_partners?.[0]?.order_partner_products.length + 1} more products
                           </div>
                         </div>
                         <div id="customer" className="px-4 flex flex-col">
                           <strong>Address</strong>
-                          <span>{order.order_customer_address?.name}</span>
-                          <span>{order.order_customer_address?.full_address}</span>
+                          <span className="text-gray-500">{order.order_customer_address?.name}</span>
+                          <span className="text-gray-500">{order.order_customer_address?.full_address}</span>
                         </div>
-                        <div id="partner" className="px-4 flex flex-col justify-between">
+                        <div id="partner" className="px-4 flex flex-col  space-y-4">
                           <div className="flex flex-col">
                             <strong>Shipment</strong>
-                            <span>{order.order_partners?.[0]?.delivery_ekspedisi_code}</span>
-                            <span>{order.order_partners?.[0]?.delivery_ekspedisi_service}</span>
+                            <span className="text-gray-500">{order.order_partners?.[0]?.delivery_ekspedisi_code}</span>
+                            <span className="text-gray-500">{order.order_partners?.[0]?.delivery_ekspedisi_service}</span>
                           </div>
                           <div className="flex flex-col">
                             <strong>Resi No.</strong>
-                            <span>{order.order_partners?.[0]?.delivery_receipt}</span>
+                            <span className="text-gray-500">{order.order_partners?.[0]?.delivery_receipt}</span>
+                            {order.order_status.status === OrderStatus.AcceptedByPartner && (
+                              <InputGroups
+                                label=""
+                                name={`delivery_receipt[${order.order_partners?.[0]?.id}]`}
+                                id={`delivery_receipt[${order.order_partners?.[0]?.id}]`}
+                                // onChange={(e) => setDataReceipt(prev => [
+                                //   ...prev,
+                                //   {orderId: order.id, receipt: e.taget.value}
+                                // ])}
+                                onChange={e => {
+                                  setDataReceipt(prev => ([
+                                    ...prev, {orderId: order.id, receipt: e.target.value}
+                                  ]))
+                                }}
+                              />
+                            )}
                           </div>
                         </div>
                       </div>
                     </div>
                     <div className="px-4 py-2 w-full inline-flex justify-between border-t border-b">
                       <span>Total Payment</span>
-                      <span>{order.price_total}</span>
+                      <strong>{FormatToRp(order.price_total)}</strong>
                     </div>
                     <div className="px-4 py-2 w-full inline-flex justify-end space-x-4">
-                    {order.order_status.status === OrderStatus.Shipping && (
-
-                      <div className="w-32">
-                        <Button  className="w-32" onClick={() => openTrackingModal(1)}>Tracking</Button>
-                      </div>
-                    )}
-                    {order.order_status.status === OrderStatus.New && (
+                    {order.order_status.status === OrderStatus.New && !user?.partner_id && (
                       <>
                         <div className="w-52">
-                          <Button >Confirm Payment</Button>
+                          <Button 
+                            onClick={(e) => handleSubmitConfirmByAdmin(e, order.id)} 
+                            disabled={isLoading}
+                          >Confirm Payment</Button>
+                        </div>
+                        {/* <div className="w-32">
+                          <Button 
+                            outlined
+                            disabled={isLoading}
+                          >Reject</Button>
+                        </div> */}
+                      </>
+                    )}
+                    {order.order_status.status === OrderStatus.ConfirmedByOperator && !!user?.partner_id && (
+                      <>
+                        <div className="w-52">
+                          <Button 
+                            onClick={(e) => handleSubmitConfirmByPartner(e, order.id, 1)} 
+                            disabled={isLoading}
+                          >Confirm</Button>
                         </div>
                         <div className="w-32">
-                          <Button outlined>Reject</Button>
+                          <Button 
+                            outlined
+                            onClick={(e) => handleSubmitConfirmByPartner(e, order.id, 0)}
+                            disabled={isLoading}
+                          >Reject</Button>
                         </div>
                       </>
+                    )}
+                    {order.order_status.status === OrderStatus.AcceptedByPartner && (
+                      <div className="w-32">
+                        <Button  className="w-32" onClick={(e) => handleSubmitReceipt(e, order.id, dataReceipt.find(item => item.orderId === order.id).receipt)}>Confirm</Button>
+                      </div>
+                    )}
+                    {order.order_status.status === OrderStatus.Shipping && (
+                      <div className="w-32">
+                        <Button  className="w-32" onClick={() => openTrackingModal(order)}>Tracking</Button>
+                      </div>
                     )}
                     </div>
                   </div>
@@ -514,39 +623,55 @@ export default function Order({
         setIsOpen={setTrackingModalIsOpen}
         title="Tracking"
       >
+        {isLoading && dataRajaOngkir ? (
+          <p className="w-full text-center">Loading ..</p>
+        ): (
         <div className="w-full flex flex-col space-y-4">
           <div className="w-full grid grid-cols-2 gap-4">
             <div className="px-12 flex flex-col space-y-2">
               <strong>Expedition</strong>
-              <p>JNE - Trucking</p>
+              <p>{selectedOrder?.order_partners?.[0]?.delivery_ekspedisi_code}</p>
             </div>
             <div className="px-12 flex flex-col space-y-2">
               <strong>Estimation Arrival</strong>
-              <p>03-04 June 2023</p>
+              {/* {JSON.stringify(new Date(dataRajaOngkir?.summary?.waybill_date))} */}
+              {/* {JSON.stringify(dataRajaOngkir)} */}
+              <p>{
+                (() => {
+                  {/* let minDay, maxDay; */}
+                  const estimationString = selectedOrder?.order_partners?.[0]?.delivery_ekspedisi_etd
+                  if(!estimationString) return
+                  const [minDay, maxDay] = estimationString.split('-')
+                  const minDate = AddDays(new Date(dataRajaOngkir?.summary?.waybill_date), minDay)
+                  const maxDate = AddDays(new Date(dataRajaOngkir?.summary?.waybill_date), maxDay)
+                  return minDate.toLocaleDateString('id', {dateStyle: 'medium'}) + ' - ' + maxDate.toLocaleDateString('id', {dateStyle: 'medium'})
+                })()
+              }</p>
             </div>
             <div className="px-12 flex flex-col space-y-2">
               <strong>Service</strong>
-              <p>JNE - Trucking</p>
+              <p>{selectedOrder?.order_partners?.[0]?.delivery_ekspedisi_service}</p>
             </div>
             <div className="px-12 flex flex-col space-y-2">
               <strong>Status</strong>
-              <p>Delivered</p>
+              <p>{dataRajaOngkir?.delivery_status?.status}</p>
             </div>
           </div>
-          <div className="px-12 w-full inline-flex justify-between space-y-12 border-t-2 border-b-2 py-4">
+          <div className="px-12 w-full inline-flex justify-between items-center border-t-2 border-b-2 py-4">
             <strong>No. Resi</strong>
-            <p>TLJC3DFC83RX5HWR</p>
+            <p>{dataRajaOngkir?.summary?.waybill_number}</p>
           </div>
           <div className="p-6 flex flex-col">
-            {new Array(5).fill(1).map((item, index) => (
+            {dataRajaOngkir?.manifest?.map((item, index) => (
               <div className="relative w-full flex flex-col space-y-4 pb-6 pl-6 " style={{ borderLeft:'3px solid', borderStyle: 'dashed' }}>
                 <div className="w-4 h-4 rounded-full  absolute" style={{ background: 'green', left: '-9px' }}></div>
-                <strong className="mt-0" style={{ margin:'0px' }}>WITH DELIVERY COURIER [JAKARTA, SP PANCORAN]</strong>
-                <p>08.46 WIB | 04 June 2023</p>
+                <strong className="mt-0" style={{ margin:'0px' }}>{item.manifest_description} [{item.city_name}]</strong>
+                <p>{item.manifest_time} WIB | {new Date(item.manifest_date).toLocaleDateString('id', {dateStyle: 'medium'})}</p>
               </div>
             ))}
           </div>
         </div>
+        )}
       </RegularModal>
     </>
   );
@@ -557,7 +682,8 @@ Order.layout = Admin;
 
 
 function OrderTab ({
-  openTab = 1,
+  tabs = [{text:'',status:0}],
+  openTab = 0,
   setOpenTab = (n) => {},
   ...props
 }) {
@@ -570,139 +696,27 @@ function OrderTab ({
                   className="w-full flex mb-0 list-none pt-3 pb-4 flex-row flex-nowrap overflow-x-scroll"
                   role="tablist"
               >
-                  <li className="whitespace-nowrap -mb-px mr-2 last:mr-0 flex-auto text-center">
+                {tabs.map((tab, index) => (
+                  <li key={index} className="whitespace-nowrap -mb-px mr-2 last:mr-0 flex-auto text-center">
                       <a
                           className={
                               "text-xs font-bold uppercase px-5 py-3 rounded block leading-normal " +
-                              (openTab === 1
+                              (openTab === tab.status
                                   ? "text-blueGray-600 border-blueGray-600 border-b-2"
                                   : "text-blueGray-400 bg-white")
                           }
                           onClick={e => {
                               e.preventDefault();
-                              setOpenTab(1);
+                              setOpenTab(tab.status);
                           }}
                           data-toggle="tab"
                           href="#link1"
                           role="tablist"
                       >
-                          All Order
+                          {tab.text}
                       </a>
                   </li>
-                  <li className="whitespace-nowrap -mb-px mr-2 last:mr-0 flex-auto text-center">
-                      <a
-                          className={
-                              "text-xs font-bold uppercase px-5 py-3 rounded block leading-normal " +
-                              (openTab === 2
-                                  ? "text-blueGray-600 border-blueGray-600 border-b-2"
-                                  : "text-blueGray-400 bg-white")
-                          }
-                          onClick={e => {
-                              e.preventDefault();
-                              setOpenTab(2);
-                          }}
-                          data-toggle="tab"
-                          href="#link2"
-                          role="tablist"
-                      >
-                          New Order
-                      </a>
-                  </li>
-                  <li className="whitespace-nowrap -mb-px mr-2 last:mr-0 flex-auto text-center">
-                      <a
-                          className={
-                              "text-xs font-bold uppercase px-5 py-3 rounded block leading-normal " +
-                              (openTab === 3
-                                  ? "text-blueGray-600 border-blueGray-600 border-b-2"
-                                  : "text-blueGray-400 bg-white")
-                          }
-                          onClick={e => {
-                              e.preventDefault();
-                              setOpenTab(3);
-                          }}
-                          data-toggle="tab"
-                          href="#link3"
-                          role="tablist"
-                      >
-                          Waiting Confirmation
-                      </a>
-                  </li>
-                  <li className="whitespace-nowrap -mb-px mr-2 last:mr-0 flex-auto text-center">
-                      <a
-                          className={
-                              "text-xs font-bold uppercase px-5 py-3 rounded block leading-normal " +
-                              (openTab === 4
-                                  ? "text-blueGray-600 border-blueGray-600 border-b-2"
-                                  : "text-blueGray-400 bg-white")
-                          }
-                          onClick={e => {
-                              e.preventDefault();
-                              setOpenTab(4);
-                          }}
-                          data-toggle="tab"
-                          href="#link4"
-                          role="tablist"
-                      >
-                          Ready to Ship
-                      </a>
-                  </li>
-                  <li className="whitespace-nowrap -mb-px mr-2 last:mr-0 flex-auto text-center">
-                      <a
-                          className={
-                              "text-xs font-bold uppercase px-5 py-3 rounded block leading-normal " +
-                              (openTab === 5
-                                  ? "text-blueGray-600 border-blueGray-600 border-b-2"
-                                  : "text-blueGray-400 bg-white")
-                          }
-                          onClick={e => {
-                              e.preventDefault();
-                              setOpenTab(5);
-                          }}
-                          data-toggle="tab"
-                          href="#link5"
-                          role="tablist"
-                      >
-                          Shipping
-                      </a>
-                  </li>
-                  <li className="whitespace-nowrap -mb-px mr-2 last:mr-0 flex-auto text-center">
-                      <a
-                          className={
-                              "text-xs font-bold uppercase px-5 py-3 rounded block leading-normal " +
-                              (openTab === 5
-                                  ? "text-blueGray-600 border-blueGray-600 border-b-2"
-                                  : "text-blueGray-400 bg-white")
-                          }
-                          onClick={e => {
-                              e.preventDefault();
-                              setOpenTab(5);
-                          }}
-                          data-toggle="tab"
-                          href="#link5"
-                          role="tablist"
-                      >
-                          Completed
-                      </a>
-                  </li>
-                  <li className="whitespace-nowrap -mb-px mr-2 last:mr-0 flex-auto text-center">
-                      <a
-                          className={
-                              "text-xs font-bold uppercase px-5 py-3 rounded block leading-normal " +
-                              (openTab === 5
-                                  ? "text-blueGray-600 border-blueGray-600 border-b-2"
-                                  : "text-blueGray-400 bg-white")
-                          }
-                          onClick={e => {
-                              e.preventDefault();
-                              setOpenTab(5);
-                          }}
-                          data-toggle="tab"
-                          href="#link5"
-                          role="tablist"
-                      >
-                          Failed
-                      </a>
-                  </li>
+                ))}
               </ul>
           </div>
       </div>

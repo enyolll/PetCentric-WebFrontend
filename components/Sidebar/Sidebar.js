@@ -251,6 +251,9 @@ export default function Sidebar() {
                             {checkPermission(user, "read booking") && (
                                 <MenuItem name="Booking" icon="book-bookmark" pathname="/booking"/>
                             )}
+                            {/* {checkPermission(user, "read order") && ( */}
+                                <MenuItem name="Order" icon="cart-arrow-down" pathname="/order"/>
+                            {/* )} */}
                             {checkPermission(user, "read point") && (
                                 <MenuItem name="Point" pathname="/point"/>
                             )}

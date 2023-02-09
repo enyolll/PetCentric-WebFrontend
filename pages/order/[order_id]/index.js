@@ -120,7 +120,7 @@ export default function OrderDetail({
                   </h3> */}
                   <div className="w-full inline-flex justify-between items-center">
                       <div className="w-full text-right flex flex-col space-y-2">
-                        <strong className="text-blue-500">Invoice No.</strong>
+                        <strong className="text-blue-500">{order?.code}</strong>
                         <p>{order?.order_partners?.map(item => item.partner_name).join(', ')}</p>
                       </div>
                   </div>
