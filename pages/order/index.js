@@ -14,7 +14,7 @@ import FormatDateYMD from "Utils/Date/FormatDateYMD";
 import ButtonDropdown from "components/Dropdowns/ButtonDropdown";
 import FormatToRp from "Utils/Currency/FormatToRp";
 import Datepicker from "react-tailwindcss-datepicker"; 
-import { getColorClass, OrderStatus } from "Utils/Order/Status";
+import { getColorClass, GetLabelForAdmin, GetLabelForPartner, OrderStatus } from "Utils/Order/Status";
 import { debounce } from 'lodash'
 import Link from "next/link";
 import AddDays from "Utils/Date/AddDays";
@@ -268,7 +268,7 @@ export default function Order({
     
     var formData = new FormData();
     formData.append("order_id", order.id);
-    formData.append("partner_id", user?.partner_id);
+    formData.append("partner_id", order?.order_partners?.[0]?.partner_id);
 
     const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/admin/orders/tracking`, {
       method: 'POST',
@@ -295,7 +295,7 @@ export default function Order({
     .then(res => {
       // const resJson = res.json()
       // console.log(res.data)
-      setDataRajaOngkir(res.data.rajaongkir.result)
+      setDataRajaOngkir(res.data.rajaongkir)
       return res
     })
     .finally(() => setIsLoading(false))
@@ -500,7 +500,10 @@ export default function Order({
                       <div>
                         <strong 
                           className={`font-semibold ${getColorClass(order.order_status?.status)}`} 
-                        >{order.order_status?.title}</strong>
+                        >
+                        {/* {order.order_status?.title} */}
+                        {(!user?.partner_id) ? GetLabelForAdmin(order.order_status.status)  : GetLabelForPartner(order.order_status.title)}
+                        </strong>
                       </div>
                     </div>
                     <div className="py-4 w-full justify-between border-t border-b">
@@ -579,9 +582,9 @@ export default function Order({
                         </div> */}
                       </>
                     )}
-                    {order.order_status.status === OrderStatus.ConfirmedByOperator && !!user?.partner_id && (
+                    {order.order_status.status === OrderStatus.ConfirmedByOperator && (
                       <>
-                        <div className="w-52">
+                        <div className="w-32">
                           <Button 
                             onClick={(e) => handleSubmitConfirmByPartner(e, order.id, 1)} 
                             disabled={isLoading}
@@ -601,9 +604,27 @@ export default function Order({
                         <Button  className="w-32" onClick={(e) => handleSubmitReceipt(e, order.id, dataReceipt.find(item => item.orderId === order.id).receipt)}>Confirm</Button>
                       </div>
                     )}
-                    {order.order_status.status === OrderStatus.Shipping && (
-                      <div className="w-32">
-                        <Button  className="w-32" onClick={() => openTrackingModal(order)}>Tracking</Button>
+                    {[
+                      OrderStatus.Shipping,
+                      OrderStatus.Delivered,
+                      OrderStatus.Completed,
+                    ].includes(order.order_status.status) && !!order.order_partners?.[0]?.delivery_receipt && (
+                      <div className="w-fit">
+                        <Button  className="w-fit px-4 inline-flex justify-between items-center gap-2" onClick={() => openTrackingModal(order)}>
+                          <i className="mt-1 fa fa-location-dot"></i>
+                          Tracking
+                        </Button>
+                      </div>
+                    )}
+                    {[
+                      OrderStatus.Failed,
+                      OrderStatus.CancelledByCustomer,
+                      OrderStatus.RejectedByPartner,
+                    ].includes(order.order_status.status) && (
+                      <div className="text-gray-400 inline-flex justify-between items-center gap-4">
+                        <i className="fas fa-circle-info"></i>
+                        {/* {(!user?.partner_id) ? GetLabelForAdmin(order.order_status.status)  : GetLabelForPartner(order.order_status.title)} */}
+                        {order.order_status.description}
                       </div>
                     )}
                     </div>
@@ -634,7 +655,7 @@ export default function Order({
             </div>
             <div className="px-12 flex flex-col space-y-2">
               <strong>Estimation Arrival</strong>
-              {/* {JSON.stringify(new Date(dataRajaOngkir?.summary?.waybill_date))} */}
+              {/* {JSON.stringify(new Date(dataRajaOngkir?.result?.summary?.waybill_date))} */}
               {/* {JSON.stringify(dataRajaOngkir)} */}
               <p>{
                 (() => {
@@ -642,8 +663,8 @@ export default function Order({
                   const estimationString = selectedOrder?.order_partners?.[0]?.delivery_ekspedisi_etd
                   if(!estimationString) return
                   const [minDay, maxDay] = estimationString.split('-')
-                  const minDate = AddDays(new Date(dataRajaOngkir?.summary?.waybill_date), minDay)
-                  const maxDate = AddDays(new Date(dataRajaOngkir?.summary?.waybill_date), maxDay)
+                  const minDate = AddDays(new Date(dataRajaOngkir?.result?.summary?.waybill_date), minDay)
+                  const maxDate = AddDays(new Date(dataRajaOngkir?.result?.summary?.waybill_date), maxDay)
                   return minDate.toLocaleDateString('id', {dateStyle: 'medium'}) + ' - ' + maxDate.toLocaleDateString('id', {dateStyle: 'medium'})
                 })()
               }</p>
@@ -659,16 +680,20 @@ export default function Order({
           </div>
           <div className="px-12 w-full inline-flex justify-between items-center border-t-2 border-b-2 py-4">
             <strong>No. Resi</strong>
-            <p>{dataRajaOngkir?.summary?.waybill_number}</p>
+            <p>{dataRajaOngkir?.result?.summary?.waybill_number}</p>
           </div>
           <div className="p-6 flex flex-col">
-            {dataRajaOngkir?.manifest?.map((item, index) => (
+            {dataRajaOngkir?.result?.manifest?.map((item, index) => (
               <div className="relative w-full flex flex-col space-y-4 pb-6 pl-6 " style={{ borderLeft:'3px solid', borderStyle: 'dashed' }}>
                 <div className="w-4 h-4 rounded-full  absolute" style={{ background: 'green', left: '-9px' }}></div>
                 <strong className="mt-0" style={{ margin:'0px' }}>{item.manifest_description} [{item.city_name}]</strong>
                 <p>{item.manifest_time} WIB | {new Date(item.manifest_date).toLocaleDateString('id', {dateStyle: 'medium'})}</p>
               </div>
             ))}
+
+            {dataRajaOngkir?.status?.code !== 200 && (
+              <p className="w-full text-center">{dataRajaOngkir?.status?.description}</p>
+            )}
           </div>
         </div>
         )}
