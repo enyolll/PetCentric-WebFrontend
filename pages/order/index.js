@@ -586,6 +586,7 @@ export default function Order({
                           {/* return new Date(order.order_status.created_at).toString() */}
                           if(!estimationString) return
                           const [minDay, maxDay] = estimationString.split('-')
+                          if(!minDay || !maxDay) return estimationString
                           const minDate = AddDays(new Date(order.order_status.created_at), minDay)
                           const maxDate = AddDays(new Date(order.order_status.created_at), maxDay)
                           return minDate.toLocaleDateString('id', {dateStyle: 'medium'}) + ' - ' + maxDate.toLocaleDateString('id', {dateStyle: 'medium'})
@@ -697,6 +698,7 @@ export default function Order({
                   const estimationString = selectedOrder?.order_partners?.[0]?.delivery_ekspedisi_etd
                   if(!estimationString) return
                   const [minDay, maxDay] = estimationString.split('-')
+                  if(!minDay || !maxDay) return estimationString
                   {/* const minDate = AddDays(new Date(dataRajaOngkir?.result?.summary?.waybill_date), minDay)
                   const maxDate = AddDays(new Date(dataRajaOngkir?.result?.summary?.waybill_date), maxDay) */}
                   const minDate = AddDays(new Date(selectedOrder.order_status.created_at), minDay)
