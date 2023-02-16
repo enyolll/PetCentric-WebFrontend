@@ -519,13 +519,15 @@ export default function Order({
                                 {FormatToRp(order.order_partners?.[0]?.order_partner_products?.[0]?.price_original)} 
                                 {' '} x {' '} 
                                 {order.order_partners?.[0]?.order_partner_products?.[0]?.quantity}
-                                product 
+                                {' '}product 
                               </span>
                             </div>
                           </div>
-                          <div className="text-right font-semibold">
-                            {order.order_partners?.[0]?.order_partner_products.length + 1} more products
-                          </div>
+                          {order.order_partners?.[0]?.order_partner_products.length > 1 && (
+                            <div className="text-right font-semibold">
+                              {order.order_partners?.[0]?.order_partner_products.length - 1} more products
+                            </div>
+                          )}
                         </div>
                         <div id="customer" className="px-4 flex flex-col">
                           <strong>Address</strong>
@@ -541,7 +543,7 @@ export default function Order({
                           <div className="flex flex-col">
                             <strong>Resi No.</strong>
                             <span className="text-gray-500">{order.order_partners?.[0]?.delivery_receipt}</span>
-                            {order.order_status.status === OrderStatus.AcceptedByPartner && (
+                            {order.order_status.status === OrderStatus.AcceptedByPartner && !!user?.partner_id && (
                               <InputGroups
                                 label=""
                                 name={`delivery_receipt[${order.order_partners?.[0]?.id}]`}
@@ -565,68 +567,100 @@ export default function Order({
                       <span>Total Payment</span>
                       <strong>{FormatToRp(order.price_total)}</strong>
                     </div>
-                    <div className="px-4 py-2 w-full inline-flex justify-end space-x-4">
-                    {order.order_status.status === OrderStatus.New && !user?.partner_id && (
-                      <>
-                        <div className="w-52">
-                          <Button 
-                            onClick={(e) => handleSubmitConfirmByAdmin(e, order.id)} 
-                            disabled={isLoading}
-                          >Confirm Payment</Button>
-                        </div>
-                        {/* <div className="w-32">
-                          <Button 
-                            outlined
-                            disabled={isLoading}
-                          >Reject</Button>
-                        </div> */}
-                      </>
+                    <div className="px-4 py-2 w-full inline-flex justify-between space-x-4">
+                    <div>
+                    {order.order_status.status === OrderStatus.New && (
+                      <p className="text-gray-600">Last Time <strong className="text-black">{new Date(new Date(order.order_status.created_at).setHours(new Date(order.order_status.created_at).getHours() + 8)).toLocaleString('en', {dateStyle: 'long', timeStyle: 'short'})} WIB</strong></p>
                     )}
                     {order.order_status.status === OrderStatus.ConfirmedByOperator && (
-                      <>
-                        <div className="w-32">
-                          <Button 
-                            onClick={(e) => handleSubmitConfirmByPartner(e, order.id, 1)} 
-                            disabled={isLoading}
-                          >Confirm</Button>
-                        </div>
-                        <div className="w-32">
-                          <Button 
-                            outlined
-                            onClick={(e) => handleSubmitConfirmByPartner(e, order.id, 0)}
-                            disabled={isLoading}
-                          >Reject</Button>
-                        </div>
-                      </>
+                      <p className="text-gray-600">Last Time <strong className="text-black">{new Date(new Date(order.order_status.created_at).setHours(new Date(order.order_status.created_at).getHours() + 24)).toLocaleString('en', {dateStyle: 'long', timeStyle: 'short'})} WIB</strong></p>
                     )}
                     {order.order_status.status === OrderStatus.AcceptedByPartner && (
-                      <div className="w-32">
-                        <Button  className="w-32" onClick={(e) => handleSubmitReceipt(e, order.id, dataReceipt.find(item => item.orderId === order.id).receipt)}>Confirm</Button>
-                      </div>
+                      <p className="text-gray-600">Last Time <strong className="text-black">{new Date(new Date(order.order_status.created_at).setHours(new Date(order.order_status.created_at).getHours() + 48)).toLocaleString('en', {dateStyle: 'long', timeStyle: 'short'})} WIB</strong></p>
                     )}
-                    {[
-                      OrderStatus.Shipping,
-                      OrderStatus.Delivered,
-                      OrderStatus.Completed,
-                    ].includes(order.order_status.status) && !!order.order_partners?.[0]?.delivery_receipt && (
-                      <div className="w-fit">
-                        <Button  className="w-fit px-4 inline-flex justify-between items-center gap-2" onClick={() => openTrackingModal(order)}>
-                          <i className="mt-1 fa fa-location-dot"></i>
-                          Tracking
-                        </Button>
-                      </div>
+                    {order.order_status.status === OrderStatus.Shipping && !!order?.order_partners?.[0]?.delivery_ekspedisi_etd && (
+                      <p className="text-gray-600">Esimated Arrived <strong className="text-black">{
+                        (() => {
+                          {/* let minDay, maxDay; */}
+                          const estimationString = order?.order_partners?.[0]?.delivery_ekspedisi_etd
+                          {/* return new Date(order.order_status.created_at).toString() */}
+                          if(!estimationString) return
+                          const [minDay, maxDay] = estimationString.split('-')
+                          const minDate = AddDays(new Date(order.order_status.created_at), minDay)
+                          const maxDate = AddDays(new Date(order.order_status.created_at), maxDay)
+                          return minDate.toLocaleDateString('id', {dateStyle: 'medium'}) + ' - ' + maxDate.toLocaleDateString('id', {dateStyle: 'medium'})
+                        })()
+                      }</strong>
+                      </p>
+                        
                     )}
-                    {[
-                      OrderStatus.Failed,
-                      OrderStatus.CancelledByCustomer,
-                      OrderStatus.RejectedByPartner,
-                    ].includes(order.order_status.status) && (
-                      <div className="text-gray-400 inline-flex justify-between items-center gap-4">
-                        <i className="fas fa-circle-info"></i>
-                        {/* {(!user?.partner_id) ? GetLabelForAdmin(order.order_status.status)  : GetLabelForPartner(order.order_status.title)} */}
-                        {order.order_status.description}
-                      </div>
+                    {order.order_status.status === OrderStatus.Delivered && (
+                      <p className="text-gray-600">Complete Automatically <strong className="text-black">{new Date(new Date(order.order_status.created_at).setHours(new Date(order.order_status.created_at).getHours() + 72)).toLocaleString('en', {dateStyle: 'long', timeStyle: 'short'})} WIB</strong></p>
                     )}
+                    </div>
+                    <div className="inline-flex justify-end gap-4">
+                      {order.order_status.status === OrderStatus.New && !user?.partner_id && (
+                        <>
+                          <div className="w-52">
+                            <Button 
+                              onClick={(e) => handleSubmitConfirmByAdmin(e, order.id)} 
+                              disabled={isLoading}
+                            >Confirm Payment</Button>
+                          </div>
+                          {/* <div className="w-32">
+                            <Button 
+                              outlined
+                              disabled={isLoading}
+                            >Reject</Button>
+                          </div> */}
+                        </>
+                      )}
+                      {order.order_status.status === OrderStatus.ConfirmedByOperator  && !!user?.partner_id && (
+                        <>
+                          <div className="w-32">
+                            <Button 
+                              onClick={(e) => handleSubmitConfirmByPartner(e, order.id, 1)} 
+                              disabled={isLoading}
+                            >Confirm</Button>
+                          </div>
+                          <div className="w-32">
+                            <Button 
+                              outlined
+                              onClick={(e) => handleSubmitConfirmByPartner(e, order.id, 0)}
+                              disabled={isLoading}
+                            >Reject</Button>
+                          </div>
+                        </>
+                      )}
+                      {order.order_status.status === OrderStatus.AcceptedByPartner && !!user?.partner_id && (
+                        <div className="w-32">
+                          <Button  className="w-32" onClick={(e) => handleSubmitReceipt(e, order.id, dataReceipt.find(item => item.orderId === order.id).receipt)}>Confirm</Button>
+                        </div>
+                      )}
+                      {[
+                        OrderStatus.Shipping,
+                        OrderStatus.Delivered,
+                        OrderStatus.Completed,
+                      ].includes(order.order_status.status) && !!order.order_partners?.[0]?.delivery_receipt && (
+                        <div className="w-fit">
+                          <Button  className="w-fit px-4 inline-flex justify-between items-center gap-2" onClick={() => openTrackingModal(order)}>
+                            <i className="mt-1 fa fa-location-dot"></i>
+                            Tracking
+                          </Button>
+                        </div>
+                      )}
+                      {[
+                        OrderStatus.Failed,
+                        OrderStatus.CancelledByCustomer,
+                        OrderStatus.RejectedByPartner,
+                      ].includes(order.order_status.status) && (
+                        <div className="text-gray-400 inline-flex justify-between items-center gap-4">
+                          <i className="fas fa-circle-info"></i>
+                          {/* {(!user?.partner_id) ? GetLabelForAdmin(order.order_status.status)  : GetLabelForPartner(order.order_status.title)} */}
+                          {order.order_status.description}
+                        </div>
+                      )}
+                    </div>
                     </div>
                   </div>
                 ))}
@@ -663,8 +697,10 @@ export default function Order({
                   const estimationString = selectedOrder?.order_partners?.[0]?.delivery_ekspedisi_etd
                   if(!estimationString) return
                   const [minDay, maxDay] = estimationString.split('-')
-                  const minDate = AddDays(new Date(dataRajaOngkir?.result?.summary?.waybill_date), minDay)
-                  const maxDate = AddDays(new Date(dataRajaOngkir?.result?.summary?.waybill_date), maxDay)
+                  {/* const minDate = AddDays(new Date(dataRajaOngkir?.result?.summary?.waybill_date), minDay)
+                  const maxDate = AddDays(new Date(dataRajaOngkir?.result?.summary?.waybill_date), maxDay) */}
+                  const minDate = AddDays(new Date(selectedOrder.order_status.created_at), minDay)
+                  const maxDate = AddDays(new Date(selectedOrder.order_status.created_at), maxDay)
                   return minDate.toLocaleDateString('id', {dateStyle: 'medium'}) + ' - ' + maxDate.toLocaleDateString('id', {dateStyle: 'medium'})
                 })()
               }</p>
@@ -675,7 +711,7 @@ export default function Order({
             </div>
             <div className="px-12 flex flex-col space-y-2">
               <strong>Status</strong>
-              <p>{dataRajaOngkir?.delivery_status?.status}</p>
+              <p>{dataRajaOngkir?.result?.delivery_status?.status}</p>
             </div>
           </div>
           <div className="px-12 w-full inline-flex justify-between items-center border-t-2 border-b-2 py-4">
