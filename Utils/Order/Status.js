@@ -16,7 +16,7 @@ export function getColorClass(status = 0){
     switch(status){
         case OrderStatus.New: return 'text-blue-600'
         case OrderStatus.Failed: return 'text-red-500'
-        case OrderStatus.ConfirmedByOperator: return 'text-blue-600' 
+        case OrderStatus.ConfirmedByOperator: return 'text-orange-500' 
         case OrderStatus.CancelledByCustomer: return 'text-red-500'
         case OrderStatus.RejectedByPartner: return 'text-red-500'
         case OrderStatus.AcceptedByPartner: return 'text-blue-600'
