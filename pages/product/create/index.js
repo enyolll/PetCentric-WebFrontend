@@ -360,7 +360,7 @@ export default function AddProduct({ variantsOptions, ...props }) {
     formData.append("detail[0][value]", selectData.condition);
     formData.append("detail[1][key]", "Minimum Order");
     formData.append("detail[1][value]", dataState.min_order);
-    formData.append("partner_id", selectData.partner_id);
+    formData.append("partner_id", user.partner !== null ? user.partner.id : selectData.partner_id);
     // Separator ==============================================
     if (imageList.length !== 0) {
       imageList.map((value, index) => {
