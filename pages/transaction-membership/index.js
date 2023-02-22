@@ -230,7 +230,7 @@ export default function TransactionMembership({
     var formData = new FormData();
     formData.append("status_transaction", statusTransaction || dataState.status_transaction);
 
-    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/transaction/${dataState.id}`,{
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/confirm_transaction/${dataState.id}`,{
         method: 'POST',
         body: formData,
         headers: {
