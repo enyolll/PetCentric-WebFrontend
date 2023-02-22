@@ -910,6 +910,7 @@ export default function ProductDetail({
                                       onClick={(e) =>
                                         openEditVariantModal(index, valProducts)
                                       }
+                                      type='button'
                                       className={`text-sm uppercase px-2 py-1 rounded shadow  mr-3 my-auto `}
                                     >
                                       <i className="fas fa-edit"></i>
