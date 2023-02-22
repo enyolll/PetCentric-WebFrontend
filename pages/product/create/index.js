@@ -464,7 +464,7 @@ export default function AddProduct({ variantsOptions, ...props }) {
       });
     }
 
-    await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/producta`, {
+    await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/products`, {
       method: "POST",
       body: formData,
       headers: HEADER,
