@@ -166,12 +166,12 @@ export default function OrderDetail({
                           <td>
                             <div className="w-full flex flex-col">
                               <strong className="text-blue-500">{product.title} {product.attribute1} {product.attribute2}</strong>
-                              <p>SKU : {product.sku} | Weight : {product.weight} Kg</p>
+                              <p>SKU : {product.sku} | Weight : {Intl.NumberFormat('id-ID').format(product.weight)} Gram</p>
                             </div>
                           </td>
-                          <td>{product.quantity}</td>
-                          <td>{!!product.price_discount ? (product.price_original - product.price_discount) :product.price_original}</td>
-                          <td>{product.price_total}</td>
+                          <td>{Intl.NumberFormat('id-ID').format(product.quantity)}</td>
+                          <td>{FormatToRp(!!product.price_discount ? (product.price_original - product.price_discount) :product.price_original)}</td>
+                          <td>{FormatToRp(product.price_total)}</td>
                         </tr>
                       ))}
                     </tbody>

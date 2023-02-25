@@ -168,12 +168,6 @@ export default function Order({
     endDate: null, //new Date('01/01/2999') 
   }); 
 
-  const [dataState, setDataState] = useState({
-      // start: '',
-      // end: '',
-      // status: '',
-      search: '',
-  });
   const [error, setError] = useState('')
   const [search, setSearch] = useState('')
   const [isLoading, setIsLoading] = useState(false);
@@ -554,7 +548,8 @@ export default function Order({
                                 // ])}
                                 onChange={e => {
                                   setDataReceipt(prev => ([
-                                    ...prev, {orderId: order.id, receipt: e.target.value}
+                                    ...prev.filter(item => item.orderId != order.id), 
+                                    {orderId: order.id, receipt: e.target.value}
                                   ]))
                                 }}
                               />
