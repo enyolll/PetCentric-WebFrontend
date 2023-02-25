@@ -502,7 +502,7 @@ export default function Order({
                           className={`font-semibold ${getColorClass(order.order_status?.status)}`} 
                         >
                         {/* {order.order_status?.title} */}
-                        {(!user?.partner_id) ? GetLabelForAdmin(order.order_status.status)  : GetLabelForPartner(order.order_status.title)}
+                        {(!user?.partner_id) ? GetLabelForAdmin(order.order_status.status)  : GetLabelForPartner(order.order_status.status)}
                         </strong>
                       </div>
                     </div>
