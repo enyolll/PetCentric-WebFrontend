@@ -166,7 +166,7 @@ export default function OrderDetail({
                           <td>
                             <div className="w-full flex flex-col">
                               <strong className="text-blue-500">{product.title} {product.attribute1} {product.attribute2}</strong>
-                              <p>SKU : {product.sku} | Weight : {Intl.NumberFormat('id-ID').format(product.weight)} Gram</p>
+                              <p>SKU : {product.sku} | Weight : {Intl.NumberFormat('id-ID').format(product.weight)/1000} Kg</p>
                             </div>
                           </td>
                           <td>{Intl.NumberFormat('id-ID').format(product.quantity)}</td>
@@ -188,7 +188,8 @@ export default function OrderDetail({
                       </tr>
                       <tr>
                         <td colSpan={2}></td>
-                        <td className="text-right">Delivery Fee</td>
+                        {/* <td className="text-right">Delivery Fee {products?.reduce((acc, item) =>  acc + item.weight, 0)/1000}</td> */}
+                        <td className="text-right">Delivery Fee ({Intl.NumberFormat('id-ID').format(products?.reduce((acc, item) =>  acc + item.weight, 0)/1000)}Kg)</td>
                         <td className="text-right">{FormatToRp(order?.order_partners?.reduce((accumulator, orderPartner) =>  accumulator + orderPartner.delivery_ekspedisi_price, 0))}</td>
                       </tr>
                       <tr className="font-semibold">
