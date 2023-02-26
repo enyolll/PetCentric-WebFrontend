@@ -157,7 +157,7 @@ export default function Order({
 
   const user = useContext(UserContext)
 
-  const [dataReceipt, setDataReceipt] = useState([{orderId:'', receipt: ''}]);
+  const [dataReceipt, setDataReceipt] = useState([{orderId:'', receipt: '', isEdit: false}]);
   const [dataRajaOngkir, setDataRajaOngkir] = useState({})
   const [selectedOrder, setSelectedOrder] = useState({});
   const [orders, setOrders] = useState([])
@@ -409,6 +409,54 @@ export default function Order({
     })  
   }
 
+  const handleSubmitUpdateReceipt = async (e, orderId, partnerId, receipt)  => {
+    e.preventDefault()
+    
+    setIsLoading(true)
+    setError('')
+
+    const cookies = parseCookies()
+    // console.log(cookies)
+
+    var formData = new FormData();
+    formData.append("_method", 'PUT');
+    formData.append("partner_id", partnerId);
+    formData.append("order_id", orderId);
+    formData.append("delivery_receipt", receipt);
+
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/admin/orders/${orderId}`,{
+        method: 'POST',
+        body: formData,
+        headers: {
+            accept: 'application/json',
+            authorization: 'Bearer ' + cookies.token,
+        }
+    })
+    .then(res => res.json())
+    .then(res => {
+        if(res.code === 200){
+          updateOrdersData()
+          setDataReceipt(prev => ([
+            ...prev.filter(item => item.orderId != orderId), 
+            {
+              ...prev.find(item => item.orderId != orderId),
+              isEdit: false
+            }, 
+            
+          ]))
+          console.log('success')
+        }else{
+          setError(res.msg)
+          if(res.code === 401){
+            router.push('/auth/login')
+          }
+        }
+    })
+    .finally(() => {
+      setIsLoading(false)
+    })  
+  }
+
   return (
     <>
       <div className="flex flex-wrap mt-4">
@@ -536,7 +584,50 @@ export default function Order({
                           </div>
                           <div className="flex flex-col">
                             <strong>Resi No.</strong>
-                            <span className="text-gray-500">{order.order_partners?.[0]?.delivery_receipt}</span>
+                            {!!order.order_partners?.[0]?.delivery_receipt && (
+                              !dataReceipt.find(item => item.orderId === order.id)?.isEdit ? (
+                                <span className="text-gray-500 inline-flex items-center gap-4">
+                                  {order.order_partners?.[0]?.delivery_receipt} 
+                                  <i 
+                                    onClick={() => setDataReceipt(prev => ([
+                                      prev.filter(item => item.orderId != order.id),
+                                      {orderId: order.id, receipt:order.order_partners?.[0]?.delivery_receipt, isEdit:true}
+                                    ]))} 
+                                    className="fa fa-edit"
+                                  ></i>
+                                </span>
+                              ):(
+                                <div className="w-full inline-flex items-center gap-4">
+                                  <div className="w-full flex items-center my-auto space-y-0">
+                                    <InputGroups
+                                      label=""
+                                      name={`delivery_receipt[${order.order_partners?.[0]?.id}]`}
+                                      id={`delivery_receipt[${order.order_partners?.[0]?.id}]`}
+                                      defaultValue={order.order_partners?.[0]?.delivery_receipt}
+                                      // onChange={(e) => setDataReceipt(prev => [
+                                      //   ...prev,
+                                      //   {orderId: order.id, receipt: e.taget.value}
+                                      // ])}
+                                      onChange={e => {
+                                        setDataReceipt(prev => ([
+                                          ...prev.filter(item => item.orderId != order.id), 
+                                          {orderId: order.id, receipt: e.target.value, isEdit: true}
+                                        ]))
+                                      }}
+                                    />
+                                  </div>
+                                  <div className="w-fit flex items-center my-auto">
+                                    <Button 
+                                      className="w-fit px-4"
+                                      onClick={(e) => handleSubmitUpdateReceipt(e, order.id, order?.order_partners?.[0]?.partner_id, dataReceipt?.find(item => item.orderId === order.id)?.receipt)} 
+                                      disabled={isLoading}
+                                    >Update</Button>
+                                  </div>
+
+                                </div>
+
+                              )
+                            )}
                             {order.order_status.status === OrderStatus.AcceptedByPartner && !!user?.partner_id && (
                               <InputGroups
                                 label=""
