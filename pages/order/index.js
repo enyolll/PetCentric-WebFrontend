@@ -588,13 +588,15 @@ export default function Order({
                               !dataReceipt.find(item => item.orderId === order.id)?.isEdit ? (
                                 <span className="text-gray-500 inline-flex items-center gap-4">
                                   {order.order_partners?.[0]?.delivery_receipt} 
-                                  <i 
-                                    onClick={() => setDataReceipt(prev => ([
-                                      prev.filter(item => item.orderId != order.id),
-                                      {orderId: order.id, receipt:order.order_partners?.[0]?.delivery_receipt, isEdit:true}
-                                    ]))} 
-                                    className="fa fa-edit"
-                                  ></i>
+                                  {!!user.partner_id && order.order_status.status === OrderStatus.Shipping && (
+                                    <i 
+                                      onClick={() => setDataReceipt(prev => ([
+                                        prev.filter(item => item.orderId != order.id),
+                                        {orderId: order.id, receipt:order.order_partners?.[0]?.delivery_receipt, isEdit:true}
+                                      ]))} 
+                                      className="fa fa-edit"
+                                    ></i>
+                                  )}
                                 </span>
                               ):(
                                 <div className="w-full inline-flex items-center gap-4">
