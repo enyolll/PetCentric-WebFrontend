@@ -857,7 +857,7 @@ export default function Order({
 
             {dataRajaOngkir?.status?.code !== 200 && (
               <div className="w-full flex flex-col space-y-4">
-                <p className="w-full text-center">{dataRajaOngkir?.status?.description}</p>
+                {/* <p className="w-full text-center">{dataRajaOngkir?.status?.description}</p> */}
                 <p className="w-full text-center">System cannot read this delivery progress, please find it manually on Official Ekspedition Website</p>
                 {selectedOrder?.order_status?.status === OrderStatus.Shipping && (
                   <div className="w-52 mx-auto">
