@@ -457,6 +457,44 @@ export default function Order({
     })  
   }
 
+  const handleSubmitDelivered = async (e, orderId)  => {
+    e.preventDefault()
+    
+    setIsLoading(true)
+    setError('')
+
+    const cookies = parseCookies()
+    // console.log(cookies)
+
+    var formData = new FormData();
+    formData.append("order", orderId);
+
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/admin/orders/delivered`,{
+        method: 'POST',
+        body: formData,
+        headers: {
+            accept: 'application/json',
+            authorization: 'Bearer ' + cookies.token,
+        }
+    })
+    .then(res => res.json())
+    .then(res => {
+        if(res.code === 200){
+          updateOrdersData()
+          console.log('success')
+        }else{
+          setError(res.msg)
+          if(res.code === 401){
+            router.push('/auth/login')
+          }
+        }
+    })
+    .finally(() => {
+      setIsLoading(false)
+      setTrackingModalIsOpen(false)
+    })  
+  }
+
   return (
     <>
       <div className="flex flex-wrap mt-4">
@@ -465,7 +503,7 @@ export default function Order({
             className={
               "relative flex flex-col min-w-0 break-words w-full mb-6 shadow-lg rounded " +
               (color === "light" ? "bg-white" : "bg-blueGray-700 text-white")
-            }
+            }jaongkir
           >
             <div className="rounded-t mb-0 px-4 py-3 border-0">
               <div className="flex flex-wrap items-center">
@@ -818,7 +856,19 @@ export default function Order({
             ))}
 
             {dataRajaOngkir?.status?.code !== 200 && (
-              <p className="w-full text-center">{dataRajaOngkir?.status?.description}</p>
+              <div className="w-full flex flex-col space-y-4">
+                <p className="w-full text-center">{dataRajaOngkir?.status?.description}</p>
+                <p className="w-full text-center">Please check by yourself to Delivery Expedition's Web Tracking</p>
+                {selectedOrder?.order_status?.status === OrderStatus.Shipping && (
+                  <div className="w-52 mx-auto">
+                    <Button 
+                      className="w-fit px-4"
+                      onClick={(e) => handleSubmitDelivered(e, selectedOrder.id)} 
+                      disabled={isLoading}
+                    >Set Delivered</Button>
+                  </div>
+                )}
+              </div>
             )}
           </div>
         </div>
