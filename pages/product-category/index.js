@@ -13,45 +13,39 @@ import FormatDateYMD from "Utils/Date/FormatDateYMD";
 
 
 
-// export async function getServerSideProps(ctx) {
-//   const cookies = nookies.get(ctx)
+export async function getServerSideProps(ctx) {
+  const cookies = nookies.get(ctx)
 
-//   const resProductCategory = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/product_category?type=category`, {
-//     method: 'GET',
-//     headers: {
-//       accept: 'application/json',
-//       authorization: 'Bearer ' + cookies.token,
-//     }
+  const resPetCategory = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/pet_category`, {
+    method: 'GET',
+    headers: {
+      accept: 'application/json',
+      authorization: 'Bearer ' + cookies.token,
+    }
     
-//   })
-//   .then(res => {
-//     // console.log(res.status)
-//     if(res.status != 200){  
-//       console.log('not 200')
-//       if(res.status === 401){
-//         // console.log('unnauthennnn')
-//         router.push('/auth/login')
-//         // return 1
-//       }else{
-//         throw Error
-//       }
-//     }
-//     return res.json()
-//   })
-//   .catch(err => console.error(err))
+  })
+  .then(res => {
+    if(res.status != 200){  
+      
+    }else if(res.status == 401){
+      router.push('/auth/login')
+    }
+    return res.json()
+  })
+  .catch(err => console.error(err))
 
-//   const productCategoryOptions = resProductCategory.data.map(productCategory => ({
-//     label: productCategory.name,
-//     value: productCategory.id
-//   }))
+  const petCategoryOptions = resPetCategory.data.map(permission => ({
+    label: permission.type,
+    value: permission.id
+  }))
 
-  
-//   return {
-//     props: {
-//       productCategoryOptions: productCategoryOptions,
-//     },
-//   }
-// }
+
+  return {
+    props: {
+      petCategoryOptions: petCategoryOptions,
+    },
+  }
+}
 
 
 const getProductCategoriesData = async (callback) => {
@@ -98,7 +92,7 @@ const columnsTable = [
   {name: 'created_at', text: 'Created At', render: item => FormatDateYMD(item.created_at)},
 ]
 export default function ProductCategory({
-  // productCategoryOptions
+  petCategoryOptions
 }) {
   const color = "light"
   
@@ -110,6 +104,7 @@ export default function ProductCategory({
 
   const [dataState, setDataState] = useState({
       name: '',
+      pet_category: [],
       // parent_id: '',
   });
   const [error, setError] = useState('')
@@ -130,11 +125,12 @@ export default function ProductCategory({
     });
   }
 
-  const openEditModal = (productCCategory) => {
+  const openEditModal = (productCategory) => {
     setDataState({
-      id: productCCategory.id,
-      name: productCCategory.name,
-      // parent_id: productCCategory.parent_id,
+      id: productCategory.id,
+      name: productCategory.name,
+      pet_category: productCategory?.pet_categories?.map(item => item.id),
+      // parent_id: productCategory.parent_id,
     })
     // console.log(dataState);
     setModalEditIsOpen(true)
@@ -160,6 +156,9 @@ export default function ProductCategory({
       var formData = new FormData();
       formData.append("name", dataState.name);
       // formData.append("parent_id", dataState.parent_id ?? '');
+      dataState.pet_category.forEach((value, index) => {
+          formData.append("pet_category[]", value);
+      })
 
       const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/product_category`,{
           method: 'POST',
@@ -201,6 +200,9 @@ export default function ProductCategory({
     var formData = new FormData();
     formData.append("name", dataState.name);
     // formData.append("parent_id", dataState.parent_id ?? '');
+    dataState.pet_category.forEach((value, index) => {
+        formData.append("pet_category[]", value);
+    })
 
     const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/product_category/${dataState.id}`,{
         method: 'POST',
@@ -369,6 +371,18 @@ export default function ProductCategory({
                 required
                 autoFocus
             />
+            <SelectGroup
+                isMulti={true}
+                label="Pet Category"
+                name="pet_category"
+                options={petCategoryOptions}
+                onChange={option => {
+                    setDataState({
+                        ...dataState,
+                        pet_category: option.map(item => item.value)
+                    })
+                }}
+            />
             {/* <SelectGroup
                 isClearable
                 label="Parent Product Category"
@@ -410,6 +424,19 @@ export default function ProductCategory({
                 onChange={handleChangeField}
                 required
                 autoFocus
+            />
+            <SelectGroup
+                isMulti={true}
+                label="Pet Category"
+                name="pet_category"
+                options={petCategoryOptions}
+                defaultValue={petCategoryOptions.filter(option => dataState.pet_category?.includes(option.value))}
+                onChange={option => {
+                    setDataState({
+                        ...dataState,
+                        pet_category: option.map(item => item.value)
+                    })
+                }}
             />
             {/* <SelectGroup
               isClearable

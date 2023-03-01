@@ -46,9 +46,36 @@ export async function getServerSideProps(ctx) {
   }))
 
   
+  const resPetCategory = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/pet_category`, {
+    method: 'GET',
+    headers: {
+      accept: 'application/json',
+      authorization: 'Bearer ' + cookies.token,
+    }
+    
+  })
+  .then(res => {
+    if(res.status != 200){  
+      
+    }else if(res.status == 401){
+      router.push('/auth/login')
+    }
+    return res.json()
+  })
+  .catch(err => console.error(err))
+
+  const petCategoryOptions = resPetCategory.data.map(permission => ({
+    label: permission.type,
+    value: permission.id
+  }))
+
+
+
+  
   return {
     props: {
       productCategoryOptions: productCategoryOptions,
+      petCategoryOptions: petCategoryOptions,
     },
   }
 }
@@ -97,7 +124,10 @@ const columnsTable = [
   {name: 'parent?.name', text: 'Category'},
   {name: 'created_at', text: 'Created At', render: item => FormatDateYMD(item.created_at)},
 ]
-export default function ProductSubCategory({productCategoryOptions}) {
+export default function ProductSubCategory({
+  productCategoryOptions,
+  petCategoryOptions,
+}) {
   const color = "light"
   
   const user = useContext(UserContext)
@@ -109,6 +139,7 @@ export default function ProductSubCategory({productCategoryOptions}) {
   const [dataState, setDataState] = useState({
       name: '',
       parent_id: '',
+      pet_category: [],
   });
   const [error, setError] = useState('')
   const [isLoading, setIsLoading] = useState(false);
@@ -128,11 +159,12 @@ export default function ProductSubCategory({productCategoryOptions}) {
     });
   }
 
-  const openEditModal = (productCCategory) => {
+  const openEditModal = (productCategory) => {
     setDataState({
-      id: productCCategory.id,
-      name: productCCategory.name,
-      parent_id: productCCategory.parent_id,
+      id: productCategory.id,
+      name: productCategory.name,
+      parent_id: productCategory.parent_id,
+      pet_category: productCategory?.pet_categories?.map(item => item.id),
     })
     // console.log(dataState);
     setModalEditIsOpen(true)
@@ -158,6 +190,9 @@ export default function ProductSubCategory({productCategoryOptions}) {
       var formData = new FormData();
       formData.append("name", dataState.name);
       formData.append("parent_id", dataState.parent_id ?? '');
+      dataState.pet_category.forEach((value, index) => {
+          formData.append("pet_category[]", value);
+      })
 
       const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/product_category`,{
           method: 'POST',
@@ -199,6 +234,9 @@ export default function ProductSubCategory({productCategoryOptions}) {
     var formData = new FormData();
     formData.append("name", dataState.name);
     formData.append("parent_id", dataState.parent_id ?? '');
+    dataState.pet_category.forEach((value, index) => {
+        formData.append("pet_category[]", value);
+    })
 
     const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/product_category/${dataState.id}`,{
         method: 'POST',
@@ -379,6 +417,19 @@ export default function ProductSubCategory({productCategoryOptions}) {
                   })
                 }} 
               />
+            
+            <SelectGroup
+                isMulti={true}
+                label="Pet Category"
+                name="pet_category"
+                options={petCategoryOptions}
+                onChange={option => {
+                    setDataState({
+                        ...dataState,
+                        pet_category: option.map(item => item.value)
+                    })
+                }}
+            />
 
             <Button 
               type="submit"
@@ -421,6 +472,19 @@ export default function ProductSubCategory({productCategoryOptions}) {
                   parent_id: option?.value ?? ''
                 })
               }} 
+            />
+            <SelectGroup
+                isMulti={true}
+                label="Pet Category"
+                name="pet_category"
+                options={petCategoryOptions}
+                defaultValue={petCategoryOptions.filter(option => dataState.pet_category?.includes(option.value))}
+                onChange={option => {
+                    setDataState({
+                        ...dataState,
+                        pet_category: option.map(item => item.value)
+                    })
+                }}
             />
 
             <Button 
