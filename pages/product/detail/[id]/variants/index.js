@@ -251,8 +251,6 @@ export default function ProductDetail({
   };
 
   const handleSubmitCreateVariant = async (e) => {
-    e.preventDefault();
-
     setVariants([...variants, dataState]);
     setModalCreateVariantIsOpen(false);
   };
@@ -840,7 +838,7 @@ export default function ProductDetail({
                       List Variants
                     </h3>
                     <div className="">
-                      <Button onClick={() => setModalCreateVariantIsOpen(true)}>
+                      <Button type="button" onClick={() => setModalCreateVariantIsOpen(true)}>
                         Create Variants
                       </Button>
                     </div>
@@ -999,9 +997,9 @@ export default function ProductDetail({
 
               <InputGroups
                 name="weight"
-                label="Weight"
+                label="Weight (gram)"
                 type="number"
-                placeholder="Weight"
+                placeholder="gram"
                 onChange={handleChangeVariant}
                 required
                 autoFocus
@@ -1136,7 +1134,7 @@ export default function ProductDetail({
 
               <InputGroups
                 name="weight"
-                label="Weight"
+                label="Weight (gram)"
                 type="number"
                 defaultValue={dataState.weight}
                 placeholder="Weight"
