@@ -272,6 +272,10 @@ export default function MarketingPromotion() {
         `group_products[${index}][product_id]`,
         input.variant.product_id
       );
+      formData.append(
+          `group_products[${index}][product_variant_id]`,
+          input.variant.id
+      );
       formData.append(`group_products[${index}][discount]`, input.diskon);
       formData.append(
         `group_products[${index}][quantity]`,
