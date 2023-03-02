@@ -252,7 +252,7 @@ export default function Sidebar() {
                                 <MenuItem name="Booking" icon="book-bookmark" pathname="/booking"/>
                             )}
                             {/* {checkPermission(user, "read order") && ( */}
-                                <MenuItem name="Order" icon="cart-arrow-down" pathname="/order"/>
+                            <MenuItem name="Order" icon="cart-arrow-down" pathname="/order"/>
                             {/* )} */}
                             {checkPermission(user, "read point") && (
                                 <MenuItem name="Point" pathname="/point"/>
@@ -275,19 +275,14 @@ export default function Sidebar() {
                                         User Management
                                     </span>
                                     {/* <span className="text-xs uppercase py-3 font-bold block text-blueGray-700 ">^</span> */}
-                                    <svg
-                                        sidebar-toggle-item=""
-                                        className="w-6 h-6 my-auto"
-                                        fill="currentColor"
-                                        viewBox="0 0 20 20"
-                                        xmlns="http://www.w3.org/2000/svg"
-                                    >
-                                        <path
-                                            fill-rule="evenodd"
-                                            d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
-                                            clip-rule="evenodd"
-                                        />
-                                    </svg>
+                                    <div className='mt-3'>
+                                        {
+                                            !isMenuOpen.userManagement && "hidden" ?
+                                                <i className="fa fa-chevron-up"></i>
+                                                :
+                                                <i className="fa fa-chevron-down"></i>
+                                        }
+                                    </div>
                                 </div>
                                 <ul
                                     className={`${
@@ -327,19 +322,14 @@ export default function Sidebar() {
                                          Partner
                                      </span>
                                     {/* <span className="text-xs uppercase py-3 font-bold block text-blueGray-700 ">^</span> */}
-                                    <svg
-                                        sidebar-toggle-item=""
-                                        className="w-6 h-6 my-auto"
-                                        fill="currentColor"
-                                        viewBox="0 0 20 20"
-                                        xmlns="http://www.w3.org/2000/svg"
-                                    >
-                                        <path
-                                            fill-rule="evenodd"
-                                            d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
-                                            clip-rule="evenodd"
-                                        />
-                                    </svg>
+                                    <div className='mt-3'>
+                                        {
+                                            !isMenuOpen.partner && "hidden" ?
+                                                <i className="fa fa-chevron-up"></i>
+                                                :
+                                                <i className="fa fa-chevron-down"></i>
+                                        }
+                                    </div>
                                 </div>
                                 <ul
                                     className={`${
@@ -377,19 +367,14 @@ export default function Sidebar() {
                                         Product
                                     </span>
                                     {/* <span className="text-xs uppercase py-3 font-bold block text-blueGray-700 ">^</span> */}
-                                    <svg
-                                        sidebar-toggle-item=""
-                                        className="w-6 h-6 my-auto"
-                                        fill="currentColor"
-                                        viewBox="0 0 20 20"
-                                        xmlns="http://www.w3.org/2000/svg"
-                                    >
-                                        <path
-                                            fill-rule="evenodd"
-                                            d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
-                                            clip-rule="evenodd"
-                                        />
-                                    </svg>
+                                    <div className='mt-3'>
+                                        {
+                                            !isMenuOpen.marketplaceManagement && "hidden" ?
+                                                <i className="fa fa-chevron-up"></i>
+                                                :
+                                                <i className="fa fa-chevron-down"></i>
+                                        }
+                                    </div>
                                 </div>
                                 <ul
                                     className={`${
@@ -426,19 +411,14 @@ export default function Sidebar() {
                                     }}>
                                     <span className="text-xs uppercase py-3 font-bold block text-blueGray-700 ">Service</span>
                                     {/* <span className="text-xs uppercase py-3 font-bold block text-blueGray-700 ">^</span> */}
-                                    <svg
-                                        sidebar-toggle-item=""
-                                        className="w-6 h-6 my-auto"
-                                        fill="currentColor"
-                                        viewBox="0 0 20 20"
-                                        xmlns="http://www.w3.org/2000/svg"
-                                    >
-                                        <path
-                                            fill-rule="evenodd"
-                                            d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
-                                            clip-rule="evenodd"
-                                        />
-                                    </svg>
+                                    <div className='mt-3'>
+                                        {
+                                            !isMenuOpen.service && "hidden" ?
+                                                <i className="fa fa-chevron-up"></i>
+                                                :
+                                                <i className="fa fa-chevron-down"></i>
+                                        }
+                                    </div>
                                 </div>
                                 <ul
                                     className={`${
@@ -483,19 +463,14 @@ export default function Sidebar() {
                                         Pet Information
                                     </span>
                                     {/* <span className="text-xs uppercase py-3 font-bold block text-blueGray-700 ">^</span> */}
-                                    <svg
-                                        sidebar-toggle-item=""
-                                        className="w-6 h-6 my-auto"
-                                        fill="currentColor"
-                                        viewBox="0 0 20 20"
-                                        xmlns="http://www.w3.org/2000/svg"
-                                    >
-                                        <path
-                                            fill-rule="evenodd"
-                                            d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
-                                            clip-rule="evenodd"
-                                        />
-                                    </svg>
+                                    <div className='mt-3'>
+                                        {
+                                            !isMenuOpen.petInformation && "hidden" ?
+                                                <i className="fa fa-chevron-up"></i>
+                                                :
+                                                <i className="fa fa-chevron-down"></i>
+                                        }
+                                    </div>
                                 </div>
                                 <ul
                                     className={`${
@@ -535,19 +510,14 @@ export default function Sidebar() {
                                         Shipment
                                     </span>
                                     {/* <span className="text-xs uppercase py-3 font-bold block text-blueGray-700 ">^</span> */}
-                                    <svg
-                                        sidebar-toggle-item=""
-                                        className="w-6 h-6 my-auto"
-                                        fill="currentColor"
-                                        viewBox="0 0 20 20"
-                                        xmlns="http://www.w3.org/2000/svg"
-                                    >
-                                        <path
-                                            fill-rule="evenodd"
-                                            d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z"
-                                            clip-rule="evenodd"
-                                        />
-                                    </svg>
+                                    <div className='mt-3'>
+                                        {
+                                            !isMenuOpen.shipment && "hidden" ?
+                                                <i className="fa fa-chevron-up"></i>
+                                                :
+                                                <i className="fa fa-chevron-down"></i>
+                                        }
+                                    </div>
                                 </div>
                                 <ul
                                     className={`${
