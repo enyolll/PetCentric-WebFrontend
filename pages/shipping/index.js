@@ -184,9 +184,10 @@ export default function Shipping() {
                                     {shipping.map((item, index) => {
                                         return (
                                             <div
-                                                className={`relative flex flex-col min-w-0 break-words w-full mb-6 shadow-lg rounded p-5`}
+                                                style={{ width: '100%', height: collapse === index ? 'auto' : '100px' }}
+                                                className={`relative flex flex-col justify-center min-w-0 break-words w-full mb-6 shadow-lg rounded p-5`}
                                             >
-                                                <div className="flex justify-between">
+                                                <div className="flex justify-between items-center">
                                                     <div className="flex">
                                                         <label key={item.id} className="flex"
                                                                htmlFor={`ckecked_${index}`}>
@@ -197,7 +198,7 @@ export default function Shipping() {
                                                                 onChange={() => handleCheck(item.id)}
                                                             />
                                                             <img
-                                                                className="h-8 mr-3 ml-3 self-center"
+                                                                className="h-6 mr-3 ml-3 self-center"
                                                                 src="https://www.jne.co.id/frontend/images/material/logo.jpg"
                                                                 alt=""
                                                             />
