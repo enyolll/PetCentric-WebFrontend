@@ -118,7 +118,7 @@ export default function Table({
         <div className="block overflow-x-scroll w-full">
             <table className="table-auto w-full">
                 <thead>
-                <tr className="py-0 relative grid grid-flow-col items-stretch" style={{ gridAutoColumns: 'minmax(0, 4fr)' }}>
+                <tr className="py-0 relative ">
                     {columns.map((column, index) => (
                         <th
                             key={index}
@@ -164,7 +164,7 @@ export default function Table({
                         )
                         .map((item, index) => (
                             <>
-                                <tr key={index} className="py-0 relative grid grid-flow-col items-stretch" style={{ gridAutoColumns: 'minmax(0, 4fr)' }}>
+                                <tr key={index} className="py-0 relative">
                                     {columns.map((column, indexColumn) =>
                                         column.name === 'no' ? (
                                             <th key={indexColumn}
@@ -175,7 +175,7 @@ export default function Table({
                                         ) : (
                                             <td key={indexColumn}
                                                 className="border-t-0 px-8 align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-4"
-                                                style={((indexColumn + 1) === columns.length) ? {paddingRight: '9rem'} : {}}
+                                                style={((indexColumn + 1) === columns.length) ? {paddingRight: '2rem'} : {}}
                                             >
                                                 {column?.render
                                                     ? column.render(item)
@@ -184,7 +184,7 @@ export default function Table({
                                         )
                                     )}
                                     {(onEditCallback !== undefined || onDeleteCallback !== undefined || onShowCallback !== undefined || otherRawAction !== undefined) && (
-                                        <td style={{ width: 'max-content', flexWrap:'nowrap' }} className={'sticky h-full inset-y-0 right-0 bg-blueGray-50  align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-2  text-right flex flex-row justify-between items-center bg-center ' + customClass}>
+                                        <td style={{ width: 'max-content', flexWrap:'nowrap'}} className={'sticky h-full inset-y-0 right-0 bg-blueGray-50  align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-2  text-right bg-center ' + customClass}>
                                             {/* <ActionDropdown
                                         // onShowAction={() => {}}
                                         // onEditAction={() => {router.push(`/membership/${item.id}/edit`)}}
