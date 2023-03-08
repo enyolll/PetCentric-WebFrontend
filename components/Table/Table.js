@@ -118,7 +118,7 @@ export default function Table({
         <div className="block overflow-x-scroll w-full">
             <table className="table-auto w-full">
                 <thead>
-                <tr>
+                <tr className="py-0 relative grid grid-flow-col items-stretch" style={{ gridAutoColumns: 'minmax(0, 4fr)' }}>
                     {columns.map((column, index) => (
                         <th
                             key={index}
@@ -138,10 +138,11 @@ export default function Table({
                             ))}
                         </th>
                     ))}
-                    {(onEditCallback !== undefined || onDeleteCallback !== undefined || onShowCallback !== undefined) && (
+                    {(onEditCallback !== undefined || onDeleteCallback !== undefined || onShowCallback !== undefined || otherRawAction !== undefined) && (
                         <th
+                            style={{ width: 'max-content', flexWrap:'nowrap' }}
                             className={
-                                "w-32 absolute right-0  px-6 align-middle border border-solid py-3 text-xs uppercase border-l-0 border-r-0 whitespace-nowrap font-semibold text-center   " +
+                                "sticky right-0  px-6 align-middle border border-solid py-3 text-xs uppercase border-l-0 border-r-0 whitespace-nowrap font-semibold text-center   " +
                                 (color === "light"
                                     ? "bg-blueGray-50 text-blueGray-500 border-blueGray-100"
                                     : "bg-blueGray-600 text-blueGray-200 border-blueGray-500")
@@ -163,7 +164,7 @@ export default function Table({
                         )
                         .map((item, index) => (
                             <>
-                                <tr key={index} className="py-2">
+                                <tr key={index} className="py-0 relative grid grid-flow-col items-stretch" style={{ gridAutoColumns: 'minmax(0, 4fr)' }}>
                                     {columns.map((column, indexColumn) =>
                                         column.name === 'no' ? (
                                             <th key={indexColumn}
@@ -173,7 +174,7 @@ export default function Table({
                                             </th>
                                         ) : (
                                             <td key={indexColumn}
-                                                className="border-t-0 px-6 align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-4"
+                                                className="border-t-0 px-8 align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-4"
                                                 style={((indexColumn + 1) === columns.length) ? {paddingRight: '9rem'} : {}}
                                             >
                                                 {column?.render
@@ -183,7 +184,7 @@ export default function Table({
                                         )
                                     )}
                                     {(onEditCallback !== undefined || onDeleteCallback !== undefined || onShowCallback !== undefined || otherRawAction !== undefined) && (
-                                        <td className={'w-32 absolute right-0 bg-blueGray-50  align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-2  text-right flex flex-row justify-between items-center bg-center ' + customClass}>
+                                        <td style={{ width: 'max-content', flexWrap:'nowrap' }} className={'sticky h-full inset-y-0 right-0 bg-blueGray-50  align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-2  text-right flex flex-row justify-between items-center bg-center ' + customClass}>
                                             {/* <ActionDropdown
                                         // onShowAction={() => {}}
                                         // onEditAction={() => {router.push(`/membership/${item.id}/edit`)}}
