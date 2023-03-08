@@ -11,7 +11,6 @@ import UserContext from "contexts/UserContext";
 import swal from "sweetalert";
 import FormatDateYMD from "Utils/Date/FormatDateYMD";
 import CheckboxGroup from "../../../../../components/Input/CheckboxGroup";
-import InputNumberFormatGroups from "components/Input/InputNumberFormatGroup";
 
 const HEADER = {
   accept: "application/json",
@@ -529,30 +528,7 @@ export default function MarketingPromotion() {
                                       {errorInput[index]}
                                     </div>
                                   </div>
-                                  <InputNumberFormatGroups
-                                    label=""
-                                    name="potongan"
-                                    thousandSeparator={true}
-                                    prefix="Rp. "
-                                    placeholder="Rp. 50.000"
-                                    className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
-                                    value={selectedVariant.potongan}
-                                    onValueChange={value => {
-                                      const event = {
-                                        target: {
-                                          name: 'potongan',
-                                          value: value.floatValue,
-                                        }
-                                      }
-                                      handleInputChange(
-                                        event,
-                                        index,
-                                        selectedVariant.variant.price
-                                      )
-                                    }}
-                                    required
-                                  />
-                                  {/* <InputGroups
+                                  <InputGroups
                                     placeholder="Rp. 50.000"
                                     name="potongan"
                                     value={selectedVariant.potongan.toLocaleString(
@@ -566,7 +542,7 @@ export default function MarketingPromotion() {
                                       )
                                     }
                                     required
-                                  /> */}
+                                  />
                                 </td>
                                 <td className="py-4">
                                   <div>
@@ -580,30 +556,7 @@ export default function MarketingPromotion() {
                                       {errorInput[index]}
                                     </div>
                                   </div>
-                                  <InputNumberFormatGroups
-                                    label=""
-                                    name="diskon"
-                                    thousandSeparator={true}
-                                    prefix=""
-                                    placeholder="50%"
-                                    className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
-                                    value={selectedVariant.diskon}
-                                    onValueChange={value => {
-                                      const event = {
-                                        target: {
-                                          name: 'diskon',
-                                          value: value.floatValue,
-                                        }
-                                      }
-                                      handleInputChange(
-                                        event,
-                                        index,
-                                        selectedVariant.variant.price
-                                      )
-                                    }}
-                                    required
-                                  />
-                                  {/* <InputGroups
+                                  <InputGroups
                                     placeholder="50%"
                                     name="diskon"
                                     value={selectedVariant.diskon}
@@ -615,7 +568,7 @@ export default function MarketingPromotion() {
                                       )
                                     }
                                     required
-                                  /> */}
+                                  />
                                   {/* <p className="bg-blueGray-600 border-0 mr-3 block z-50 font-normal leading-normal text-sm max-w-xs text-left no-underline break-words rounded-lg">{errorInput[index]}</p> */}
                                 </td>
                                 <td className="py-4">
