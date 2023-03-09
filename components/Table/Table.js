@@ -184,7 +184,7 @@ export default function Table({
                                         )
                                     )}
                                     {(onEditCallback !== undefined || onDeleteCallback !== undefined || onShowCallback !== undefined || otherRawAction !== undefined) && (
-                                        <td style={{ width: 'max-content', flexWrap:'nowrap'}} className={'sticky h-full inset-y-0 right-0 bg-blueGray-50  align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-2  text-right bg-center ' + customClass}>
+                                        <td style={{ width: 'max-content', flexWrap:'nowrap'}} className={'sticky z-2 h-full inset-y-0 right-0 bg-blueGray-50  align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-2  text-right bg-center ' + customClass}>
                                             {/* <ActionDropdown
                                         // onShowAction={() => {}}
                                         // onEditAction={() => {router.push(`/membership/${item.id}/edit`)}}
