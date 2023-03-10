@@ -193,7 +193,7 @@ export default function MarketingPromotion() {
           setErrorInput([]);
           values[index][event.target.name] = event.target.value;
           values[index]["diskon"] =
-            (event.target.value / values[index]["harga"]) * 100;
+              ((event.target.value / values[index]["harga"]) * 1000).toFixed(2);
         }
       }
     } else if (event.target.name === "diskon") {
