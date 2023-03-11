@@ -839,12 +839,12 @@ export default function Order({
             </div>
             <div className="px-12 flex flex-col space-y-2">
               <strong>Status</strong>
-              <p>{dataRajaOngkir?.result?.delivery_status?.status}</p>
+              <p>{(!user?.partner_id) ? GetLabelForAdmin(selectedOrder?.order_status?.status)  : GetLabelForPartner(selectedOrder?.order_status?.status)}</p>
             </div>
           </div>
           <div className="px-12 w-full inline-flex justify-between items-center border-t-2 border-b-2 py-4">
             <strong>No. Resi</strong>
-            <p>{dataRajaOngkir?.result?.summary?.waybill_number}</p>
+            <p>{selectedOrder?.order_partners?.[0]?.delivery_receipt}</p>
           </div>
           <div className="p-6 flex flex-col">
             {dataRajaOngkir?.result?.manifest?.map((item, index) => (
