@@ -11,6 +11,7 @@ import UserContext from "contexts/UserContext";
 import swal from "sweetalert";
 import FormatDateYMD from "Utils/Date/FormatDateYMD";
 import CheckboxGroup from "../../../../../components/Input/CheckboxGroup";
+import Switch from "react-switch";
 
 const HEADER = {
   accept: "application/json",
@@ -81,8 +82,16 @@ export default function MarketingPromotion() {
     });
   };
 
+  // const handleToggle = (index) => (e) => {
+  //   setToggle({ ...toggle, [index]: e.value });
+  // };
+
   const handleToggle = (index) => (e) => {
-    setToggle({ ...toggle, [index]: e.value });
+    setToggle((prevToggles) => {
+      const newToggles = { ...prevToggles };
+      newToggles[index] = !newToggles[index];
+      return newToggles;
+    });
   };
 
   const fetchPromo = async () => {
@@ -193,7 +202,7 @@ export default function MarketingPromotion() {
           setErrorInput([]);
           values[index][event.target.name] = event.target.value;
           values[index]["diskon"] =
-            (event.target.value / values[index]["harga"]) * 100;
+              ((event.target.value / values[index]["harga"]) * 1000).toFixed(2);
         }
       }
     } else if (event.target.name === "diskon") {
@@ -285,7 +294,11 @@ export default function MarketingPromotion() {
         `group_products[${index}][max_purchase]`,
         dataState[`max_purchase_${index}`]
       );
-      formData.append(`group_products[${index}][is_highlight]`, toggle[index]);
+      if (toggle[index]) {
+        formData.append(`group_products[${index}][is_highlight]`, 1);
+      } else {
+        formData.append(`group_products[${index}][is_highlight]`, 0);
+      }
     });
     // setIsLoading(true)
     console.log(e);
@@ -588,12 +601,29 @@ export default function MarketingPromotion() {
                                   />
                                 </td>
                                 <td className="py-4">
-                                  <SelectGroup
-                                    name={`is_highlight_${index}`}
-                                    options={optionHighlight}
-                                    onChange={handleToggle(index)}
-                                    required
+                                  <Switch
+                                      onChange={handleToggle(
+                                          index
+                                      )}
+                                      checked={toggle[index]}
+                                      className="react-switch"
+                                      boxShadow="0px 1px 5px rgba(0, 0, 0, 0.6)"
+                                      activeBoxShadow="0px 0px 1px 10px rgba(0, 0, 0, 0.2)"
+                                      height={20}
+                                      width={48}
+                                      id="material-switch"
+                                      onColor="#B0ED78"
+                                      onHandleColor="#5CC623"
+                                      handleDiameter={30}
+                                      uncheckedIcon={false}
+                                      checkedIcon={false}
                                   />
+                                  {/*<SelectGroup*/}
+                                  {/*  name={`is_highlight_${index}`}*/}
+                                  {/*  options={optionHighlight}*/}
+                                  {/*  onChange={handleToggle(index)}*/}
+                                  {/*  required*/}
+                                  {/*/>*/}
                                 </td>
                               </tr>
                             );
