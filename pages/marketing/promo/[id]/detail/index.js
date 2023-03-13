@@ -12,6 +12,8 @@ import swal from "sweetalert";
 import FormatDateYMD from "Utils/Date/FormatDateYMD";
 import CheckboxGroup from "../../../../../components/Input/CheckboxGroup";
 import Switch from "react-switch";
+import InputNumberFormatGroups from "components/Input/InputNumberFormatGroup";
+import {debounce} from 'lodash'
 
 const HEADER = {
   accept: "application/json",
@@ -188,6 +190,7 @@ export default function MarketingPromotion() {
 
   const handleInputChange = (event, index, price) => {
     const values = [...inputs];
+    console.log('triggered from ', event.target.name, 'selected ', values[index])
 
     if (event.target.name === "potongan") {
       if (isNaN(event.target.value)) {
@@ -201,8 +204,9 @@ export default function MarketingPromotion() {
         } else {
           setErrorInput([]);
           values[index][event.target.name] = event.target.value;
-          values[index]["diskon"] =
-              ((event.target.value / values[index]["harga"]) * 1000).toFixed(2);
+          const diskonBaru = ((event.target.value / values[index]["harga"]) * 100).toFixed(2)
+          if(diskonBaru !== values[index]["diskon"])
+            values[index]["diskon"] = diskonBaru || 0.0;
         }
       }
     } else if (event.target.name === "diskon") {
@@ -214,9 +218,9 @@ export default function MarketingPromotion() {
         } else {
           setErrorInput([]);
           values[index][event.target.name] = event.target.value;
-          values[index]["potongan"] =
-            values[index]["harga"] -
-            (values[index]["harga"] * event.target.value) / 100;
+          const potonganBaru = values[index]["harga"] - (values[index]["harga"] * event.target.value) / 100;
+          if(potonganBaru !== values[index]["potongan"])
+            values[index]["potongan"] = potonganBaru || 0;
         }
       }
     } else {
@@ -224,6 +228,10 @@ export default function MarketingPromotion() {
     }
     setInputs(values);
   };
+
+  const handleInputChangeDebounced = (e,i,p) => debounce(function(){
+    handleInputChange(e,i,p)
+  }, 500)
 
   const handleDelete = async (id) => {
     const res = await fetch(
@@ -541,7 +549,33 @@ export default function MarketingPromotion() {
                                       {errorInput[index]}
                                     </div>
                                   </div>
-                                  <InputGroups
+                                  <InputNumberFormatGroups
+                                    label=""
+                                    name="potongan"
+                                    thousandSeparator={true}
+                                    prefix="Rp. "
+                                    placeholder="Rp. 50.000"
+                                    className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
+                                    // defaultValue={selectedVariant.potongan}
+                                    value={selectedVariant.potongan}
+                                    onValueChange={(value, sourceInfo) => {
+                                      if(selectedVariant.potongan === value.value) 
+                                        return
+                                      const event = {
+                                        target: {
+                                          name: 'potongan',
+                                          value: parseInt(value.value) || 0,
+                                        }
+                                      }
+                                      handleInputChange(
+                                        event,
+                                        index,
+                                        selectedVariant.variant.price
+                                      )
+                                    }}
+                                    required
+                                  />
+                                  {/* <InputGroups
                                     placeholder="Rp. 50.000"
                                     name="potongan"
                                     value={selectedVariant.potongan.toLocaleString(
@@ -555,7 +589,7 @@ export default function MarketingPromotion() {
                                       )
                                     }
                                     required
-                                  />
+                                  /> */}
                                 </td>
                                 <td className="py-4">
                                   <div>
@@ -569,7 +603,35 @@ export default function MarketingPromotion() {
                                       {errorInput[index]}
                                     </div>
                                   </div>
-                                  <InputGroups
+                                  <InputNumberFormatGroups
+                                    label=""
+                                    name="diskon"
+                                    thousandSeparator={true}
+                                    suffix="%"
+                                    placeholder="50%"
+                                    className="disable shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
+                                    // defaultValue={selectedVariant.diskon}
+                                    value={selectedVariant.diskon}
+                                    onValueChange={value => {
+                                      // if(selectedVariant.diskon === value.floatValue) 
+                                      //   return
+                                      // const event = {
+                                      //   target: {
+                                      //     name: 'diskon',
+                                      //     value: parseFloat(value.floatValue) || 0.0,
+                                      //   }
+                                      // }
+                                      // handleInputChange(
+                                      //   event,
+                                      //   index,
+                                      //   selectedVariant.variant.price
+                                      // )
+                                    }}
+                                    required
+                                    readOnly
+                                    disabed
+                                  />
+                                  {/* <InputGroups
                                     placeholder="50%"
                                     name="diskon"
                                     value={selectedVariant.diskon}
@@ -581,7 +643,7 @@ export default function MarketingPromotion() {
                                       )
                                     }
                                     required
-                                  />
+                                  /> */}
                                   {/* <p className="bg-blueGray-600 border-0 mr-3 block z-50 font-normal leading-normal text-sm max-w-xs text-left no-underline break-words rounded-lg">{errorInput[index]}</p> */}
                                 </td>
                                 <td className="py-4">

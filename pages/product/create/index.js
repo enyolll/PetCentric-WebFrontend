@@ -11,6 +11,7 @@ import UserContext from "contexts/UserContext";
 import CreatableSelect from "react-select/creatable";
 import Switch from "react-switch";
 import CurrencyInput from "react-currency-input";
+import InputNumberFormatGroups from "components/Input/InputNumberFormatGroup";
 
 const HEADER = {
   accept: "application/json",
@@ -416,7 +417,7 @@ export default function AddProduct({ variantsOptions, ...props }) {
         );
         formData.append(
           `group_variants[${index}][price]`,
-          parseInt(dataState[`price_${index}`].replace(/,/g, ""))
+          parseInt(dataState[`price_${index}`])
         );
         formData.append(
           `group_variants[${index}][stock]`,
@@ -443,7 +444,7 @@ export default function AddProduct({ variantsOptions, ...props }) {
         );
         formData.append(
           `group_variants[${index}][price]`,
-          parseInt(dataState[`price_${index}`].replace(/,/g, ""))
+          parseInt(dataState[`price_${index}`])
         );
         formData.append(
           `group_variants[${index}][stock]`,
@@ -1199,7 +1200,28 @@ export default function AddProduct({ variantsOptions, ...props }) {
                                       )}
                                       <td>{valNonCartesian.value}</td>
                                       <td>
-                                        <CurrencyInput
+                                        <InputNumberFormatGroups
+                                          label=""
+                                          name={`price_${indexTableNonCartesian}`}
+                                          thousandSeparator={true}
+                                          prefix="Rp. "
+                                          placeholder="Rp. 64.000"
+                                          className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
+                                          value={
+                                            dataState[
+                                              `price_${indexTableNonCartesian}`
+                                            ]
+                                          }
+                                          onValueChange={value => {
+                                            const name = `price_${indexTableNonCartesian}`
+                                            setDataState({
+                                              ...dataState,
+                                              [name]: value.floatValue
+                                            })
+                                          }}
+                                          required
+                                        />
+                                        {/* <CurrencyInput
                                           style={{
                                             borderRadius: "0.375rem",
                                             borderColor: "#D0D0D0",
@@ -1221,7 +1243,7 @@ export default function AddProduct({ variantsOptions, ...props }) {
                                             ]
                                           }
                                           onChangeEvent={handleChange}
-                                        />
+                                        /> */}
                                         {/* <InputGroups
                                           name={`price_${indexTableNonCartesian}`}
                                           onChange={handleChange}
@@ -1363,7 +1385,28 @@ export default function AddProduct({ variantsOptions, ...props }) {
                                       <td>{valCartesian.value1}</td>
                                       <td>{valCartesian.value2}</td>
                                       <td>
-                                        <CurrencyInput
+                                      <InputNumberFormatGroups
+                                          label=""
+                                          name={`price_${indexTableCartesian}`}
+                                          thousandSeparator={true}
+                                          prefix="Rp. "
+                                          placeholder="Rp. 64.000"
+                                          className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
+                                          value={
+                                            dataState[
+                                              `price_${indexTableCartesian}`
+                                            ]
+                                          }
+                                          onValueChange={value => {
+                                            const name  =  `price_${indexTableCartesian}`
+                                            setDataState({
+                                              ...dataState,
+                                               [name]: value.floatValue
+                                            })
+                                          }}
+                                          required
+                                        />
+                                        {/* <CurrencyInput
                                           style={{
                                             borderRadius: "0.375rem",
                                             borderColor: "#D0D0D0",
@@ -1385,7 +1428,7 @@ export default function AddProduct({ variantsOptions, ...props }) {
                                             ]
                                           }
                                           onChangeEvent={handleChange}
-                                        />
+                                        /> */}
                                         {/* <InputGroups
                                                                             name={`price_${indexTableCartesian}`}
                                                                             onChange={handleChange}
@@ -1476,14 +1519,29 @@ export default function AddProduct({ variantsOptions, ...props }) {
                         placeholder="Min Order"
                         required
                       />
-                      <InputGroups
+                      <InputNumberFormatGroups
+                        label="Price *"
+                        name="price"
+                        thousandSeparator={true}
+                        prefix="Rp. "
+                        placeholder="Rp. 64.000"
+                        className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
+                        onValueChange={value => {
+                          setDataState({
+                            ...dataState,
+                            price: value.floatValue
+                          })
+                        }}
+                        required
+                      />
+                      {/* <InputGroups
                         name="price"
                         label="Price *"
                         onChange={handleChange}
                         placeholder="Rp. 64.000"
                         defaultValue={0}
                         required
-                      />
+                      /> */}
                     </div>
                   </div>
                   <div className="p-4 pb-6 bg-white shadow-md rounded mt-6">

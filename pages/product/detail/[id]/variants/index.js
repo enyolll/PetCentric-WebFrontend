@@ -13,6 +13,7 @@ import SelectGroup from "components/Input/SelectGroup";
 import TextareaGroup from "../../../../../components/Input/TextareaGroup";
 import CreatableSelect from "react-select/creatable";
 import Switch from "react-switch";
+import InputNumberFormatGroups from "components/Input/InputNumberFormatGroup";
 
 const HEADER = {
   accept: "application/json",
@@ -251,6 +252,7 @@ export default function ProductDetail({
   };
 
   const handleSubmitCreateVariant = async (e) => {
+    e.preventDefault()
     setVariants([...variants, dataState]);
     setModalCreateVariantIsOpen(false);
   };
@@ -975,7 +977,7 @@ export default function ProductDetail({
                 autoFocus
               />
 
-              <InputGroups
+              {/* <InputGroups
                 name="price"
                 label="Price"
                 type="number"
@@ -983,6 +985,22 @@ export default function ProductDetail({
                 onChange={handleChangeVariant}
                 required
                 autoFocus
+              /> */}
+              
+              <InputNumberFormatGroups
+                label="Price *"
+                name="price"
+                thousandSeparator={true}
+                prefix="Rp. "
+                placeholder="Price"
+                className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
+                onValueChange={value => {
+                  setDataState({
+                    ...dataState,
+                    price: value.floatValue
+                  })
+                }}
+                required
               />
 
               <InputGroups
@@ -1110,7 +1128,7 @@ export default function ProductDetail({
                 autoFocus
               />
 
-              <InputGroups
+              {/* <InputGroups
                 name="price"
                 label="Price"
                 type="number"
@@ -1119,6 +1137,23 @@ export default function ProductDetail({
                 onChange={handleChangeVariant}
                 required
                 autoFocus
+              /> */}
+              
+              <InputNumberFormatGroups
+                label="Price *"
+                name="price"
+                thousandSeparator={true}
+                prefix="Rp. "
+                placeholder="Price"
+                defaultValue={dataState.price}
+                className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
+                onValueChange={value => {
+                  setDataState({
+                    ...dataState,
+                    price: value.floatValue
+                  })
+                }}
+                required
               />
 
               <InputGroups
