@@ -361,7 +361,6 @@ export default function MarketingPromotion() {
     formData.append(`promo_id`, idPromo);
     formData.append("status", e.target.name === "apply" ? 1 : 2);
     inputs.forEach((input, index) => {
-      console.log(input)
       formData.append(
         `group_products[${index}][product_id]`,
         input.variant.product_id
@@ -404,7 +403,7 @@ export default function MarketingPromotion() {
           swal("Poof! Promo Product data successfully saved!", {
             icon: "success",
           });
-          // router.push("/marketing/promo");
+          router.push("/marketing/promo");
         } else {
           swal("Oops! " + res.msg, {
             icon: "warning",
@@ -645,6 +644,10 @@ export default function MarketingPromotion() {
                                      }`}
                                   // defaultValue={selectedVariant.potongan}
                                   value={selectedVariant.potongan}
+                                  isAllowed={(values) => {
+                                    const {floatValue} = values;
+                                    return floatValue >= 0;
+                                  }}
                                   onValueChange={(value, sourceInfo) => {
                                     if (
                                       selectedVariant.potongan === value.value
