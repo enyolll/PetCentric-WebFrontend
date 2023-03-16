@@ -13,7 +13,8 @@ import FormatDateYMD from "Utils/Date/FormatDateYMD";
 import CheckboxGroup from "../../../../../components/Input/CheckboxGroup";
 import Switch from "react-switch";
 import InputNumberFormatGroups from "components/Input/InputNumberFormatGroup";
-import {debounce} from 'lodash'
+import { debounce } from "lodash";
+import { pick } from "Utils/Object";
 
 const HEADER = {
   accept: "application/json",
@@ -24,6 +25,10 @@ const optionHighlight = [
   { label: "Yes", value: "1" },
   { label: "No", value: "0" },
 ];
+
+const FLIP_PRODUCT_PROMO_KEYS = {
+  product_variant: "variant",
+};
 
 const checkPermission = (userContext, permissionName) => {
   return (
@@ -71,6 +76,7 @@ export default function MarketingPromotion() {
   useEffect(() => {
     fetchPromo();
     fetchProductVariant();
+    fetchProductPromo();
   }, []);
 
   useEffect(() => {
@@ -145,6 +151,58 @@ export default function MarketingPromotion() {
       });
   };
 
+  const fetchProductPromo = async () => {
+    await fetch(
+      `${process.env.NEXT_PUBLIC_API_URL}/api/v1/product_promo/${idPromo}`,
+      {
+        method: "GET",
+        headers: HEADER,
+      }
+    )
+      .then((res) => {
+        if (res.status === 200) {
+          return res.json();
+        } else {
+          if (res.status === 401) {
+            router.push("/auth/login");
+          } else {
+            router.push("/500");
+          }
+        }
+      })
+      .catch((err) => console.error(err))
+      .then((res) => {
+        const mappedData = res.data.map((item) => {
+          let newItem = {
+            ...item,
+            harga: item.product_variant.price,
+            diskon: item.discount,
+            potongan:
+              item.product_variant.price -
+              (item.discount / 100) * item.product_variant.price,
+            saved: true,
+            [FLIP_PRODUCT_PROMO_KEYS.product_variant]: {
+              ...item.product_variant,
+              title: item.product.title,
+            },
+          };
+          newItem = pick(newItem, [
+            "harga",
+            "title",
+            "diskon",
+            "potongan",
+            "saved",
+            "variant",
+            "quantity",
+            "max_purchase",
+            "is_highlight",
+          ]);
+          return newItem;
+        });
+        setInputs(mappedData);
+      });
+  };
+
   const handleSubmitCreate = async (e) => {
     e.preventDefault();
 
@@ -190,7 +248,12 @@ export default function MarketingPromotion() {
 
   const handleInputChange = (event, index, price) => {
     const values = [...inputs];
-    console.log('triggered from ', event.target.name, 'selected ', values[index])
+    console.log(
+      "triggered from ",
+      event.target.name,
+      "selected ",
+      values[index]
+    );
 
     if (event.target.name === "potongan") {
       if (isNaN(event.target.value)) {
@@ -204,8 +267,11 @@ export default function MarketingPromotion() {
         } else {
           setErrorInput([]);
           values[index][event.target.name] = event.target.value;
-          const diskonBaru = ((event.target.value / values[index]["harga"]) * 100).toFixed(2)
-          if(diskonBaru !== values[index]["diskon"])
+          const diskonBaru = (
+            (event.target.value / values[index]["harga"]) *
+            100
+          ).toFixed(2);
+          if (diskonBaru !== values[index]["diskon"])
             values[index]["diskon"] = diskonBaru || 0.0;
         }
       }
@@ -218,8 +284,10 @@ export default function MarketingPromotion() {
         } else {
           setErrorInput([]);
           values[index][event.target.name] = event.target.value;
-          const potonganBaru = values[index]["harga"] - (values[index]["harga"] * event.target.value) / 100;
-          if(potonganBaru !== values[index]["potongan"])
+          const potonganBaru =
+            values[index]["harga"] -
+            (values[index]["harga"] * event.target.value) / 100;
+          if (potonganBaru !== values[index]["potongan"])
             values[index]["potongan"] = potonganBaru || 0;
         }
       }
@@ -229,9 +297,10 @@ export default function MarketingPromotion() {
     setInputs(values);
   };
 
-  const handleInputChangeDebounced = (e,i,p) => debounce(function(){
-    handleInputChange(e,i,p)
-  }, 500)
+  const handleInputChangeDebounced = (e, i, p) =>
+    debounce(function () {
+      handleInputChange(e, i, p);
+    }, 500);
 
   const handleDelete = async (id) => {
     const res = await fetch(
@@ -262,7 +331,13 @@ export default function MarketingPromotion() {
       });
   };
 
-  const handleItemClick = (index, product) => {
+  const handleItemClick = (e, product) => {
+    const productExists = inputs.find((i) => i.variant.id === product.id);
+    if(productExists && e.target.checked) {
+      return swal("Data has already been selected. Cannot select again.", {
+        icon: "warning",
+      });
+    }
     // menambahkan atau menghapus item dari daftar yang dipilih
     if (selectedItems.includes(product.id)) {
       setSelectedItems(selectedItems.filter((i) => i !== product.id));
@@ -284,32 +359,32 @@ export default function MarketingPromotion() {
 
     var formData = new FormData();
     formData.append(`promo_id`, idPromo);
+    formData.append('status', e.target.name === "apply" ? 1 : 2)
     inputs.map((input, index) => {
       formData.append(
         `group_products[${index}][product_id]`,
         input.variant.product_id
       );
       formData.append(
-          `group_products[${index}][product_variant_id]`,
-          input.variant.id
+        `group_products[${index}][product_variant_id]`,
+        input.variant.id
       );
       formData.append(`group_products[${index}][discount]`, input.diskon);
-      formData.append(
-        `group_products[${index}][quantity]`,
-        dataState[`quantity_${index}`]
-      );
+      formData.append(`group_products[${index}][quantity]`, input.quantity);
       formData.append(
         `group_products[${index}][max_purchase]`,
-        dataState[`max_purchase_${index}`]
+        input.max_purchase
       );
-      if (toggle[index]) {
-        formData.append(`group_products[${index}][is_highlight]`, 1);
-      } else {
-        formData.append(`group_products[${index}][is_highlight]`, 0);
-      }
+      formData.append(`group_products[${index}][is_highlight]`, input.is_highlight ? 1 : 0);
+
+      // if (toggle[index]) {
+      //   formData.append(`group_products[${index}][is_highlight]`, 1);
+      // } else {
+      //   formData.append(`group_products[${index}][is_highlight]`, 0);
+      // }
     });
-    // setIsLoading(true)
-    console.log(e);
+
+    setIsLoading(true)
 
     const res = await fetch(
       `${process.env.NEXT_PUBLIC_API_URL}/api/v1/promo_has_product`,
@@ -422,8 +497,8 @@ export default function MarketingPromotion() {
                               <td>
                                 <input
                                   type="checkbox"
-                                  onClick={() =>
-                                    handleItemClick(index, valProducts)
+                                  onClick={(e) =>
+                                    handleItemClick(e, valProducts)
                                   }
                                   checked={selectedItems.includes(
                                     valProducts.id
@@ -471,7 +546,6 @@ export default function MarketingPromotion() {
                   className="mt-5 mb-5"
                   style={{ border: "1px solid black" }}
                 />
-                <form autoComplete="off" onSubmit={handleSubmit}>
                   <div className=" relative rounded-xl overflow-auto">
                     <div className="shadow-sm overflow-hidden my-8">
                       <table className="border-collapse table-auto w-full text-sm ">
@@ -555,24 +629,28 @@ export default function MarketingPromotion() {
                                     thousandSeparator={true}
                                     prefix="Rp. "
                                     placeholder="Rp. 50.000"
-                                    className="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
+                                    className={`shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm
+                                     border-gray-300 rounded-md ${promoDetail.status === 1 && selectedVariant.saved && selectedVariant.saved ? 'bg-gray-100' : ''}`}
                                     // defaultValue={selectedVariant.potongan}
                                     value={selectedVariant.potongan}
                                     onValueChange={(value, sourceInfo) => {
-                                      if(selectedVariant.potongan === value.value) 
-                                        return
+                                      if (
+                                        selectedVariant.potongan === value.value
+                                      )
+                                        return;
                                       const event = {
                                         target: {
-                                          name: 'potongan',
+                                          name: "potongan",
                                           value: parseInt(value.value) || 0,
-                                        }
-                                      }
+                                        },
+                                      };
                                       handleInputChange(
                                         event,
                                         index,
                                         selectedVariant.variant.price
-                                      )
+                                      );
                                     }}
+                                    disabled={promoDetail.status === 1 && selectedVariant.saved}
                                     required
                                   />
                                   {/* <InputGroups
@@ -609,11 +687,12 @@ export default function MarketingPromotion() {
                                     thousandSeparator={true}
                                     suffix="%"
                                     placeholder="50%"
-                                    className="disable shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md"
+                                    className={`disable shadow-sm focus:ring-indigo-500 focus:border-indigo-500
+                                     block w-full sm:text-sm border-gray-300 rounded-md ${promoDetail.status === 1 && selectedVariant.saved ? 'bg-gray-100' : ''}`}
                                     // defaultValue={selectedVariant.diskon}
                                     value={selectedVariant.diskon}
-                                    onValueChange={value => {
-                                      // if(selectedVariant.diskon === value.floatValue) 
+                                    onValueChange={(value) => {
+                                      // if(selectedVariant.diskon === value.floatValue)
                                       //   return
                                       // const event = {
                                       //   target: {
@@ -628,8 +707,8 @@ export default function MarketingPromotion() {
                                       // )
                                     }}
                                     required
-                                    readOnly
-                                    disabed
+                                    // readOnly
+                                    disabled
                                   />
                                   {/* <InputGroups
                                     placeholder="50%"
@@ -648,37 +727,67 @@ export default function MarketingPromotion() {
                                 </td>
                                 <td className="py-4">
                                   <InputGroups
-                                    name={`quantity_${index}`}
+                                    name="quantity"
                                     placeholder="5"
-                                    onChange={handleChangeField}
+                                    onChange={(event) => {
+                                      handleInputChange(
+                                        event,
+                                        index,
+                                        selectedVariant.variant.price
+                                      );
+                                    }}
+                                    value={selectedVariant.quantity}
+                                    disabled={promoDetail.status === 1 && selectedVariant.saved}
+                                    // onChange={handleChangeField}
                                     required
                                   />
                                 </td>
                                 <td className="py-4">
                                   <InputGroups
-                                    name={`max_purchase_${index}`}
+                                    name="max_purchase"
                                     placeholder="10"
-                                    onChange={handleChangeField}
+                                    onChange={(event) => {
+                                      handleInputChange(
+                                        event,
+                                        index,
+                                        selectedVariant.variant.price
+                                      );
+                                    }}
+                                    // onChange={handleChangeField}
+                                    value={selectedVariant.max_purchase}
+                                    disabled={promoDetail.status === 1 && selectedVariant.saved}
                                     required
                                   />
                                 </td>
                                 <td className="py-4">
                                   <Switch
-                                      onChange={handleToggle(
-                                          index
-                                      )}
-                                      checked={toggle[index]}
-                                      className="react-switch"
-                                      boxShadow="0px 1px 5px rgba(0, 0, 0, 0.6)"
-                                      activeBoxShadow="0px 0px 1px 10px rgba(0, 0, 0, 0.2)"
-                                      height={20}
-                                      width={48}
-                                      id="material-switch"
-                                      onColor="#B0ED78"
-                                      onHandleColor="#5CC623"
-                                      handleDiameter={30}
-                                      uncheckedIcon={false}
-                                      checkedIcon={false}
+                                    onChange={(value) => {
+                                      const event = {
+                                        target: {
+                                          name: "is_highlight",
+                                          value,
+                                        },
+                                      };
+                                      handleInputChange(
+                                        event,
+                                        index,
+                                        selectedVariant.variant.price
+                                      );
+                                    }}
+                                    checked={selectedVariant.is_highlight}
+                                    className="react-switch"
+                                    name="is_highlight"
+                                    boxShadow="0px 1px 5px rgba(0, 0, 0, 0.6)"
+                                    activeBoxShadow="0px 0px 1px 10px rgba(0, 0, 0, 0.2)"
+                                    height={20}
+                                    width={48}
+                                    id="material-switch"
+                                    onColor="#B0ED78"
+                                    onHandleColor="#5CC623"
+                                    handleDiameter={30}
+                                    uncheckedIcon={false}
+                                    checkedIcon={false}
+                                    disabled={promoDetail.status === 1 && selectedVariant.saved}
                                   />
                                   {/*<SelectGroup*/}
                                   {/*  name={`is_highlight_${index}`}*/}
@@ -696,10 +805,13 @@ export default function MarketingPromotion() {
                   </div>
                   <hr className="mt-3" />
                   <div className="flex mt-4">
-                    <Button type="submit">Save Draft</Button>
-                    <Button>Apply</Button>
+                    <Button type="button" name="draft" onClick={handleSubmit} disabled={promoDetail.status === 1}>
+                      Save Draft
+                    </Button>
+                    <Button type="button" name="apply" onClick={handleSubmit} disabled={promoDetail.status === 1}>
+                      Apply
+                    </Button>
                   </div>
-                </form>
               </div>
             ) : (
               <div className="relative w-full p-8">
