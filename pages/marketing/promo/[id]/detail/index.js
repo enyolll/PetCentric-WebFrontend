@@ -15,28 +15,24 @@ import Switch from "react-switch";
 import InputNumberFormatGroups from "components/Input/InputNumberFormatGroup";
 import { debounce } from "lodash";
 import { pick } from "Utils/Object";
-
+ 
 const HEADER = {
   accept: "application/json",
   authorization: "Bearer " + parseCookies().token,
 };
-
+ 
 const optionHighlight = [
   { label: "Yes", value: "1" },
   { label: "No", value: "0" },
 ];
-
-const FLIP_PRODUCT_PROMO_KEYS = {
-  product_variant: "variant",
-};
-
+ 
 const checkPermission = (userContext, permissionName) => {
   return (
     userContext?.roles[0]?.name === "Super Admin" ||
     userContext?.permissions.map((item) => item.name).includes(permissionName)
   );
 };
-
+ 
 const columnsTable = [
   { name: "no", text: "No." },
   { name: "product.title", text: "Product Title" },
@@ -50,10 +46,10 @@ const columnsTable = [
     render: (item) => FormatDateYMD(item.created_at),
   },
 ];
-
+ 
 export default function MarketingPromotion() {
   const color = "light";
-
+ 
   const user = useContext(UserContext);
   const router = useRouter();
   const idPromo = router.query.id;
@@ -69,31 +65,31 @@ export default function MarketingPromotion() {
   const [inputs, setInputs] = useState([]);
   const [selectedItems, setSelectedItems] = useState([]);
   const [errorInput, setErrorInput] = useState([]);
-
+ 
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-
+ 
   useEffect(() => {
     fetchPromo();
     fetchProductVariant();
     fetchProductPromo();
   }, []);
-
+ 
   useEffect(() => {
     if (modalCreateIsOpen || modalEditIsOpen) setError("");
   }, [modalCreateIsOpen, modalEditIsOpen]);
-
+ 
   const handleChangeField = (e) => {
     setDataState({
       ...dataState,
       [e.target.name]: e.target.value,
     });
   };
-
+ 
   // const handleToggle = (index) => (e) => {
   //   setToggle({ ...toggle, [index]: e.value });
   // };
-
+ 
   const handleToggle = (index) => (e) => {
     setToggle((prevToggles) => {
       const newToggles = { ...prevToggles };
@@ -101,7 +97,7 @@ export default function MarketingPromotion() {
       return newToggles;
     });
   };
-
+ 
   const fetchPromo = async () => {
     setIsLoading(true);
     const res = await fetch(
@@ -124,7 +120,7 @@ export default function MarketingPromotion() {
       })
       .catch((err) => console.error(err));
   };
-
+ 
   const fetchProductVariant = async () => {
     const res = await fetch(
       `${process.env.NEXT_PUBLIC_API_URL}/api/v1/product_varian_partner/${idPartner}`,
@@ -150,7 +146,7 @@ export default function MarketingPromotion() {
         setProducts(res.data);
       });
   };
-
+ 
   const fetchProductPromo = async () => {
     await fetch(
       `${process.env.NEXT_PUBLIC_API_URL}/api/v1/product_promo/${idPromo}`,
@@ -181,7 +177,7 @@ export default function MarketingPromotion() {
               item.product_variant.price -
               (item.discount / 100) * item.product_variant.price,
             saved: true,
-            [FLIP_PRODUCT_PROMO_KEYS.product_variant]: {
+            variant: {
               ...item.product_variant,
               title: item.product.title,
               image_path:
@@ -206,13 +202,13 @@ export default function MarketingPromotion() {
         setInputs(mappedData);
       });
   };
-
+ 
   const handleSubmitCreate = async (e) => {
     e.preventDefault();
-
+ 
     setIsLoading(true);
     setError("");
-
+ 
     const formData = new FormData();
     formData.append("promo_id", dataState.promo_id);
     formData.append("group_products[0][product_id]", dataState.product_id);
@@ -220,7 +216,7 @@ export default function MarketingPromotion() {
     formData.append("group_products[0][quantity]", dataState.quantity);
     formData.append("group_products[0][max_purchase]", dataState.max_purchase);
     formData.append("group_products[0][is_highlight]", dataState.is_highlight);
-
+ 
     const res = await fetch(
       `${process.env.NEXT_PUBLIC_API_URL}/api/v1/promo_has_product`,
       {
@@ -249,7 +245,7 @@ export default function MarketingPromotion() {
         setIsLoading(false);
       });
   };
-
+ 
   const handleInputChange = (event, index, price) => {
     const values = [...inputs];
     console.log(
@@ -258,7 +254,7 @@ export default function MarketingPromotion() {
       "selected ",
       values[index]
     );
-
+ 
     if (event.target.name === "potongan") {
       if (isNaN(event.target.value)) {
         setErrorInput({ ...errorInput, [index]: "Input must be a number!" });
@@ -300,12 +296,12 @@ export default function MarketingPromotion() {
     }
     setInputs(values);
   };
-
+ 
   const handleInputChangeDebounced = (e, i, p) =>
     debounce(function () {
       handleInputChange(e, i, p);
     }, 500);
-
+ 
   const handleDelete = async (id) => {
     const res = await fetch(
       `${process.env.NEXT_PUBLIC_API_URL}/api/v1/product_promo/${id}`,
@@ -334,7 +330,7 @@ export default function MarketingPromotion() {
         setIsLoading(false);
       });
   };
-
+ 
   const handleItemClick = (e, product) => {
     const productExists = inputs.find((i) => i.variant.id === product.id);
     if (productExists && e.target.checked) {
@@ -345,7 +341,7 @@ export default function MarketingPromotion() {
     // menambahkan atau menghapus item dari daftar yang dipilih
     if (selectedItems.includes(product.id)) {
       setSelectedItems(selectedItems.filter((i) => i !== product.id));
-
+ 
       const indexInputs = inputs.slice();
       indexInputs.splice(selectedItems.indexOf(product.id), 1);
       setInputs(indexInputs);
@@ -357,14 +353,15 @@ export default function MarketingPromotion() {
       ]);
     }
   };
-
+ 
   const handleSubmit = async (e) => {
     e.preventDefault();
-
+ 
     var formData = new FormData();
     formData.append(`promo_id`, idPromo);
     formData.append("status", e.target.name === "apply" ? 1 : 2);
-    inputs.map((input, index) => {
+    inputs.forEach((input, index) => {
+      console.log(input)
       formData.append(
         `group_products[${index}][product_id]`,
         input.variant.product_id
@@ -373,7 +370,7 @@ export default function MarketingPromotion() {
         `group_products[${index}][product_variant_id]`,
         input.variant.id
       );
-      formData.append(`group_products[${index}][discount]`, input.diskon);
+      formData.append(`group_products[${index}][discount]`, input.potongan);
       formData.append(`group_products[${index}][quantity]`, input.quantity);
       formData.append(
         `group_products[${index}][max_purchase]`,
@@ -383,16 +380,16 @@ export default function MarketingPromotion() {
         `group_products[${index}][is_highlight]`,
         input.is_highlight ? 1 : 0
       );
-
+ 
       // if (toggle[index]) {
       //   formData.append(`group_products[${index}][is_highlight]`, 1);
       // } else {
       //   formData.append(`group_products[${index}][is_highlight]`, 0);
       // }
     });
-
+ 
     setIsLoading(true);
-
+ 
     const res = await fetch(
       `${process.env.NEXT_PUBLIC_API_URL}/api/v1/promo_has_product`,
       {
@@ -407,7 +404,7 @@ export default function MarketingPromotion() {
           swal("Poof! Promo Product data successfully saved!", {
             icon: "success",
           });
-          router.push("/marketing/promo");
+          // router.push("/marketing/promo");
         } else {
           swal("Oops! " + res.msg, {
             icon: "warning",
@@ -421,7 +418,7 @@ export default function MarketingPromotion() {
         setIsLoading(false);
       });
   };
-
+ 
   return (
     <>
       <div className="flex flex-wrap mt-4">
@@ -863,7 +860,7 @@ export default function MarketingPromotion() {
           </div>
         </div>
       </div>
-
+ 
       {/* create modal */}
       <RegularModal
         isOpen={modalCreateIsOpen}
@@ -886,7 +883,7 @@ export default function MarketingPromotion() {
           {/*        })*/}
           {/*    }}*/}
           {/*/>*/}
-
+ 
           <SelectGroup
             label="Product *"
             name="product"
@@ -898,7 +895,7 @@ export default function MarketingPromotion() {
               });
             }}
           />
-
+ 
           <InputGroups
             name="discount"
             label="Discount *"
@@ -907,7 +904,7 @@ export default function MarketingPromotion() {
             onChange={handleChangeField}
             required
           />
-
+ 
           <InputGroups
             name="quantity"
             label="Quantity *"
@@ -916,7 +913,7 @@ export default function MarketingPromotion() {
             onChange={handleChangeField}
             required
           />
-
+ 
           <InputGroups
             name="max_purchase"
             label="Max Purchase *"
@@ -925,7 +922,7 @@ export default function MarketingPromotion() {
             onChange={handleChangeField}
             required
           />
-
+ 
           <SelectGroup
             label="Is Highlight *"
             name="is_highlight"
@@ -937,7 +934,7 @@ export default function MarketingPromotion() {
               });
             }}
           />
-
+ 
           <Button type="submit" disabled={isLoading}>
             Submit
           </Button>
@@ -946,5 +943,5 @@ export default function MarketingPromotion() {
     </>
   );
 }
-
+ 
 MarketingPromotion.layout = Admin;
