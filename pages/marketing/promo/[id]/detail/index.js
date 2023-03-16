@@ -334,25 +334,40 @@ export default function MarketingPromotion() {
  
   const handleItemClick = (e, product) => {
     const productExists = inputs.find((i) => i.variant.id === product.id);
+ 
     if (productExists && e.target.checked) {
       return swal("Data has already been selected. Cannot select again.", {
         icon: "warning",
       });
     }
-    // menambahkan atau menghapus item dari daftar yang dipilih
-    if (selectedItems.includes(product.id)) {
-      setSelectedItems(selectedItems.filter((i) => i !== product.id));
  
-      const indexInputs = inputs.slice();
-      indexInputs.splice(selectedItems.indexOf(product.id), 1);
-      setInputs(indexInputs);
+    if (!e.target.checked) {
+      let newInputs = [...inputs];
+      newInputs = newInputs.filter((i) => i.variant.id !== product.id);
+      setSelectedItems(selectedItems.filter((i) => i !== product.id));
+      setInputs(newInputs);
     } else {
-      setSelectedItems([...selectedItems, product.id]);
       setInputs([
         ...inputs,
         { variant: product, harga: product.price, potongan: "", diskon: "" },
       ]);
+      setSelectedItems([...selectedItems, product.id]);
     }
+ 
+    // menambahkan atau menghapus item dari daftar yang dipilih
+    // if (selectedItems.includes(product.id)) {
+    //   setSelectedItems(selectedItems.filter((i) => i !== product.id));
+ 
+    //   const indexInputs = inputs.slice();
+    //   indexInputs.splice(selectedItems.indexOf(product.id), 1);
+    //   setInputs(indexInputs);
+    // } else {
+    //   setSelectedItems([...selectedItems, product.id]);
+    //   setInputs([
+    //     ...inputs,
+    //     { variant: product, harga: product.price, potongan: "", diskon: "" },
+    //   ]);
+    // }
   };
  
   const handleSubmit = async (e) => {
