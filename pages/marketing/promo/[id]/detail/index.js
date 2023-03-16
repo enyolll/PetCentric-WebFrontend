@@ -184,6 +184,10 @@ export default function MarketingPromotion() {
             [FLIP_PRODUCT_PROMO_KEYS.product_variant]: {
               ...item.product_variant,
               title: item.product.title,
+              image_path:
+                item.product_variant && item.product_variant.product_gallery
+                  ? item.product_variant.product_gallery.image_url
+                  : "",
             },
           };
           newItem = pick(newItem, [
@@ -333,7 +337,7 @@ export default function MarketingPromotion() {
 
   const handleItemClick = (e, product) => {
     const productExists = inputs.find((i) => i.variant.id === product.id);
-    if(productExists && e.target.checked) {
+    if (productExists && e.target.checked) {
       return swal("Data has already been selected. Cannot select again.", {
         icon: "warning",
       });
@@ -359,7 +363,7 @@ export default function MarketingPromotion() {
 
     var formData = new FormData();
     formData.append(`promo_id`, idPromo);
-    formData.append('status', e.target.name === "apply" ? 1 : 2)
+    formData.append("status", e.target.name === "apply" ? 1 : 2);
     inputs.map((input, index) => {
       formData.append(
         `group_products[${index}][product_id]`,
@@ -375,7 +379,10 @@ export default function MarketingPromotion() {
         `group_products[${index}][max_purchase]`,
         input.max_purchase
       );
-      formData.append(`group_products[${index}][is_highlight]`, input.is_highlight ? 1 : 0);
+      formData.append(
+        `group_products[${index}][is_highlight]`,
+        input.is_highlight ? 1 : 0
+      );
 
       // if (toggle[index]) {
       //   formData.append(`group_products[${index}][is_highlight]`, 1);
@@ -384,7 +391,7 @@ export default function MarketingPromotion() {
       // }
     });
 
-    setIsLoading(true)
+    setIsLoading(true);
 
     const res = await fetch(
       `${process.env.NEXT_PUBLIC_API_URL}/api/v1/promo_has_product`,
@@ -546,29 +553,30 @@ export default function MarketingPromotion() {
                   className="mt-5 mb-5"
                   style={{ border: "1px solid black" }}
                 />
-                  <div className=" relative rounded-xl overflow-auto">
-                    <div className="shadow-sm overflow-hidden my-8">
-                      <table className="border-collapse table-auto w-full text-sm ">
-                        <thead className="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
-                          <tr className="text-left">
-                            <th style={{ width: "5%" }}>No</th>
-                            <th style={{ width: "20%" }}>Product Info </th>
-                            <th style={{ width: "10%" }}>Price</th>
-                            <th style={{ width: "10%" }}>Promo Price</th>
-                            <th style={{ width: "10%" }}>Discount (%)</th>
-                            <th style={{ width: "10%" }}>Qty</th>
-                            <th style={{ width: "10%" }}>Max Purchase</th>
-                            <th style={{ width: "10%" }}>Highlight</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {inputs.map((selectedVariant, index) => {
-                            return (
-                              <tr>
-                                <td className="py-4">{index + 1}</td>
-                                <td className="py-2">
-                                  <div className="flex">
-                                    <div style={{ width: "30%" }}>
+                <div className=" relative rounded-xl overflow-auto">
+                  <div className="shadow-sm overflow-hidden my-8">
+                    <table className="border-collapse table-auto w-full text-sm ">
+                      <thead className="text-xs text-gray-700 uppercase bg-gray-50 dark:bg-gray-700 dark:text-gray-400">
+                        <tr className="text-left">
+                          <th style={{ width: "5%" }}>No</th>
+                          <th style={{ width: "20%" }}>Product Info </th>
+                          <th style={{ width: "10%" }}>Price</th>
+                          <th style={{ width: "10%" }}>Promo Price</th>
+                          <th style={{ width: "10%" }}>Discount (%)</th>
+                          <th style={{ width: "10%" }}>Qty</th>
+                          <th style={{ width: "10%" }}>Max Purchase</th>
+                          <th style={{ width: "10%" }}>Highlight</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {inputs.map((selectedVariant, index) => {
+                          return (
+                            <tr>
+                              <td className="py-4">{index + 1}</td>
+                              <td className="py-2">
+                                <div className="flex">
+                                  <div style={{ width: "30%" }}>
+                                    {selectedVariant.variant.image_path && (
                                       <img
                                         className="shadow object-cover rounded border-none h-20"
                                         style={{
@@ -578,82 +586,92 @@ export default function MarketingPromotion() {
                                         src={selectedVariant.variant.image_path}
                                         alt={selectedVariant.variant.image_path}
                                       />
-                                    </div>
-                                    <div
-                                      style={{ width: "70%" }}
-                                      className="ml-2"
-                                    >
-                                      <p
-                                        className="block text-sm font-medium text-gray-700 mb-1"
-                                        style={{
-                                          "line-height": "1.5em",
-                                          height: "3em",
-                                          overflow: "hidden",
-                                          "text-overflow": "ellipsis",
-                                        }}
-                                      >
-                                        {selectedVariant.variant.title}
-                                      </p>
-                                      <p className="block text-sm text-gray-700 mb-1">
-                                        Stock {selectedVariant.variant.stock}
-                                      </p>
-                                      <p className="block text-sm text-gray-700 mb-1">
-                                        SKU {selectedVariant.variant.sku}
-                                      </p>
-                                    </div>
-                                  </div>
-                                </td>
-                                <td className="py-4">
-                                  <td>
-                                    Rp.{" "}
-                                    {selectedVariant.variant.price.toLocaleString(
-                                      "id-ID"
                                     )}
-                                  </td>
-                                </td>
-                                <td className="py-4">
-                                  <div>
-                                    <div
-                                      className="font-normal leading-normal"
+                                  </div>
+                                  <div
+                                    style={{ width: "70%" }}
+                                    className="ml-2"
+                                  >
+                                    <p
+                                      className="block text-sm font-medium text-gray-700 mb-1"
                                       style={{
-                                        color: "red",
-                                        "font-size": "10px",
+                                        "line-height": "1.5em",
+                                        height: "3em",
+                                        overflow: "hidden",
+                                        "text-overflow": "ellipsis",
                                       }}
                                     >
-                                      {errorInput[index]}
-                                    </div>
+                                      {selectedVariant.variant.title}
+                                    </p>
+                                    <p className="block text-sm text-gray-700 mb-1">
+                                      Stock {selectedVariant.variant.stock}
+                                    </p>
+                                    <p className="block text-sm text-gray-700 mb-1">
+                                      SKU {selectedVariant.variant.sku}
+                                    </p>
                                   </div>
-                                  <InputNumberFormatGroups
-                                    label=""
-                                    name="potongan"
-                                    thousandSeparator={true}
-                                    prefix="Rp. "
-                                    placeholder="Rp. 50.000"
-                                    className={`shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm
-                                     border-gray-300 rounded-md ${promoDetail.status === 1 && selectedVariant.saved && selectedVariant.saved ? 'bg-gray-100' : ''}`}
-                                    // defaultValue={selectedVariant.potongan}
-                                    value={selectedVariant.potongan}
-                                    onValueChange={(value, sourceInfo) => {
-                                      if (
-                                        selectedVariant.potongan === value.value
-                                      )
-                                        return;
-                                      const event = {
-                                        target: {
-                                          name: "potongan",
-                                          value: parseInt(value.value) || 0,
-                                        },
-                                      };
-                                      handleInputChange(
-                                        event,
-                                        index,
-                                        selectedVariant.variant.price
-                                      );
+                                </div>
+                              </td>
+                              <td className="py-4">
+                                <td>
+                                  Rp.{" "}
+                                  {selectedVariant.variant.price.toLocaleString(
+                                    "id-ID"
+                                  )}
+                                </td>
+                              </td>
+                              <td className="py-4">
+                                <div>
+                                  <div
+                                    className="font-normal leading-normal"
+                                    style={{
+                                      color: "red",
+                                      "font-size": "10px",
                                     }}
-                                    disabled={promoDetail.status === 1 && selectedVariant.saved}
-                                    required
-                                  />
-                                  {/* <InputGroups
+                                  >
+                                    {errorInput[index]}
+                                  </div>
+                                </div>
+                                <InputNumberFormatGroups
+                                  label=""
+                                  name="potongan"
+                                  thousandSeparator={true}
+                                  prefix="Rp. "
+                                  placeholder="Rp. 50.000"
+                                  className={`shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm
+                                     border-gray-300 rounded-md ${
+                                       promoDetail.status === 1 &&
+                                       selectedVariant.saved &&
+                                       selectedVariant.saved
+                                         ? "bg-gray-100"
+                                         : ""
+                                     }`}
+                                  // defaultValue={selectedVariant.potongan}
+                                  value={selectedVariant.potongan}
+                                  onValueChange={(value, sourceInfo) => {
+                                    if (
+                                      selectedVariant.potongan === value.value
+                                    )
+                                      return;
+                                    const event = {
+                                      target: {
+                                        name: "potongan",
+                                        value: parseInt(value.value) || 0,
+                                      },
+                                    };
+                                    handleInputChange(
+                                      event,
+                                      index,
+                                      selectedVariant.variant.price
+                                    );
+                                  }}
+                                  disabled={
+                                    promoDetail.status === 1 &&
+                                    selectedVariant.saved
+                                  }
+                                  required
+                                />
+                                {/* <InputGroups
                                     placeholder="Rp. 50.000"
                                     name="potongan"
                                     value={selectedVariant.potongan.toLocaleString(
@@ -668,49 +686,54 @@ export default function MarketingPromotion() {
                                     }
                                     required
                                   /> */}
-                                </td>
-                                <td className="py-4">
-                                  <div>
-                                    <div
-                                      className="font-normal leading-normal"
-                                      style={{
-                                        color: "red",
-                                        "font-size": "10px",
-                                      }}
-                                    >
-                                      {errorInput[index]}
-                                    </div>
-                                  </div>
-                                  <InputNumberFormatGroups
-                                    label=""
-                                    name="diskon"
-                                    thousandSeparator={true}
-                                    suffix="%"
-                                    placeholder="50%"
-                                    className={`disable shadow-sm focus:ring-indigo-500 focus:border-indigo-500
-                                     block w-full sm:text-sm border-gray-300 rounded-md ${promoDetail.status === 1 && selectedVariant.saved ? 'bg-gray-100' : ''}`}
-                                    // defaultValue={selectedVariant.diskon}
-                                    value={selectedVariant.diskon}
-                                    onValueChange={(value) => {
-                                      // if(selectedVariant.diskon === value.floatValue)
-                                      //   return
-                                      // const event = {
-                                      //   target: {
-                                      //     name: 'diskon',
-                                      //     value: parseFloat(value.floatValue) || 0.0,
-                                      //   }
-                                      // }
-                                      // handleInputChange(
-                                      //   event,
-                                      //   index,
-                                      //   selectedVariant.variant.price
-                                      // )
+                              </td>
+                              <td className="py-4">
+                                <div>
+                                  <div
+                                    className="font-normal leading-normal"
+                                    style={{
+                                      color: "red",
+                                      "font-size": "10px",
                                     }}
-                                    required
-                                    // readOnly
-                                    disabled
-                                  />
-                                  {/* <InputGroups
+                                  >
+                                    {errorInput[index]}
+                                  </div>
+                                </div>
+                                <InputNumberFormatGroups
+                                  label=""
+                                  name="diskon"
+                                  thousandSeparator={true}
+                                  suffix="%"
+                                  placeholder="50%"
+                                  className={`disable shadow-sm focus:ring-indigo-500 focus:border-indigo-500
+                                     block w-full sm:text-sm border-gray-300 rounded-md ${
+                                       promoDetail.status === 1 &&
+                                       selectedVariant.saved
+                                         ? "bg-gray-100"
+                                         : ""
+                                     }`}
+                                  // defaultValue={selectedVariant.diskon}
+                                  value={selectedVariant.diskon}
+                                  onValueChange={(value) => {
+                                    // if(selectedVariant.diskon === value.floatValue)
+                                    //   return
+                                    // const event = {
+                                    //   target: {
+                                    //     name: 'diskon',
+                                    //     value: parseFloat(value.floatValue) || 0.0,
+                                    //   }
+                                    // }
+                                    // handleInputChange(
+                                    //   event,
+                                    //   index,
+                                    //   selectedVariant.variant.price
+                                    // )
+                                  }}
+                                  required
+                                  // readOnly
+                                  disabled
+                                />
+                                {/* <InputGroups
                                     placeholder="50%"
                                     name="diskon"
                                     value={selectedVariant.diskon}
@@ -723,95 +746,114 @@ export default function MarketingPromotion() {
                                     }
                                     required
                                   /> */}
-                                  {/* <p className="bg-blueGray-600 border-0 mr-3 block z-50 font-normal leading-normal text-sm max-w-xs text-left no-underline break-words rounded-lg">{errorInput[index]}</p> */}
-                                </td>
-                                <td className="py-4">
-                                  <InputGroups
-                                    name="quantity"
-                                    placeholder="5"
-                                    onChange={(event) => {
-                                      handleInputChange(
-                                        event,
-                                        index,
-                                        selectedVariant.variant.price
-                                      );
-                                    }}
-                                    value={selectedVariant.quantity}
-                                    disabled={promoDetail.status === 1 && selectedVariant.saved}
-                                    // onChange={handleChangeField}
-                                    required
-                                  />
-                                </td>
-                                <td className="py-4">
-                                  <InputGroups
-                                    name="max_purchase"
-                                    placeholder="10"
-                                    onChange={(event) => {
-                                      handleInputChange(
-                                        event,
-                                        index,
-                                        selectedVariant.variant.price
-                                      );
-                                    }}
-                                    // onChange={handleChangeField}
-                                    value={selectedVariant.max_purchase}
-                                    disabled={promoDetail.status === 1 && selectedVariant.saved}
-                                    required
-                                  />
-                                </td>
-                                <td className="py-4">
-                                  <Switch
-                                    onChange={(value) => {
-                                      const event = {
-                                        target: {
-                                          name: "is_highlight",
-                                          value,
-                                        },
-                                      };
-                                      handleInputChange(
-                                        event,
-                                        index,
-                                        selectedVariant.variant.price
-                                      );
-                                    }}
-                                    checked={selectedVariant.is_highlight}
-                                    className="react-switch"
-                                    name="is_highlight"
-                                    boxShadow="0px 1px 5px rgba(0, 0, 0, 0.6)"
-                                    activeBoxShadow="0px 0px 1px 10px rgba(0, 0, 0, 0.2)"
-                                    height={20}
-                                    width={48}
-                                    id="material-switch"
-                                    onColor="#B0ED78"
-                                    onHandleColor="#5CC623"
-                                    handleDiameter={30}
-                                    uncheckedIcon={false}
-                                    checkedIcon={false}
-                                    disabled={promoDetail.status === 1 && selectedVariant.saved}
-                                  />
-                                  {/*<SelectGroup*/}
-                                  {/*  name={`is_highlight_${index}`}*/}
-                                  {/*  options={optionHighlight}*/}
-                                  {/*  onChange={handleToggle(index)}*/}
-                                  {/*  required*/}
-                                  {/*/>*/}
-                                </td>
-                              </tr>
-                            );
-                          })}
-                        </tbody>
-                      </table>
-                    </div>
+                                {/* <p className="bg-blueGray-600 border-0 mr-3 block z-50 font-normal leading-normal text-sm max-w-xs text-left no-underline break-words rounded-lg">{errorInput[index]}</p> */}
+                              </td>
+                              <td className="py-4">
+                                <InputGroups
+                                  name="quantity"
+                                  placeholder="5"
+                                  onChange={(event) => {
+                                    handleInputChange(
+                                      event,
+                                      index,
+                                      selectedVariant.variant.price
+                                    );
+                                  }}
+                                  value={selectedVariant.quantity}
+                                  disabled={
+                                    promoDetail.status === 1 &&
+                                    selectedVariant.saved
+                                  }
+                                  // onChange={handleChangeField}
+                                  required
+                                />
+                              </td>
+                              <td className="py-4">
+                                <InputGroups
+                                  name="max_purchase"
+                                  placeholder="10"
+                                  onChange={(event) => {
+                                    handleInputChange(
+                                      event,
+                                      index,
+                                      selectedVariant.variant.price
+                                    );
+                                  }}
+                                  // onChange={handleChangeField}
+                                  value={selectedVariant.max_purchase}
+                                  disabled={
+                                    promoDetail.status === 1 &&
+                                    selectedVariant.saved
+                                  }
+                                  required
+                                />
+                              </td>
+                              <td className="py-4">
+                                <Switch
+                                  onChange={(value) => {
+                                    const event = {
+                                      target: {
+                                        name: "is_highlight",
+                                        value,
+                                      },
+                                    };
+                                    handleInputChange(
+                                      event,
+                                      index,
+                                      selectedVariant.variant.price
+                                    );
+                                  }}
+                                  checked={selectedVariant.is_highlight}
+                                  className="react-switch"
+                                  name="is_highlight"
+                                  boxShadow="0px 1px 5px rgba(0, 0, 0, 0.6)"
+                                  activeBoxShadow="0px 0px 1px 10px rgba(0, 0, 0, 0.2)"
+                                  height={20}
+                                  width={48}
+                                  id="material-switch"
+                                  onColor="#B0ED78"
+                                  onHandleColor="#5CC623"
+                                  handleDiameter={30}
+                                  uncheckedIcon={false}
+                                  checkedIcon={false}
+                                  disabled={
+                                    promoDetail.status === 1 &&
+                                    selectedVariant.saved
+                                  }
+                                />
+                                {/*<SelectGroup*/}
+                                {/*  name={`is_highlight_${index}`}*/}
+                                {/*  options={optionHighlight}*/}
+                                {/*  onChange={handleToggle(index)}*/}
+                                {/*  required*/}
+                                {/*/>*/}
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
                   </div>
-                  <hr className="mt-3" />
-                  <div className="flex mt-4">
-                    <Button type="button" name="draft" onClick={handleSubmit} disabled={promoDetail.status === 1}>
-                      Save Draft
-                    </Button>
-                    <Button type="button" name="apply" onClick={handleSubmit} disabled={promoDetail.status === 1}>
-                      Apply
-                    </Button>
-                  </div>
+                </div>
+                <hr className="mt-3" />
+                <div className="flex mt-4">
+                  <Button
+                    type="button"
+                    name="draft"
+                    onClick={handleSubmit}
+                    disabled={promoDetail.status === 1}
+                  >
+                    Save Draft
+                  </Button>
+                  <Button
+                    type="button"
+                    name="apply"
+                    onClick={handleSubmit}
+                    disabled={promoDetail.status === 1}
+                  >
+                    Apply
+                  </Button>
+                </div>
               </div>
             ) : (
               <div className="relative w-full p-8">
