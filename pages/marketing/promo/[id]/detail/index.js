@@ -172,10 +172,11 @@ export default function MarketingPromotion() {
           let newItem = {
             ...item,
             harga: item.product_variant.price,
-            diskon: item.discount,
-            potongan:
-              item.product_variant.price -
-              (item.discount / 100) * item.product_variant.price,
+            diskon: (
+              (item.discount / item.product_variant.price) *
+              100
+            ).toFixed(2),
+            potongan: item.discount,
             saved: true,
             variant: {
               ...item.product_variant,
@@ -645,7 +646,7 @@ export default function MarketingPromotion() {
                                   // defaultValue={selectedVariant.potongan}
                                   value={selectedVariant.potongan}
                                   isAllowed={(values) => {
-                                    const {floatValue} = values;
+                                    const { floatValue } = values;
                                     return floatValue >= 0;
                                   }}
                                   onValueChange={(value, sourceInfo) => {
