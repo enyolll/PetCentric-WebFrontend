@@ -15,6 +15,7 @@ import Switch from "react-switch";
 import InputNumberFormatGroups from "components/Input/InputNumberFormatGroup";
 import { debounce } from "lodash";
 import { pick } from "Utils/Object";
+import InputPrependGroup from "components/Input/InputPrependGroup";
  
 const HEADER = {
   accept: "application/json",
@@ -173,7 +174,7 @@ export default function MarketingPromotion() {
             ...item,
             harga: item.product_variant.price,
             diskon: (
-              (item.discount / item.product_variant.price) *
+              ((item.product_variant.price - item.discount) / item.product_variant.price) *
               100
             ).toFixed(2),
             potongan: item.discount,
@@ -198,6 +199,7 @@ export default function MarketingPromotion() {
             "max_purchase",
             "is_highlight",
           ]);
+          console.log('newItem', newItem)
           return newItem;
         });
         setInputs(mappedData);
@@ -246,6 +248,50 @@ export default function MarketingPromotion() {
         setIsLoading(false);
       });
   };
+
+  const handlePotonganHargaChange = (event, index) => {
+    let potongan = parseInt(event.target.value, 10);
+    if(isNaN(potongan)){
+      potongan = 0
+    }
+    if (potongan > inputs[index].harga) {
+      setErrorInput({
+        ...errorInput,
+        [index]: "The promo price cannot exceed the price!",
+      });
+      return
+    }
+    const diskon = (
+      ((inputs[index].harga - potongan) / inputs[index].harga) *
+      100
+    ).toFixed(2);
+    setInputs((prevInputs) =>
+      prevInputs.map((dataInputs, i) =>
+        i === index && dataInputs.potongan !== potongan 
+          ? { ...dataInputs, potongan: Math.round(potongan), diskon:Number(diskon) } : dataInputs
+      )
+    );
+    setErrorInput([]);
+    // console.log('handlePotonganHargaChange', inputs[index])
+  };
+
+  const handleDiskonPersentaseChange = (event, index) => {
+    const diskon = parseFloat(event.target.value);
+    if (diskon > 100) {
+      setErrorInput({ ...errorInput, [index]: "Max discount 100%!" });
+      return
+    }
+    const potongan = ((inputs[index].harga -
+            (inputs[index].harga * event.target.value) / 100)
+    ).toFixed(0);
+    setInputs((prevInputs) =>
+      prevInputs.map((dataInputs, i) =>
+        i === index && dataInputs.diskon !== diskon ? { ...dataInputs, potongan:Math.round(potongan), diskon:Number(diskon) } : dataInputs
+      )
+    );
+    setErrorInput([]);
+    // console.log('handleDiskonPersentaseChange', inputs[index])
+  };
  
   const handleInputChange = (event, index, price) => {
     const values = [...inputs];
@@ -267,9 +313,9 @@ export default function MarketingPromotion() {
           });
         } else {
           setErrorInput([]);
-          values[index][event.target.name] = event.target.value;
+          values[index][event.target.name] = Math.round(event.target.value);
           const diskonBaru = (
-            (event.target.value / values[index]["harga"]) *
+            (values[index]["harga"] - event.target.value) / values[index]["harga"] *
             100
           ).toFixed(2);
           if (diskonBaru !== values[index]["diskon"])
@@ -277,6 +323,7 @@ export default function MarketingPromotion() {
         }
       }
     } else if (event.target.name === "diskon") {
+      if(typeof event.target.value === 'number')
       if (isNaN(event.target.value)) {
         setErrorInput({ ...errorInput, [index]: "Input must be a number!" });
       } else {
@@ -285,9 +332,8 @@ export default function MarketingPromotion() {
         } else {
           setErrorInput([]);
           values[index][event.target.name] = event.target.value;
-          const potonganBaru =
-            values[index]["harga"] -
-            (values[index]["harga"] * event.target.value) / 100;
+          const potonganBaru = Math.round(values[index]["harga"] -
+            (values[index]["harga"] * event.target.value) / 100);
           if (potonganBaru !== values[index]["potongan"])
             values[index]["potongan"] = potonganBaru || 0;
         }
@@ -650,6 +696,8 @@ export default function MarketingPromotion() {
                                   thousandSeparator={true}
                                   prefix="Rp. "
                                   placeholder="Rp. 50.000"
+                                  displayType={"input"}
+                                  // type={"number"}
                                   className={`shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm
                                      border-gray-300 rounded-md ${
                                        promoDetail.status === 1 &&
@@ -672,13 +720,18 @@ export default function MarketingPromotion() {
                                     const event = {
                                       target: {
                                         name: "potongan",
-                                        value: parseInt(value.value) || 0,
+                                        // value: parseInt(value.value) || 0,
+                                        value: Number(value.value),
                                       },
                                     };
-                                    handleInputChange(
+                                    // handleInputChange(
+                                    //   event,
+                                    //   index,
+                                    //   selectedVariant.variant.price
+                                    // );
+                                    handlePotonganHargaChange(
                                       event,
                                       index,
-                                      selectedVariant.variant.price
                                     );
                                   }}
                                   disabled={
@@ -721,6 +774,8 @@ export default function MarketingPromotion() {
                                   thousandSeparator={true}
                                   suffix="%"
                                   placeholder="50%"
+                                  displayType={"input"}
+                                  // type={"number"}
                                   className={`disable shadow-sm focus:ring-indigo-500 focus:border-indigo-500
                                      block w-full sm:text-sm border-gray-300 rounded-md ${
                                        promoDetail.status === 1 &&
@@ -730,24 +785,34 @@ export default function MarketingPromotion() {
                                      }`}
                                   // defaultValue={selectedVariant.diskon}
                                   value={selectedVariant.diskon}
+                                  isAllowed={(values) => {
+                                    const { floatValue } = values;
+                                    return floatValue >= 0;
+                                  }}
                                   onValueChange={(value) => {
-                                    // if(selectedVariant.diskon === value.floatValue)
-                                    //   return
-                                    // const event = {
-                                    //   target: {
-                                    //     name: 'diskon',
-                                    //     value: parseFloat(value.floatValue) || 0.0,
-                                    //   }
-                                    // }
+                                    if(selectedVariant.diskon === value.floatValue)
+                                      return
+                                    const event = {
+                                      target: {
+                                        name: 'diskon',
+                                        value: parseFloat(value.floatValue) || 0.0,
+                                      }
+                                    }
                                     // handleInputChange(
                                     //   event,
                                     //   index,
                                     //   selectedVariant.variant.price
                                     // )
+                                    handleDiskonPersentaseChange(
+                                      event,
+                                      index,
+                                    )
                                   }}
                                   required
-                                  // readOnly
-                                  disabled
+                                  disabled={
+                                    promoDetail.status === 1 &&
+                                    selectedVariant.saved
+                                  }
                                 />
                                 {/* <InputGroups
                                     placeholder="50%"

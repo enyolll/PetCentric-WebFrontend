@@ -34,7 +34,7 @@ const columnsTable = [
     {name: 'partner.partner_name', text: 'Partner Name'},
     {name: 'partner.address', text: 'Partner Address'},
     {name: 'partner.telp', text: 'Partner Telp'},
-    {name: 'status', text: 'Status'},
+    {name: 'status', text: 'Status', render: item => item.status === 2 ? 'Draft' : (item.status === 1 ? 'Active' : 'Inactive') },
     {name: 'created_at', text: 'Created At', render: item => FormatDateYMD(item.created_at)},
 ]
 
@@ -74,7 +74,7 @@ export default function MarketingAds() {
             id: promotions.id,
             title: promotions.title,
             partner_id: promotions.partner_id,
-            start_date: promotions.end_date,
+            start_date: promotions.start_date,
             end_date: promotions.end_date,
             status: promotions.status,
         })
@@ -453,7 +453,7 @@ export default function MarketingAds() {
                         label="Status *"
                         name="status"
                         options={optionStatus}
-                        defaultValue={optionStatus.find(status => status.value === dataState?.status)}
+                        defaultValue={optionStatus.find(status => status.value == dataState?.status)}
                         onChange={option => {
                             setDataState({
                                 ...dataState,
