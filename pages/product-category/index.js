@@ -12,10 +12,11 @@ import swal from 'sweetalert'
 import FormatDateYMD from "Utils/Date/FormatDateYMD";
 
 
+
 export async function getServerSideProps(ctx) {
   const cookies = nookies.get(ctx)
- 
-  const resService = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/service`, {
+
+  const resPetCategory = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/pet_category`, {
     method: 'GET',
     headers: {
       accept: 'application/json',
@@ -33,22 +34,23 @@ export async function getServerSideProps(ctx) {
   })
   .catch(err => console.error(err))
 
-  const serviceOptions = resService.data.map(service => ({
-    label: service.service_name,
-    value: service.id
+  const petCategoryOptions = resPetCategory.data.map(permission => ({
+    label: permission.type,
+    value: permission.id
   }))
 
 
   return {
     props: {
-      serviceOptions: serviceOptions,
+      petCategoryOptions: petCategoryOptions,
     },
   }
 }
 
+
 const getProductCategoriesData = async (callback) => {
   const cookies = parseCookies()
-  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/product_category`, {
+  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/product_category?type=category`, {
     method: 'GET',
     headers: {
       accept: 'application/json',
@@ -85,27 +87,25 @@ const checkPermission = (userContext, permissionName) => {
 
 const columnsTable = [
   {name: 'no', text: 'No.'},
-  {name: 'category', text: 'Category'},
-  {name: 'service_id', text: 'Service', render: item => item?.service?.service_name},
+  {name: 'name', text: 'Category'},
+  // {name: 'parent?.name', text: 'Parent'},
   {name: 'created_at', text: 'Created At', render: item => FormatDateYMD(item.created_at)},
 ]
-
 export default function ProductCategory({
-  serviceOptions,
-  ...props
+  petCategoryOptions
 }) {
   const color = "light"
-
+  
   const user = useContext(UserContext)
 
   const [productCategories, setProductCategories] = useState([])
   const [modalCreateIsOpen, setModalCreateIsOpen] = useState(false);
   const [modalEditIsOpen, setModalEditIsOpen] = useState(false);
-  const [search, setSearch] = useState('');
 
   const [dataState, setDataState] = useState({
-      category: '',
-      service_id: '',
+      name: '',
+      pet_category: [],
+      // parent_id: '',
   });
   const [error, setError] = useState('')
   const [isLoading, setIsLoading] = useState(false);
@@ -114,12 +114,10 @@ export default function ProductCategory({
     updateServiceData()
   }, []);
 
-  
   useEffect(() => {
     if(modalCreateIsOpen || modalEditIsOpen)
       setError('')
   }, [modalCreateIsOpen, modalEditIsOpen])
-
 
   const updateServiceData = () => {
     getProductCategoriesData((data) => {
@@ -130,8 +128,9 @@ export default function ProductCategory({
   const openEditModal = (productCategory) => {
     setDataState({
       id: productCategory.id,
-      category: productCategory.category,
-      service_id: productCategory.service_id,
+      name: productCategory.name,
+      pet_category: productCategory?.pet_categories?.map(item => item.id),
+      // parent_id: productCategory.parent_id,
     })
     // console.log(dataState);
     setModalEditIsOpen(true)
@@ -155,8 +154,11 @@ export default function ProductCategory({
       // console.log(cookies)
 
       var formData = new FormData();
-      formData.append("category", dataState.category);
-      formData.append("service_id", dataState.service_id);
+      formData.append("name", dataState.name);
+      // formData.append("parent_id", dataState.parent_id ?? '');
+      dataState.pet_category.forEach((value, index) => {
+          formData.append("pet_category[]", value);
+      })
 
       const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/product_category`,{
           method: 'POST',
@@ -174,7 +176,7 @@ export default function ProductCategory({
             setModalCreateIsOpen(false)
           }else{
             document?.querySelector('div[type=modal]')?.scrollIntoView({behavior: "smooth"})// window.scroll(0,0)
-            setError(res.msg)
+            setError(res.msg)           
             if(res.code === 401){
               router.push('/auth/login')
             }
@@ -196,8 +198,11 @@ export default function ProductCategory({
     // console.log(cookies)
 
     var formData = new FormData();
-    formData.append("category", dataState.category);
-    formData.append("service_id", dataState.service_id);
+    formData.append("name", dataState.name);
+    // formData.append("parent_id", dataState.parent_id ?? '');
+    dataState.pet_category.forEach((value, index) => {
+        formData.append("pet_category[]", value);
+    })
 
     const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/product_category/${dataState.id}`,{
         method: 'POST',
@@ -215,7 +220,7 @@ export default function ProductCategory({
           setModalEditIsOpen(false)
         }else{
           document?.querySelector('div[type=modal]')?.scrollIntoView({behavior: "smooth"})// window.scroll(0,0)
-          setError(res.msg)
+          setError(res.msg)         
           if(res.code === 401){
             router.push('/auth/login')
           }
@@ -225,6 +230,7 @@ export default function ProductCategory({
       setIsLoading(false)
     })
 }
+
 
 
   const handleDeleteConfirmation = (id) => {
@@ -256,8 +262,9 @@ export default function ProductCategory({
 
   }
 
-  const handleDelete = async(id)  => {
 
+
+  const handleDelete = async(id)  => {
     const cookies = parseCookies()
 
     const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/product_category/${id}`,{
@@ -310,14 +317,12 @@ export default function ProductCategory({
                     Product Category Data
                   </h3>
                   <div className="">
-                    {checkPermission(user, 'create product category') && 
-                      <Button
-                        onClick={() => setModalCreateIsOpen(true)}
-                        >
+                    {checkPermission(user, 'create product category') &&
+                     <Button onClick={() => setModalCreateIsOpen(true)}>
                         Create
                       </Button>
                     }
-                    {/* <Link href="/productCategory/create">
+                    {/* <Link href="/product_category/create">
                       <Button>Create</Button>
                     </Link> */}
                   </div>
@@ -332,8 +337,8 @@ export default function ProductCategory({
                 columns={columnsTable}
                 rows={productCategories}
                 setRows={setProductCategories}
-                onEditCallback={checkPermission(user, 'edit product category') 
-                    ? (item) =>  openEditModal(item) 
+                onEditCallback={checkPermission(user, 'edit product category')
+                    ? (item) =>  openEditModal(item)
                     : undefined
                   }
                 onDeleteCallback={checkPermission(user, 'delete product category')
@@ -341,6 +346,7 @@ export default function ProductCategory({
                     : undefined
                   }
               />
+            
             </div>
           </div>
         </div>
@@ -358,24 +364,38 @@ export default function ProductCategory({
           </div>
         <form autoComplete="off" onSubmit={handleSubmitCreate} className="">
             <InputGroups
-                name="category"
-                label="Name *"
+                name="name"
+                label="Category"
                 placeholder="Product Category Name"
                 onChange={handleChangeField}
                 required
                 autoFocus
             />
             <SelectGroup
-              label="Service *"
-              name="service"
-              options={serviceOptions}
-              onChange={option => {
-                setDataState({
-                  ...dataState,
-                  service_id: option.value
-                })
-              }} 
+                isMulti={true}
+                label="Pet Category"
+                name="pet_category"
+                options={petCategoryOptions}
+                onChange={option => {
+                    setDataState({
+                        ...dataState,
+                        pet_category: option.map(item => item.value)
+                    })
+                }}
             />
+            {/* <SelectGroup
+                isClearable
+                label="Parent Product Category"
+                name="parent_id"
+                options={productCategoryOptions}
+                onChange={option => {
+                  setDataState({
+                    ...dataState,
+                    parent_id: option?.value ?? ''
+                  })
+                }} 
+              /> */}
+
             <Button 
               type="submit"
               disabled={isLoading}  
@@ -397,26 +417,41 @@ export default function ProductCategory({
           </div>
         <form autoComplete="off" onSubmit={handleSubmitEdit} className="">
             <InputGroups
-                name="category"
-                label="Name *"
-                defaultValue={dataState.category}
+                name="name"
+                label="Category"
+                defaultValue={dataState.name}
                 placeholder="Product Category Name"
                 onChange={handleChangeField}
                 required
                 autoFocus
             />
             <SelectGroup
-              label="Service *"
-              name="service"
-              options={serviceOptions}
-              defaultValue={serviceOptions.find(service => service.value === dataState?.service_id)}
+                isMulti={true}
+                label="Pet Category"
+                name="pet_category"
+                options={petCategoryOptions}
+                defaultValue={petCategoryOptions.filter(option => dataState.pet_category?.includes(option.value))}
+                onChange={option => {
+                    setDataState({
+                        ...dataState,
+                        pet_category: option.map(item => item.value)
+                    })
+                }}
+            />
+            {/* <SelectGroup
+              isClearable
+              label="Parent Product Category"
+              name="parent_id"
+              options={productCategoryOptions}
+              defaultValue={productCategoryOptions.find(productCategory => productCategory.value === dataState?.parent_id)}
               onChange={option => {
                 setDataState({
                   ...dataState,
-                  service_id: option.value
+                  parent_id: option?.value ?? ''
                 })
               }} 
-            />
+            /> */}
+
             <Button 
               type="submit"
               disabled={isLoading}  

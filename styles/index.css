@@ -3,3 +3,8 @@
 @tailwind components;
 
 @tailwind utilities;
+
+
+.text-\[#E4B200\] {
+    color: #E4B200;
+}

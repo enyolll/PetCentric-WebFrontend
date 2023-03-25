@@ -4,6 +4,7 @@ import { useRouter } from 'next/router';
 export default function MenuItem({
     name,
     pathname,
+    icon,
     ...props
 }){
     const router = useRouter();
@@ -20,9 +21,10 @@ export default function MenuItem({
                         : "text-blueGray-700 hover:text-blueGray-500")
                     }
                 >
+                    {/*{icon}*/}
                     <i
                         className={
-                        "fas fa-table mr-2 text-sm " +
+                        icon ? 'mr-2 fa fa-' + icon : ' fas fa-table ' + ` mr-2 text-sm ` +
                         (router.pathname === pathname
                             ? "opacity-75"
                             : "text-blueGray-300")

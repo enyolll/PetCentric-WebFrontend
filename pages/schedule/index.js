@@ -76,7 +76,7 @@ export async function getServerSideProps(ctx) {
 
 const getScheduleData = async (callback) => {
   const cookies = parseCookies()
-  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/schedule_list`, {
+  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/schedule`, {
     method: 'GET',
     headers: {
       accept: 'application/json',
