@@ -194,6 +194,7 @@ export default function Partner() {
     };
 
     const fetchCities = async (idProvince) => {
+        if(!idProvince) return
         const res = await fetch(
             `${process.env.NEXT_PUBLIC_API_URL}/api/v1/province/${idProvince}`,
             {
@@ -208,6 +209,8 @@ export default function Partner() {
                     console.log("not 200");
                     if (res.status === 401) {
                         router.push("/auth/login");
+                    } else if(res.status === 400){
+                        console.log('no cities data', res?.data.msg);
                     } else {
                         router.push("/500");
                     }
@@ -216,10 +219,11 @@ export default function Partner() {
             .catch((err) => console.error(err))
             .then((res) => {
 
-                const cities = res.data.cities.map(city => ({
+                const cities = res?.data?.cities?.map(city => ({
                     label: city.city_name,
                     value: city.id
                 }))
+                if(!cities) return
                 console.log(cities)
                 setCityOptions(cities)
 
@@ -227,6 +231,7 @@ export default function Partner() {
     };
 
     const fetchDistricts = async (idCity) => {
+        if(!idCity) return
         const res = await fetch(
             `${process.env.NEXT_PUBLIC_API_URL}/api/v1/city/${idCity}`,
             {
@@ -241,6 +246,8 @@ export default function Partner() {
                     console.log("not 200");
                     if (res.status === 401) {
                         router.push("/auth/login");
+                    } else if(res.status === 400){
+                        console.log('no district data', res?.message);
                     } else {
                         router.push("/500");
                     }
@@ -249,10 +256,11 @@ export default function Partner() {
             .catch((err) => console.error(err))
             .then((res) => {
 
-                const districts = res.data.districts.map(district => ({
+                const districts = res?.data?.districts?.map(district => ({
                     label: district.district_name,
                     value: district.id
                 }))
+                if(!districts) return
                 console.log(districts)
                 setDistrictOptions(districts)
 
@@ -283,8 +291,8 @@ export default function Partner() {
     }
 
     const openEditModal = async (partner) => {
-        await fetchCities(partner.province_id)
-        await fetchDistricts(partner.city_id)
+        await fetchCities(partner?.province_id || '')
+        await fetchDistricts(partner?.city_id || '')
 
         setDataState({
             id: partner.id,
@@ -732,14 +740,14 @@ export default function Partner() {
                         label="City *"
                         name="city_id"
                         options={cityOptions}
-                        defaultValue={cityOptions.find(city => city.value === dataState?.city_id)}
+                        defaultValue={cityOptions?.find(city => city.value === dataState?.city_id)}
                         onChange={handleSelectDistrict}
                     />
                     <SelectGroup
                         label="District *"
                         name="district"
                         options={districtOptions}
-                        defaultValue={districtOptions.find(district => district.value === dataState?.district_id)}
+                        defaultValue={districtOptions?.find(district => district.value === dataState?.district_id)}
                         onChange={option => {
                             setDataState({
                                 ...dataState,
