@@ -275,20 +275,9 @@ export default function ProductSubCategory({
       buttons: true,
       dangerMode: true,
     })
-    .then(async (willDelete) => {
+    .then((willDelete) => {
       if (willDelete) {
-        try {
-          const deletedUser = await handleDelete(id)
-          // console.log(await deletedUser)
-          swal("Poof! Your data has been deleted!", {
-            icon: "success",
-          });
-        } catch (error) {
-          console.error(error)
-          swal("Oops! Something wrong with our server!", {
-            icon: "warning",
-          });
-        }
+        handleDelete(id)
       } else {
         swal("Your data is safe!");
       }
@@ -308,27 +297,40 @@ export default function ProductSubCategory({
         }
     })
     .then(res => {
-      console.log(res.status)
-      if(res.status !== 200)
-        throw Error
+      // console.log(res, 'res')
+      // if(res.status !== 200)
+      //   throw Error(res)
       return res.json()
     })
     .then(res => {
         if(res.code === 200){
+          swal("Poof! Your data has been deleted!", {
+            icon: "success",
+          });
           updateServiceData()
           console.log('success')
         }else{
           setError(res.msg)
           if(res.code === 401){
             router.push('/auth/login')
+          }else{
+            swal(res.msg, {
+              icon: "warning",
+            });
           }
         }
+    })
+    .catch(err => {
+      console.log(err, 'err')
+        const msg = (typeof err === 'string') ? err : "Oops! Something wrong with our server!"  
+        swal(msg, {
+          icon: "warning",
+        });
     })
     .finally(() => {
       setIsLoading(false)
     })
 }
-
   return (
     <>
       <div className="flex flex-wrap mt-4">
