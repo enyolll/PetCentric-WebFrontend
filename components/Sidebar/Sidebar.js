@@ -483,12 +483,12 @@ export default function Sidebar() {
                                     {checkPermission(user, "read breed") && (
                                         <MenuItem name="Breed" pathname="/breed"/>
                                     )}
-                                    {checkPermission(user, "read color") && (
+                                    {/* {checkPermission(user, "read color") && ( */}
                                         <MenuItem name="Color" pathname="/color"/>
-                                    )}
-                                    {checkPermission(user, "read hair type") && (
+                                    {/* )} */}
+                                    {/* {checkPermission(user, "read hair type") && ( */}
                                         <MenuItem name="Hair Type" pathname="/hair-type"/>
-                                    )}
+                                    {/* )} */}
                                     {checkPermission(user, "read health status") && (
                                         <MenuItem name="Health Status" icon="heart-pulse" pathname="/health-status"/>
                                     )}
@@ -542,9 +542,9 @@ export default function Sidebar() {
                                 </ul>
                             </li>
 
-                            {checkPermission(user, "read promo") && (
+                            {/* {checkPermission(user, "read promo") && ( */}
                                 <MenuItem name="Promotion" icon="percent" pathname="/marketing/promo"/>
-                            )}
+                            {/* )} */}
                             {checkPermission(user, "read history transaction") && (
                                 <MenuItem name="Transaction History" icon="receipt" pathname="/transaction"/>
                             )}

@@ -294,13 +294,13 @@ export default function MarketingAds() {
                                         Marketing Promo Data
                                     </h3>
                                     <div className="">
-                                        {checkPermission(user, 'create ads') &&
+                                        {/* {checkPermission(user, 'create ads') && */}
                                             <Button
                                                 onClick={() => setModalCreateIsOpen(true)}
                                             >
                                                 Create
                                             </Button>
-                                        }
+                                        {/* } */}
                                     </div>
                                 </div>
                             </div>

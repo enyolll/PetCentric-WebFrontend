@@ -268,13 +268,13 @@ export default function Color() {
                                         Color Data
                                     </h3>
                                     <div className="">
-                                        {checkPermission(user, 'create color') &&
+                                        {/* {checkPermission(user, 'create color') && */}
                                             <Button
                                                 onClick={() => setModalCreateIsOpen(true)}
                                             >
                                                 Create
                                             </Button>
-                                        }
+                                        {/* } */}
                                         {/* <Link href="/color/create">
                         <Button>Create</Button>
                       </Link> */}
@@ -289,11 +289,11 @@ export default function Color() {
                                 columns={columnsTable}
                                 rows={colors}
                                 setRows={setColor}
-                                onEditCallback={checkPermission(user, 'edit color')
+                                onEditCallback={true // checkPermission(user, 'edit color')
                                     ? (item) =>  openEditModal(item)
                                     : undefined
                                 }
-                                onDeleteCallback={checkPermission(user, 'delete color')
+                                onDeleteCallback={true // checkPermission(user, 'delete color')
                                     ? (itemId) => handleDeleteConfirmation(itemId)
                                     : undefined
                                 }

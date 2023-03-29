@@ -269,13 +269,13 @@ export default function HairType() {
                                         Hair Type Data
                                     </h3>
                                     <div className="">
-                                        {checkPermission(user, 'create hair type') &&
+                                        {/* {checkPermission(user, 'create hair type') && */}
                                             <Button
                                                 onClick={() => setModalCreateIsOpen(true)}
                                             >
                                                 Create
                                             </Button>
-                                        }
+                                        {/* } */}
                                         {/* <Link href="/color/create">
                         <Button>Create</Button>
                       </Link> */}
@@ -290,11 +290,11 @@ export default function HairType() {
                                 columns={columnsTable}
                                 rows={hairTypes}
                                 setRows={setHairTypes}
-                                onEditCallback={checkPermission(user, 'edit color')
+                                onEditCallback={true //checkPermission(user, 'edit color')
                                     ? (item) =>  openEditModal(item)
                                     : undefined
                                 }
-                                onDeleteCallback={checkPermission(user, 'delete color')
+                                onDeleteCallback={true //checkPermission(user, 'delete color')
                                     ? (itemId) => handleDeleteConfirmation(itemId)
                                     : undefined
                                 }
