@@ -310,13 +310,13 @@ export default function TreatmentCategory({
                     Treatment Category Data
                   </h3>
                   <div className="">
-                    {checkPermission(user, 'create treatment category') && 
+                    {/* {checkPermission(user, 'create treatment category') &&  */}
                       <Button
                         onClick={() => setModalCreateIsOpen(true)}
                         >
                         Create
                       </Button>
-                    }
+                    {/* } */}
                     {/* <Link href="/treatmentCategory/create">
                       <Button>Create</Button>
                     </Link> */}
@@ -332,11 +332,11 @@ export default function TreatmentCategory({
                 columns={columnsTable}
                 rows={treatmentCategories}
                 setRows={setTreatmentCategories}
-                onEditCallback={checkPermission(user, 'edit treatment category') 
+                onEditCallback={true //checkPermission(user, 'edit treatment category') 
                     ? (item) =>  openEditModal(item) 
                     : undefined
                   }
-                onDeleteCallback={checkPermission(user, 'delete treatment category')
+                onDeleteCallback={true //checkPermission(user, 'delete treatment category')
                     ? (itemId) => handleDeleteConfirmation(itemId)
                     : undefined
                   }

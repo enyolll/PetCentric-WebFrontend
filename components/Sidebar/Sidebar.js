@@ -428,15 +428,15 @@ export default function Sidebar() {
                                     {checkPermission(user, "read service") && (
                                         <MenuItem name="Service Type" pathname="/service"/>
                                     )}
-                                    {checkPermission(user, "read treatment") && (
+                                    {/* {checkPermission(user, "read treatment") && ( */}
                                         <MenuItem name="Treatment" icon="hospital" pathname="/treatment"/>
-                                    )}
-                                    {checkPermission(user, "read treatment category") && (
+                                    {/* )} */}
+                                    {/* {checkPermission(user, "read treatment category") && ( */}
                                         <MenuItem
                                             name="Treatment Category"
                                             pathname="/treatment-category"
                                         />
-                                    )}
+                                    {/* )} */}
                                 </ul>
                             </li>
 

@@ -397,11 +397,11 @@ export default function Treatment({
                     Treatment Data
                   </h3>
                   <div className="">
-                    {checkPermission(user, "create treatment") && (
+                    {/* {checkPermission(user, "create treatment") && ( */}
                       <Button onClick={() => setModalCreateIsOpen(true)}>
                         Create
                       </Button>
-                    )}
+                    {/* )} */}
                     {/* <Link href="/treatment/create">
                       <Button>Create</Button>
                     </Link> */}
@@ -417,12 +417,12 @@ export default function Treatment({
                 rows={treatments}
                 setRows={setTreatments}
                 onEditCallback={
-                  checkPermission(user, "edit treatment")
+                  true //checkPermission(user, "edit treatment")
                     ? (item) => openEditModal(item)
                     : undefined
                 }
                 onDeleteCallback={
-                  checkPermission(user, "delete treatment")
+                  true //checkPermission(user, "delete treatment")
                     ? (itemId) => handleDeleteConfirmation(itemId)
                     : undefined
                 }
