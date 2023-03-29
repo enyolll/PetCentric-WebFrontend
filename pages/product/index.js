@@ -575,7 +575,7 @@ export default function Product() {
                                                             </button>,
                                                             
                                                             <button
-                                                                onClick={e => handleDeleteConfirmation(e, item)}
+                                                                onClick={() => handleDeleteConfirmation(item.id)}
                                                                 className={`text-sm uppercase px-2 py-1 rounded shadow  mr-3 my-auto `}
                                                             >
                                                                 <i className="fas fa-trash"></i></button>,
@@ -614,7 +614,7 @@ export default function Product() {
                                                             </button>,
                                                             
                                                             <button
-                                                                onClick={e => handleDeleteConfirmation(e, item)}
+                                                                onClick={() => handleDeleteConfirmation(item.id)}
                                                                 className={`text-sm uppercase px-2 py-1 rounded shadow  mr-3 my-auto `}
                                                             >
                                                                 <i className="fas fa-trash"></i></button>,
@@ -653,7 +653,7 @@ export default function Product() {
                                                             </button>,
                                                             
                                                             <button
-                                                                onClick={e => handleDeleteConfirmation(e, item)}
+                                                                onClick={() => handleDeleteConfirmation(item.id)}
                                                                 className={`text-sm uppercase px-2 py-1 rounded shadow  mr-3 my-auto `}
                                                             >
                                                                 <i className="fas fa-trash"></i></button>,
@@ -692,7 +692,7 @@ export default function Product() {
                                                             </button>,
                                                             
                                                             <button
-                                                                onClick={e => handleDeleteConfirmation(e, item)}
+                                                                onClick={() => handleDeleteConfirmation(item.id)}
                                                                 className={`text-sm uppercase px-2 py-1 rounded shadow  mr-3 my-auto `}
                                                             >
                                                                 <i className="fas fa-trash"></i></button>,
@@ -731,7 +731,7 @@ export default function Product() {
                                                             </button>,
                                                             
                                                             <button
-                                                                onClick={e => handleDeleteConfirmation(e, item)}
+                                                                onClick={() => handleDeleteConfirmation(item.id)}
                                                                 className={`text-sm uppercase px-2 py-1 rounded shadow  mr-3 my-auto `}
                                                             >
                                                                 <i className="fas fa-trash"></i></button>,
