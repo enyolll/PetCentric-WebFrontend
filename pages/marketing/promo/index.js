@@ -148,7 +148,7 @@ export default function MarketingAds() {
 
         const formData = new FormData();
         formData.append("title", dataState.title);
-        formData.append("partner_id", dataState.partner_id);
+        formData.append("partner_id", user?.partner_id ?? dataState.partner_id );
         formData.append("start_date", dataState.start_date);
         formData.append("end_date", dataState.end_date);
         formData.append("status", dataState.status);
