@@ -54,7 +54,7 @@ const getDashboardData = async (search, callback) => {
 
 const transactionColumnsTable = [
   {name: 'trx_no', text: 'Code Transaction'},
-  {name: 'partner_service_schedule?.service?.service_name', text: 'Service', render: item => item?.partner_service_schedule?.service?.service_name},
+  {name: 'partner_quota?.service?.service_name', text: 'Service', render: item => item?.partner_quota?.service?.service_name},
   {name: 'amount', text: 'Total Payment', render: item => (new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", minimumFractionDigits:0 }).format(item.amount)) },
   {name: 'status_transaction', text: 'Status'},
 ]
@@ -175,7 +175,7 @@ export default function Dashboard() {
                                 {item?.trx_no}
                               </th>
                               <td className="border-t-0 px-6 align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-4">
-                                {item?.partner_service_schedule?.service?.service_name}
+                                {item?.partner_quota?.service?.service_name}
                               </td>
                               <td className="border-t-0 px-6 align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-4">
                                 {item?.amount}
@@ -328,7 +328,7 @@ export default function Dashboard() {
                                 {item?.booking_id}
                               </th>
                               <td className="border-t-0 px-6 align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-4">
-                                {item?.partner_service_schedule?.service?.service_name}
+                                {item?.partner_quota?.service?.service_name}
                               </td>
                               <td className="border-t-0 px-6 align-middle border-l-0 border-r-0 text-xs whitespace-nowrap p-4">
                                 {item?.customer?.fullname}
