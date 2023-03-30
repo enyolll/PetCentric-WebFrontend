@@ -932,7 +932,7 @@ export default function ProductDetail({
                 Update as Draft
               </Button>
               <Button type="submit" onClick={() => changeStatus(1)}>
-                Update Request Approval
+                Publish
               </Button>
             </div>
           </form>

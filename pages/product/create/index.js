@@ -1606,7 +1606,7 @@ export default function AddProduct({ variantsOptions, ...props }) {
                   disabled={isLoading}
                   onClick={() => changeStatus(1)}
                 >
-                  Save Request Approval
+                  Publish
                 </Button>
               </div>
             </div>
