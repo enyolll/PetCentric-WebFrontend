@@ -508,13 +508,15 @@ export default function News({
             />
             
             {dataState.photo && (
-              <a target="_blank" rel="noreferrer" href={dataState.photo}>
-                {typeof dataState.photo === 'object' ? (
-                  <img src={ImagePreview} className="h-24" alt={dataState.news_name}/>
+                typeof dataState.photo === 'object' ? (
+                  <a className="w-fit inline-flex" target="_blank" rel="noreferrer" href={ImagePreview}>
+                    <img src={ImagePreview} className="h-24" alt={dataState.news_name}/>
+                  </a>
                 ):(
-                  <img src={dataState.photo} className="h-24" alt={dataState.news_name}/>
-                )}
-              </a>
+                  <a className="w-fit inline-flex" target="_blank" rel="noreferrer" href={dataState.photo}>
+                    <img src={dataState.photo} className="h-24" alt={dataState.news_name}/>
+                  </a>
+                )
             )}
             <Button 
               type="submit"

@@ -252,13 +252,15 @@ export default function NewsCreate({news, petCategoryOptions, ...props}) {
                       }}
                   />
                   {data.photo && (
-                    <a target="_blank" rel="noreferrer" href={data.photo}>
-                      {typeof data.photo === 'object' ? (
-                        <img src={ImagePreview} className="h-24" alt={data.news_name}/>
+                      typeof data.photo === 'object' ? (
+                        <a className="w-fit inline-flex" target="_blank" rel="noreferrer" href={ImagePreview}>
+                          <img src={ImagePreview} className="h-24" alt={data.news_name}/>
+                        </a>
                       ):(
-                        <img src={data.photo} className="h-24" alt={data.news_name}/>
-                      )}
-                    </a>
+                        <a className="w-fit inline-flex" target="_blank" rel="noreferrer" href={data.photo}>
+                          <img src={data.photo} className="h-24" alt={data.news_name}/>
+                        </a>
+                      )
                   )}
 
 
