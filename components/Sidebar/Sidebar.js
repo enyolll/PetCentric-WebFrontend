@@ -260,185 +260,211 @@ export default function Sidebar() {
                             {checkPermission(user, "read memberships") && (
                                 <MenuItem name="Membership Transaction" pathname="/transaction-membership"/>
                             )}
-                            <li className="items-center">
-                                <div
-                                    className="inline-flex justify-between w-full cursor-pointer"
-                                    onClick={() => {
-                                        setIsMenuOpen({
-                                            ...isMenuOpen,
-                                            userManagement: !isMenuOpen.userManagement,
-                                        });
-                                        window.location.hash = "userManagement";
-                                    }}>
-                                    <span className="text-xs uppercase py-3 font-bold block text-blueGray-700 ">
-                                    <i className="fa fa-users-gear mr-2"></i>
-                                        User Management
-                                    </span>
-                                    {/* <span className="text-xs uppercase py-3 font-bold block text-blueGray-700 ">^</span> */}
-                                    <div className='mt-3'>
-                                        {
-                                            !isMenuOpen.userManagement && "hidden" ?
-                                                <i className="fa fa-chevron-up"></i>
-                                                :
-                                                <i className="fa fa-chevron-down"></i>
-                                        }
+                            {(
+                              checkPermission(user, "read user") ||
+                              checkPermission(user, "read user") ||
+                              checkPermission(user, "read role") ||
+                              checkPermission(user, "read privilege") 
+                            ) && (
+                                <li className="items-center">
+                                    <div
+                                        className="inline-flex justify-between w-full cursor-pointer"
+                                        onClick={() => {
+                                            setIsMenuOpen({
+                                                ...isMenuOpen,
+                                                userManagement: !isMenuOpen.userManagement,
+                                            });
+                                            window.location.hash = "userManagement";
+                                        }}>
+                                        <span className="text-xs uppercase py-3 font-bold block text-blueGray-700 ">
+                                        <i className="fa fa-users-gear mr-2"></i>
+                                            User Management
+                                        </span>
+                                        {/* <span className="text-xs uppercase py-3 font-bold block text-blueGray-700 ">^</span> */}
+                                        <div className='mt-3'>
+                                            {
+                                                !isMenuOpen.userManagement && "hidden" ?
+                                                    <i className="fa fa-chevron-up"></i>
+                                                    :
+                                                    <i className="fa fa-chevron-down"></i>
+                                            }
+                                        </div>
                                     </div>
-                                </div>
-                                <ul
-                                    className={`${
-                                        !isMenuOpen.userManagement && "hidden"
-                                    } ml-2 md:flex-col md:min-w-full flex flex-col list-none`}
-                                >
-                                    {checkPermission(user, "read user") && (
-                                        <MenuItem name="Admin" pathname="/user"/>
-                                    )}
-                                    {checkPermission(user, "read user") && (
-                                        <MenuItem name="Operator" pathname="/operator"/>
-                                    )}
-                                    {checkPermission(user, "read role") && (
-                                        <MenuItem name="Role" pathname="/role"/>
-                                    )}
-                                    {checkPermission(user, "read privilege") && (
-                                        <MenuItem name="Privilege" pathname="/privilege"/>
-                                    )}
-                                </ul>
-                            </li>
+                                    <ul
+                                        className={`${
+                                            !isMenuOpen.userManagement && "hidden"
+                                        } ml-2 md:flex-col md:min-w-full flex flex-col list-none`}
+                                    >
+                                        {checkPermission(user, "read user") && (
+                                            <MenuItem name="Admin" pathname="/user"/>
+                                        )}
+                                        {checkPermission(user, "read user") && (
+                                            <MenuItem name="Operator" pathname="/operator"/>
+                                        )}
+                                        {checkPermission(user, "read role") && (
+                                            <MenuItem name="Role" pathname="/role"/>
+                                        )}
+                                        {checkPermission(user, "read privilege") && (
+                                            <MenuItem name="Privilege" pathname="/privilege"/>
+                                        )}
+                                    </ul>
+                                </li>
+                              )
+                            }
                             {checkPermission(user, "read customer") && (
                                 <MenuItem name="Customer" pathname="/customer"/>
                             )}
-
-                            <li className="items-center">
-                                <div
-                                    className="inline-flex justify-between w-full cursor-pointer"
-                                    onClick={() => {
-                                        setIsMenuOpen({
-                                            ...isMenuOpen,
-                                            partner: !isMenuOpen.partner,
-                                        });
-                                        window.location.hash = "partner";
-                                    }}>
-                                     <span className="text-xs uppercase py-3 font-bold block text-blueGray-700 ">
-                                         <i className="fa fa-shop mr-2"></i>
-                                         Partner
-                                     </span>
-                                    {/* <span className="text-xs uppercase py-3 font-bold block text-blueGray-700 ">^</span> */}
-                                    <div className='mt-3'>
-                                        {
-                                            !isMenuOpen.partner && "hidden" ?
-                                                <i className="fa fa-chevron-up"></i>
-                                                :
-                                                <i className="fa fa-chevron-down"></i>
-                                        }
+                            {(
+                                checkPermission(user, "read partner") ||
+                                checkPermission(user, "read schedule") ||
+                                checkPermission(user, "read groomer") ||
+                                checkPermission(user, "read doctor") 
+                              ) && (
+                                <li className="items-center">
+                                    <div
+                                        className="inline-flex justify-between w-full cursor-pointer"
+                                        onClick={() => {
+                                            setIsMenuOpen({
+                                                ...isMenuOpen,
+                                                partner: !isMenuOpen.partner,
+                                            });
+                                            window.location.hash = "partner";
+                                        }}>
+                                        <span className="text-xs uppercase py-3 font-bold block text-blueGray-700 ">
+                                            <i className="fa fa-shop mr-2"></i>
+                                            Partner
+                                        </span>
+                                        {/* <span className="text-xs uppercase py-3 font-bold block text-blueGray-700 ">^</span> */}
+                                        <div className='mt-3'>
+                                            {
+                                                !isMenuOpen.partner && "hidden" ?
+                                                    <i className="fa fa-chevron-up"></i>
+                                                    :
+                                                    <i className="fa fa-chevron-down"></i>
+                                            }
+                                        </div>
                                     </div>
-                                </div>
-                                <ul
-                                    className={`${
-                                        !isMenuOpen.partner && "hidden"
-                                    } ml-2 md:flex-col md:min-w-full flex flex-col list-none`}
-                                >
-                                    {checkPermission(user, "read partner") && (
-                                        <MenuItem name="Partner Information" icon="store" pathname="/partner"/>
-                                    )}
-                                    {checkPermission(user, "read schedule") && (
-                                        <MenuItem name="Schedule" icon="calendar-days" pathname="/schedule"/>
-                                    )}
-                                    {checkPermission(user, "read groomer") && (
-                                        <MenuItem name="Groomer" pathname="/groomer"/>
-                                    )}
-                                    {checkPermission(user, "read doctor") && (
-                                        <MenuItem name="Doctor" icon="user-nurse" pathname="/doctor"/>
-                                    )}
+                                    <ul
+                                        className={`${
+                                            !isMenuOpen.partner && "hidden"
+                                        } ml-2 md:flex-col md:min-w-full flex flex-col list-none`}
+                                    >
+                                        {checkPermission(user, "read partner") && (
+                                            <MenuItem name="Partner Information" icon="store" pathname="/partner"/>
+                                        )}
+                                        {checkPermission(user, "read schedule") && (
+                                            <MenuItem name="Schedule" icon="calendar-days" pathname="/schedule"/>
+                                        )}
+                                        {checkPermission(user, "read groomer") && (
+                                            <MenuItem name="Groomer" pathname="/groomer"/>
+                                        )}
+                                        {checkPermission(user, "read doctor") && (
+                                            <MenuItem name="Doctor" icon="user-nurse" pathname="/doctor"/>
+                                        )}
 
-                                </ul>
-                            </li>
-
-                            <li className="items-center">
-                                <div
-                                    className="inline-flex justify-between w-full cursor-pointer"
-                                    onClick={() => {
-                                        setIsMenuOpen({
-                                            ...isMenuOpen,
-                                            marketplaceManagement: !isMenuOpen.marketplaceManagement,
-                                        });
-                                        window.location.hash = "marketplaceManagement";
-                                    }}>
-                                    <span className="text-xs uppercase py-3 font-bold block text-blueGray-700 ">
-                                        <i className="fa fa-box mr-2"></i>
-                                        Product
-                                    </span>
-                                    {/* <span className="text-xs uppercase py-3 font-bold block text-blueGray-700 ">^</span> */}
-                                    <div className='mt-3'>
-                                        {
-                                            !isMenuOpen.marketplaceManagement && "hidden" ?
-                                                <i className="fa fa-chevron-up"></i>
-                                                :
-                                                <i className="fa fa-chevron-down"></i>
-                                        }
-                                    </div>
-                                </div>
-                                <ul
-                                    className={`${
-                                        !isMenuOpen.marketplaceManagement && "hidden"
-                                    } ml-2 md:flex-col md:min-w-full flex flex-col list-none`}
-                                >
-                                    {checkPermission(user, "create product") && (
-                                        <MenuItem name="Add Product" icon="boxes-packing" pathname="/product/create"/>
-                                    )}
-                                    {checkPermission(user, "read product") && (
-                                        <MenuItem name="List Product" icon="boxes-stacked" pathname="/product"/>
-                                    )}
-                                    {/* {checkPermission(user, "Product Category") && ( */}
-                                    <MenuItem name="Product Category" pathname="/product-category"/>
-                                    {/* )} */}
-                                    {/* {checkPermission(user, "Sub Category") && ( */}
-                                    <MenuItem name="Sub Category" pathname="/product-sub-category"/>
-                                    {/* {checkPermission(user, "variant") && ( */}
-                                    <MenuItem name="Variant" pathname="/variant"/>
-                                    {/* )} */}
-                                </ul>
-                            </li>
-
-
-                            <li className="items-center">
-                                <div
-                                    className="inline-flex justify-between w-full cursor-pointer"
-                                    onClick={() => {
-                                        setIsMenuOpen({
-                                            ...isMenuOpen,
-                                            service: !isMenuOpen.service,
-                                        });
-                                        window.location.hash = "service";
-                                    }}>
-                                    <span className="text-xs uppercase py-3 font-bold block text-blueGray-700 ">Service</span>
-                                    {/* <span className="text-xs uppercase py-3 font-bold block text-blueGray-700 ">^</span> */}
-                                    <div className='mt-3'>
-                                        {
-                                            !isMenuOpen.service && "hidden" ?
-                                                <i className="fa fa-chevron-up"></i>
-                                                :
-                                                <i className="fa fa-chevron-down"></i>
-                                        }
-                                    </div>
-                                </div>
-                                <ul
-                                    className={`${
-                                        !isMenuOpen.service && "hidden"
-                                    } ml-2 md:flex-col md:min-w-full flex flex-col list-none`}
-                                >
-                                    {checkPermission(user, "read service") && (
-                                        <MenuItem name="Service Type" pathname="/service"/>
-                                    )}
-                                    {/* {checkPermission(user, "read treatment") && ( */}
-                                        <MenuItem name="Treatment" icon="hospital" pathname="/treatment"/>
-                                    {/* )} */}
-                                    {/* {checkPermission(user, "read treatment category") && ( */}
-                                        <MenuItem
-                                            name="Treatment Category"
-                                            pathname="/treatment-category"
-                                        />
-                                    {/* )} */}
-                                </ul>
-                            </li>
+                                    </ul>
+                                </li>
+                              )
+                            }
+                            {(
+                              checkPermission(user, "create product") ||
+                              checkPermission(user, "read product") // ||
+                              // checkPermission(user, "Product Category") ||
+                              // checkPermission(user, "Sub Category") ||
+                              // checkPermission(user, "variant") 
+                            ) && (
+                              <li className="items-center">
+                                  <div
+                                      className="inline-flex justify-between w-full cursor-pointer"
+                                      onClick={() => {
+                                          setIsMenuOpen({
+                                              ...isMenuOpen,
+                                              marketplaceManagement: !isMenuOpen.marketplaceManagement,
+                                          });
+                                          window.location.hash = "marketplaceManagement";
+                                      }}>
+                                      <span className="text-xs uppercase py-3 font-bold block text-blueGray-700 ">
+                                          <i className="fa fa-box mr-2"></i>
+                                          Product
+                                      </span>
+                                      {/* <span className="text-xs uppercase py-3 font-bold block text-blueGray-700 ">^</span> */}
+                                      <div className='mt-3'>
+                                          {
+                                              !isMenuOpen.marketplaceManagement && "hidden" ?
+                                                  <i className="fa fa-chevron-up"></i>
+                                                  :
+                                                  <i className="fa fa-chevron-down"></i>
+                                          }
+                                      </div>
+                                  </div>
+                                  <ul
+                                      className={`${
+                                          !isMenuOpen.marketplaceManagement && "hidden"
+                                      } ml-2 md:flex-col md:min-w-full flex flex-col list-none`}
+                                  >
+                                      {checkPermission(user, "create product") && (
+                                          <MenuItem name="Add Product" icon="boxes-packing" pathname="/product/create"/>
+                                      )}
+                                      {checkPermission(user, "read product") && (
+                                          <MenuItem name="List Product" icon="boxes-stacked" pathname="/product"/>
+                                      )}
+                                      {/* {checkPermission(user, "Product Category") && ( */}
+                                      <MenuItem name="Product Category" pathname="/product-category"/>
+                                      {/* )} */}
+                                      {/* {checkPermission(user, "Sub Category") && ( */}
+                                      <MenuItem name="Sub Category" pathname="/product-sub-category"/>
+                                      {/* {checkPermission(user, "variant") && ( */}
+                                      <MenuItem name="Variant" pathname="/variant"/>
+                                      {/* )} */}
+                                  </ul>
+                              </li>
+                            )}
+                            {(
+                              checkPermission(user, "read service") // ||
+                              // checkPermission(user, "read treatment") ||
+                              // checkPermission(user, "read treatment category") 
+                            ) && (
+                              <li className="items-center">
+                                  <div
+                                      className="inline-flex justify-between w-full cursor-pointer"
+                                      onClick={() => {
+                                          setIsMenuOpen({
+                                              ...isMenuOpen,
+                                              service: !isMenuOpen.service,
+                                          });
+                                          window.location.hash = "service";
+                                      }}>
+                                      <span className="text-xs uppercase py-3 font-bold block text-blueGray-700 ">Service</span>
+                                      {/* <span className="text-xs uppercase py-3 font-bold block text-blueGray-700 ">^</span> */}
+                                      <div className='mt-3'>
+                                          {
+                                              !isMenuOpen.service && "hidden" ?
+                                                  <i className="fa fa-chevron-up"></i>
+                                                  :
+                                                  <i className="fa fa-chevron-down"></i>
+                                          }
+                                      </div>
+                                  </div>
+                                  <ul
+                                      className={`${
+                                          !isMenuOpen.service && "hidden"
+                                      } ml-2 md:flex-col md:min-w-full flex flex-col list-none`}
+                                  >
+                                      {checkPermission(user, "read service") && (
+                                          <MenuItem name="Service Type" pathname="/service"/>
+                                      )}
+                                      {/* {checkPermission(user, "read treatment") && ( */}
+                                          <MenuItem name="Treatment" icon="hospital" pathname="/treatment"/>
+                                      {/* )} */}
+                                      {/* {checkPermission(user, "read treatment category") && ( */}
+                                          <MenuItem
+                                              name="Treatment Category"
+                                              pathname="/treatment-category"
+                                          />
+                                      {/* )} */}
+                                  </ul>
+                              </li>
+                            )}
 
                             {checkPermission(user, "transaction memberships") && (
                                 <MenuItem
@@ -447,100 +473,115 @@ export default function Sidebar() {
                                 />
                             )}
 
+                            {(
+                              checkPermission(user, "read pet category") ||
+                              checkPermission(user, "read breed") ||
+                              // checkPermission(user, "read color") ||
+                              // checkPermission(user, "read hair type") ||
+                              checkPermission(user, "read health status") 
+                            ) && (
+                              <li className="items-center">
+                                  <div
+                                      className="inline-flex justify-between w-full cursor-pointer"
+                                      onClick={() => {
+                                          setIsMenuOpen({
+                                              ...isMenuOpen,
+                                              petInformation: !isMenuOpen.petInformation,
+                                          });
+                                          window.location.hash = "petInformation";
+                                      }}>
+                                      <span className="text-xs uppercase py-3 font-bold block text-blueGray-700 ">
+                                          <i className="fa fa-paw mr-2"></i>
+                                          Pet Information
+                                      </span>
+                                      {/* <span className="text-xs uppercase py-3 font-bold block text-blueGray-700 ">^</span> */}
+                                      <div className='mt-3'>
+                                          {
+                                              !isMenuOpen.petInformation && "hidden" ?
+                                                  <i className="fa fa-chevron-up"></i>
+                                                  :
+                                                  <i className="fa fa-chevron-down"></i>
+                                          }
+                                      </div>
+                                  </div>
+                                  <ul
+                                      className={`${
+                                          !isMenuOpen.petInformation && "hidden"
+                                      } ml-2 md:flex-col md:min-w-full flex flex-col list-none`}
+                                  >
+                                      {checkPermission(user, "read pet category") && (
+                                          <MenuItem name="Pet Category" pathname="/pet-category"/>
+                                      )}
+                                      {checkPermission(user, "read breed") && (
+                                          <MenuItem name="Breed" pathname="/breed"/>
+                                      )}
+                                      {/* {checkPermission(user, "read color") && ( */}
+                                          <MenuItem name="Color" pathname="/color"/>
+                                      {/* )} */}
+                                      {/* {checkPermission(user, "read hair type") && ( */}
+                                          <MenuItem name="Hair Type" pathname="/hair-type"/>
+                                      {/* )} */}
+                                      {checkPermission(user, "read health status") && (
+                                          <MenuItem name="Health Status" icon="heart-pulse" pathname="/health-status"/>
+                                      )}
+                                  </ul>
+                              </li>
+                            )}
 
-                            <li className="items-center">
-                                <div
-                                    className="inline-flex justify-between w-full cursor-pointer"
-                                    onClick={() => {
-                                        setIsMenuOpen({
-                                            ...isMenuOpen,
-                                            petInformation: !isMenuOpen.petInformation,
-                                        });
-                                        window.location.hash = "petInformation";
-                                    }}>
-                                    <span className="text-xs uppercase py-3 font-bold block text-blueGray-700 ">
-                                        <i className="fa fa-paw mr-2"></i>
-                                        Pet Information
-                                    </span>
-                                    {/* <span className="text-xs uppercase py-3 font-bold block text-blueGray-700 ">^</span> */}
-                                    <div className='mt-3'>
-                                        {
-                                            !isMenuOpen.petInformation && "hidden" ?
-                                                <i className="fa fa-chevron-up"></i>
-                                                :
-                                                <i className="fa fa-chevron-down"></i>
-                                        }
-                                    </div>
-                                </div>
-                                <ul
-                                    className={`${
-                                        !isMenuOpen.petInformation && "hidden"
-                                    } ml-2 md:flex-col md:min-w-full flex flex-col list-none`}
-                                >
-                                    {checkPermission(user, "read pet category") && (
-                                        <MenuItem name="Pet Category" pathname="/pet-category"/>
-                                    )}
-                                    {checkPermission(user, "read breed") && (
-                                        <MenuItem name="Breed" pathname="/breed"/>
-                                    )}
-                                    {/* {checkPermission(user, "read color") && ( */}
-                                        <MenuItem name="Color" pathname="/color"/>
-                                    {/* )} */}
-                                    {/* {checkPermission(user, "read hair type") && ( */}
-                                        <MenuItem name="Hair Type" pathname="/hair-type"/>
-                                    {/* )} */}
-                                    {checkPermission(user, "read health status") && (
-                                        <MenuItem name="Health Status" icon="heart-pulse" pathname="/health-status"/>
-                                    )}
-                                </ul>
-                            </li>
+                            {(
+                              checkPermission(user, "read expedition") ||
+                              checkPermission(user, "read district") ||
+                              checkPermission(user, "read city") 
+                            ) && (
+                              <li className="items-center">
+                                  <div
+                                      className="inline-flex justify-between w-full cursor-pointer"
+                                      onClick={() => {
+                                          setIsMenuOpen({
+                                              ...isMenuOpen,
+                                              shipment: !isMenuOpen.shipment,
+                                          });
+                                          window.location.hash = "shipment";
+                                      }}>
+                                      <span className="text-xs uppercase py-3 font-bold block text-blueGray-700 ">
+                                          <i className="fa fa-truck-fast mr-2"></i>
+                                          Shipment
+                                      </span>
+                                      {/* <span className="text-xs uppercase py-3 font-bold block text-blueGray-700 ">^</span> */}
+                                      <div className='mt-3'>
+                                          {
+                                              !isMenuOpen.shipment && "hidden" ?
+                                                  <i className="fa fa-chevron-up"></i>
+                                                  :
+                                                  <i className="fa fa-chevron-down"></i>
+                                          }
+                                      </div>
+                                  </div>
+                                  <ul
+                                      className={`${
+                                          !isMenuOpen.shipment && "hidden"
+                                      } ml-2 md:flex-col md:min-w-full flex flex-col list-none`}
+                                  >
+                                      {/*disini*/}
+                                      {
+                                          user?.partner_id !== null ?
+                                              <MenuItem name="Shipping" icon="cart-flatbed" pathname="/shipping"/>
+                                              : ''
+                                      }
+                                      {checkPermission(user, "read expedition") && (
+                                          <MenuItem name="Expedition" icon="truck" pathname="/expedition"/>
+                                      )}
+                                      {checkPermission(user, "read district") && (
+                                          <MenuItem name="District" pathname="/district"/>
+                                      )}
+                                      {checkPermission(user, "read city") && (
+                                          <MenuItem name="City" icon="city" pathname="/city"/>
+                                      )}
+                                  </ul>
+                              </li>
+                            )}
 
-                            <li className="items-center">
-                                <div
-                                    className="inline-flex justify-between w-full cursor-pointer"
-                                    onClick={() => {
-                                        setIsMenuOpen({
-                                            ...isMenuOpen,
-                                            shipment: !isMenuOpen.shipment,
-                                        });
-                                        window.location.hash = "shipment";
-                                    }}>
-                                    <span className="text-xs uppercase py-3 font-bold block text-blueGray-700 ">
-                                        <i className="fa fa-truck-fast mr-2"></i>
-                                        Shipment
-                                    </span>
-                                    {/* <span className="text-xs uppercase py-3 font-bold block text-blueGray-700 ">^</span> */}
-                                    <div className='mt-3'>
-                                        {
-                                            !isMenuOpen.shipment && "hidden" ?
-                                                <i className="fa fa-chevron-up"></i>
-                                                :
-                                                <i className="fa fa-chevron-down"></i>
-                                        }
-                                    </div>
-                                </div>
-                                <ul
-                                    className={`${
-                                        !isMenuOpen.shipment && "hidden"
-                                    } ml-2 md:flex-col md:min-w-full flex flex-col list-none`}
-                                >
-                                    {/*disini*/}
-                                    {
-                                        user?.partner_id !== null ?
-                                            <MenuItem name="Shipping" icon="cart-flatbed" pathname="/shipping"/>
-                                            : ''
-                                    }
-                                    {checkPermission(user, "read expedition") && (
-                                        <MenuItem name="Expedition" icon="truck" pathname="/expedition"/>
-                                    )}
-                                    {checkPermission(user, "read district") && (
-                                        <MenuItem name="District" pathname="/district"/>
-                                    )}
-                                    {checkPermission(user, "read city") && (
-                                        <MenuItem name="City" icon="city" pathname="/city"/>
-                                    )}
-                                </ul>
-                            </li>
+
 
                             {/* {checkPermission(user, "read promo") && ( */}
                                 <MenuItem name="Promotion" icon="percent" pathname="/marketing/promo"/>
