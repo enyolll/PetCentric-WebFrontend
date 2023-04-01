@@ -578,12 +578,15 @@ export default function Product() {
                                                                 onClick={() => handleDeleteConfirmation(item.id)}
                                                                 className={`text-sm uppercase px-2 py-1 rounded shadow  mr-3 my-auto `}
                                                             >
-                                                                <i className="fas fa-trash"></i></button>,
-                                                            <IconDropdown
-                                                                icon="fas fa-ellipsis-vertical"
-                                                                list={['Approve', 'Reject']}
-                                                                onClick={e => handleSubmitStatus(e, item)}
-                                                            />
+                                                                <i className="fas fa-trash"></i>
+                                                            </button>,
+                                                            (!user?.partner_id && (
+                                                                <IconDropdown
+                                                                    icon="fas fa-ellipsis-vertical"
+                                                                    list={['Approve', 'Reject']}
+                                                                    onClick={e => handleSubmitStatus(e, item)}
+                                                                />
+                                                            ))
                                                         ]}
                                                     />
                                                 </div>
