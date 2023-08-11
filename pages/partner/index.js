@@ -424,8 +424,8 @@ export default function Partner() {
 
         var formData = new FormData();
         formData.append("partner_name", dataState.partner_name);
-        // formData.append("address", dataState.address);
-        // formData.append("telp", dataState.telp);
+        formData.append("address", dataState.address);
+        formData.append("telp", dataState.telp);
         formData.append("lat", dataState.lat || '');
         formData.append("long", dataState.lng || '');
         formData.append("postcode", dataState.postcode);
