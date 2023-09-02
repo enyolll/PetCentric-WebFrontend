@@ -691,7 +691,7 @@ export default function Order({
                     </div>
                     <div className="px-4 py-2 w-full inline-flex justify-between border-t border-b">
                       <span>Total Payment</span>
-                      <strong>{FormatToRp(order.price_total)}</strong>
+                      <strong>{FormatToRp(order.price_total + ~~order?.order_payment?.unique_code)}</strong>
                     </div>
                     <div className="px-4 py-2 w-full inline-flex justify-between space-x-4">
                     <div>
