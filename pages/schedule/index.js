@@ -76,7 +76,7 @@ export async function getServerSideProps(ctx) {
 
 const getScheduleData = async (callback) => {
   const cookies = parseCookies()
-  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/schedule`, {
+  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/schedule_list`, {
     method: 'GET',
     headers: {
       accept: 'application/json',
@@ -164,7 +164,7 @@ export default function Schedule({
   const openEditModal = (schedule) => {
     setDataState({
       id: schedule.id,
-      partner_id: schedule.partner.id,
+      partner_id: schedule.partner?.id,
       // service_id: schedule.service.id,
       schedule_date: schedule.schedule_date,
       open: schedule.open,
